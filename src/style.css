@@ -121,3 +121,13 @@ summary { cursor: pointer; font-weight: 700; color: #ffc766; padding: 10px 0; }
   border: 1.5px solid #2ee6c8; cursor: pointer; }
 body.presentation header, body.presentation #modes,
 body.presentation #panel { display: none; }
+
+/* Studio vidéo : la vidéo transformée plein écran, boutons par-dessus */
+#video-toile, #video-texte {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  display: block; background: #000;
+}
+#video-toile { z-index: 2; }
+#video-texte { z-index: 2; pointer-events: none; }
+#video-toile[hidden], #video-texte[hidden] { display: none; }
+body.mode-video header { display: none; }
