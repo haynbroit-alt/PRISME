@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050914">
-<meta name="description" content="PRISME : filme un lieu avec ton téléphone, il devient une vraie scène 3D où tu peux tourner, créer et exporter.">
+<meta name="description" content="PRISME : filme un lieu avec ton téléphone, il devient une vraie scène 3D où tu peux tourner, créer et partager.">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
 <title>PRISME — Ton lieu devient 3D</title>
@@ -20,19 +20,15 @@
 <body>
 <header>
   <h1>PRISME</h1>
-  <p>La 3D, plus le temps : c'est la <b>4D</b>.<br>Le lieu vit, respire, naît et disparaît.</p>
+  <p>Ton lieu en 3D, vivant dans le temps.<br>Il naît, respire, puis s'efface doucement.</p>
 </header>
 
 <div id="aide" role="dialog" aria-label="Comment ça marche">
-  <h2>Comment ça marche ?</h2>
-  <ol>
-    <li><b>Le temps</b> : la 4D, c'est la 3D plus le temps. Appuie sur Lecture, la scène vit.</li>
-    <li><b>Regarde</b> : glisse ton doigt pour tourner, pince pour zoomer.</li>
-    <li><b>Crée</b> : change les couleurs, pose des étoiles, écris un mot.</li>
-    <li><b>Garde</b> : prends une photo ou une vidéo de ta scène.</li>
-  </ol>
-  <p class="petit">La scène d'exemple est un vrai papillon en 3D. Ce n'est pas encore Montpellier : pour ton lieu, filme-le et charge ton fichier, il reste sur ton téléphone.</p>
-  <button id="aide-ok" class="gros">J'ai compris, je commence</button>
+  <h2>Ton lieu devient vivant</h2>
+  <p>Filme un lieu, entre dedans avec ton doigt, change les couleurs et le temps, puis partage. Tout reste sur ton téléphone, sans compte, même sans Internet après la première ouverture.</p>
+  <button id="aide-ok" class="gros">✨ Créer maintenant</button>
+  <button id="aide-exemple">🦋 Essayer un lieu prêt à explorer</button>
+  <button id="aide-video">🎬 Transformer une vidéo</button>
 </div>
 
 <div id="chargement" hidden>
@@ -48,23 +44,33 @@
 </div>
 
 <nav id="modes" aria-label="Que veux-tu faire ?">
-  <button data-m="temps" aria-pressed="true">⏳ Temps 4D</button>
-  <button data-m="explorer" aria-pressed="false">👀 Regarder</button>
-  <button data-m="sculpter" aria-pressed="false">🎨 Couleurs</button>
-  <button data-m="effets" aria-pressed="false">✨ Effets</button>
-  <button data-m="creer" aria-pressed="false">⭐ Créer</button>
+  <button data-m="capturer" aria-pressed="true">📷 Capturer</button>
+  <button data-m="explorer" aria-pressed="false">👀 Explorer</button>
+  <button data-m="sculpter" aria-pressed="false">🎨 Sculpter</button>
+  <button data-m="animer" aria-pressed="false">🌀 Animer</button>
+  <button data-m="video" aria-pressed="false">🎬 Vidéo</button>
+  <button data-m="temps" aria-pressed="false">⏳ Temps</button>
   <button data-m="ambiance" aria-pressed="false">🌙 Ambiance</button>
-  <button data-m="parler" aria-pressed="false">🗣️ Parler + Dessiner</button>
-  <button data-m="modeles" aria-pressed="false">🏪 Modèles métier</button>
-  <button data-m="partager" aria-pressed="false">🔗 Partager + Vendre</button>
-  <button data-m="video" aria-pressed="false">🎬 Vidéo → Dessin animé</button>
-  <button data-m="matiere" aria-pressed="false">🌌 Matière 4D</button>
-  <button data-m="exporter" aria-pressed="false">📸 Garder</button>
+  <button data-m="partager" aria-pressed="false">🔗 Partager</button>
 </nav>
 
 <div id="panel">
-  <section data-s="temps">
-    <p class="consigne">La 4D, c'est la 3D plus le temps. La scène naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p>
+  <section data-s="capturer">
+    <p class="consigne">Tourne lentement autour de ton lieu en le filmant, puis charge ton fichier 3D. Il reste sur ton téléphone.</p>
+    <button id="capturer-fichier" class="gros">📷 Tourner autour, puis charger mon lieu</button>
+    <details><summary>Comment filmer mon lieu ? (gratuit)</summary>
+    <ol><li>Installe l'application gratuite KIRI Engine.</li><li>Choisis un lieu avec beaucoup de lumière.</li>
+    <li>Marche lentement autour, en arc, 2 à 4 minutes, sans trou.</li>
+    <li>Crée le modèle 3D et enregistre le fichier 3D.</li>
+    <li>Reviens ici et charge-le. Rien n'est envoyé.</li></ol></details>
+  </section>
+  <section data-s="animer" hidden>
+    <p class="consigne">Donne vie à ta scène : elle tourne toute seule, doucement.</p>
+    <button id="animer-voyage" class="gros">🌀 Donner vie</button>
+    <button id="animer-presentation">🎬 Montrer sans boutons</button>
+  </section>
+  <section data-s="temps" hidden>
+    <p class="consigne">Le temps fait vivre la scène. Elle naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p>
     <button id="temps-lecture" class="gros">▶️ Lecture du temps</button>
     <label>Le temps <span id="temps-v">0,0 s</span>
       <input id="temps" type="range" min="0" max="1200" value="0"></label>
@@ -73,7 +79,7 @@
     <label>Vitesse <span id="vitesse-v">normale</span>
       <input id="vitesse" type="range" min="25" max="300" value="100"></label>
     <button id="temps-video" class="gros">🎥 Filmer le temps qui passe</button>
-    <p class="petit">Honnête : la scène d'exemple est une vraie 3D que PRISME fait vivre dans le temps. Une vraie capture 4D d'un lieu qui bouge demande plusieurs caméras et un gros ordinateur, comme dit le rapport. Le format .4dgs, lui, est réel et libre : un fichier d'exemple produit et vérifié est dans le dépôt GitHub, dossier pipeline.</p>
+    <p class="petit">Honnête : la scène d'exemple est une vraie 3D que PRISME fait vivre dans le temps. Une vraie capture 4D d'un lieu qui bouge demande plusieurs caméras et un gros ordinateur, comme dit le rapport. </p>
   </section>
 
   <section data-s="explorer" hidden>
@@ -101,7 +107,7 @@
     <button id="reset">↩️ Tout remettre comme avant</button>
   </section>
 
-  <section data-s="effets" hidden>
+  <section data-s="sculpter" hidden>
     <p class="consigne">Un effet change toute l'image, comme un filtre de cinéma.</p>
     <button data-fx="none" aria-pressed="true">Aucun effet</button>
     <button data-fx="grain" aria-pressed="false">🎞️ Vieux film</button>
@@ -111,7 +117,7 @@
     <button data-fx="thermal" aria-pressed="false">🌡️ Caméra thermique</button>
   </section>
 
-  <section data-s="creer" hidden>
+  <section data-s="sculpter" hidden>
     <p class="consigne">Pose des choses dans la scène. Ce sont tes créations, pas le lieu réel.</p>
     <button id="ring">⭕ Anneau de lumière</button>
     <button id="stars">⭐ Pluie d'étoiles</button>
@@ -132,12 +138,12 @@
     <button data-sky="midi" aria-pressed="false">☀️ Jour</button>
     <button data-sky="crepuscule" aria-pressed="false">🌆 Soir</button>
     <button data-sky="nuit" aria-pressed="true">🌙 Nuit</button>
-    <button id="sound" class="gros">🎵 Musique douce</button>
+    <button id="sound" class="gros">🎵 Musique douce créée par IA</button>
   </section>
 
 
-  <section data-s="parler" hidden>
-    <p class="consigne">Dis ce que tu veux, en français simple. Ou dessine avec ton doigt : ton dessin devient lumière en 3D.</p>
+  <section data-s="sculpter" hidden>
+    <p class="consigne">Assistant IA sur ton téléphone : dis ce que tu veux, en français simple. Ou dessine avec ton doigt : ton dessin devient lumière en 3D.</p>
     <button id="voix" class="gros">🎤 Parler à PRISME</button>
     <label class="texte-label">Ou écris ta demande
       <input id="commande" maxlength="120" placeholder="Exemple : nuit dorée, étoiles et musique">
@@ -149,7 +155,7 @@
     <button id="croquis-effacer">🧹 Effacer le dessin</button>
   </section>
 
-  <section data-s="modeles" hidden>
+  <section data-s="ambiance" hidden>
     <p class="consigne">Un toucher, et la scène devient prête pour un métier. Tu peux tout changer après.</p>
     <button data-modele="boutique">🛍️ Boutique</button>
     <button data-modele="hotel">🏨 Hôtel / gîte</button>
@@ -167,10 +173,10 @@
     <p class="petit">Le lien garde tes couleurs, ton ciel, ton effet, ton mot et tes créations. Ton fichier 3D personnel, lui, reste sur ton téléphone : pour un client, on héberge sa scène avec son accord.</p>
     <div id="galerie" aria-label="Tes photos gardées"></div>
     <details>
-      <summary>💼 L'offre client, prête à montrer</summary>
+      <summary>💼 Montrer à un client</summary>
       <p><b>Vitrine 3D vivante de votre lieu</b> : je filme votre boutique, votre hôtel ou votre restaurant avec un téléphone, je le transforme en scène 3D navigable au doigt, avec une vidéo verticale pour vos réseaux. Lien à mettre sur votre site, votre fiche Google et vos réseaux. Sans caméra à 4 000 €, sans abonnement forcé.</p>
-      <p>Prix proposé, à valider par Lhassan avant toute vente : <b>250 à 450 €</b> selon la taille du lieu. Les prestataires classiques de visite virtuelle facturent souvent 349 à 490 € pour 150 à 300 m², plus un hébergement mensuel (sources du rapport RELIEF).</p>
-      <button id="copier-offre">📋 Copier le message client</button>
+      <p>Aucun prix n'est activé : le prix sera décidé par le fondateur avant toute vente.</p>
+      <button id="copier-offre">📋 Copier le message</button>
     </details>
   </section>
 
@@ -180,8 +186,8 @@
       <input id="video-fichier" type="file" accept="video/*">
     </label>
     <button id="video-exemple" class="gros">🐰 Exemple libre : un film en dessin animé</button>
-    <label class="texte-label">Ou colle un lien vidéo direct (.mp4 / .webm)
-      <input id="video-lien" maxlength="500" placeholder="https://…/ma-video.mp4">
+    <label class="texte-label">Ou colle un lien vidéo direct
+      <input id="video-lien" maxlength="500" placeholder="Colle le lien de ta vidéo">
     </label>
     <button id="video-lien-ok">🔗 Ouvrir ce lien</button>
     <p class="petit">YouTube, TikTok, Instagram : ils bloquent la transformation directe, et PRISME ne contourne pas leurs règles. Solution légale et gratuite : si c'est TA vidéo, télécharge-la depuis l'application (bouton Télécharger), puis « Charger ma vidéo ». Ton fichier reste sur ton téléphone, rien n'est envoyé.</p>
@@ -205,17 +211,17 @@
       <input id="video-texte-input" maxlength="40" placeholder="Exemple : Montpellier en dessin animé">
     </label>
     <button id="video-texte-ok">✍️ Poser mon texte</button>
-    <button id="video-musique">🎵 Musique générée</button>
+    <button id="video-musique">🎵 Musique créée par IA</button>
     <button id="video-dans-scene" class="gros">🌌 Mettre ma vidéo dans la scène 3D</button>
     <button id="video-photo" class="gros">📸 Photo de l'image transformée</button>
-    <button id="video-export" class="gros">🎥 Exporter ma vidéo transformée (6 s)</button>
+    <button id="video-export" class="gros">🎥 Enregistrer ma vidéo transformée (6 s)</button>
     <button id="video-retour">↩️ Retour à la scène 3D</button>
-    <p class="petit">Export : MP4 si ton navigateur le permet, sinon WebM (lu partout sur Android) — PRISME te dit lequel. Exemple : Big Buck Bunny, Blender Foundation, licence CC-BY, via Wikimedia.</p>
+    <p class="petit">Ta vidéo transformée s'enregistre sur ton téléphone. Exemple : un film libre, Big Buck Bunny.</p>
   </section>
 
-  <section data-s="matiere" hidden>
+  <section data-s="temps" hidden>
     <p class="consigne">🌌 Matière-Temps, l'invention PRISME : ta vidéo devient une matière vivante. Le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu'elle joue.</p>
-    <label class="btn gros">📂 Charger ma vidéo en matière 4D
+    <label class="btn gros">📂 Charger ma vidéo en matière du temps
       <input id="matiere-fichier" type="file" accept="video/*">
     </label>
     <button id="matiere-exemple" class="gros">🐰 Exemple libre : le film devient matière</button>
@@ -229,13 +235,13 @@
     <label>Grosseur des points de lumière
       <input id="matiere-taille" type="range" min="12" max="90" value="35"></label>
     <button id="matiere-son" aria-pressed="false">🔊 Le son déforme la matière</button>
-    <button id="matiere-photo" class="gros">📸 Photo de ma matière 4D</button>
-    <button id="matiere-export" class="gros">🎥 Filmer ma matière 4D (6 s)</button>
+    <button id="matiere-photo" class="gros">📸 Photo de ma matière du temps</button>
+    <button id="matiere-export" class="gros">🎥 Filmer ma matière du temps (6 s)</button>
     <button id="matiere-effacer">🧹 Effacer la matière</button>
-    <p class="petit">Honnête : la vidéo volumétrique multi-caméras existe déjà chez les studios (4DV, Open4DGS) avec plusieurs caméras et de gros ordinateurs. Ici, c'est nouveau autrement : une seule vidéo ordinaire, dans ton téléphone, sans serveur, et le temps devient un axe que tu sculptes au doigt. Ce n'est pas une reconstruction multi-caméras, c'est une sculpture du temps, calculée depuis ta vraie vidéo.</p>
+    <p class="petit">Honnête : la vidéo en volume des studios existe déjà, avec plusieurs caméras et de gros ordinateurs. Ici, c'est nouveau autrement : une seule vidéo ordinaire, dans ton téléphone, sans serveur, et le temps devient un axe que tu sculptes au doigt. C'est une sculpture du temps, calculée depuis ta vraie vidéo.</p>
   </section>
 
-  <section data-s="exporter" hidden>
+  <section data-s="partager" hidden>
     <p class="consigne">Garde une image de ce que tu vois.</p>
     <button id="photo" class="gros">📸 Prendre une photo</button>
     <button id="record" class="gros">🎥 Filmer 6 secondes</button>
@@ -245,10 +251,10 @@
         <li>Installe <b>KIRI Engine</b>, c'est gratuit.</li>
         <li>Choisis un lieu avec beaucoup de lumière.</li>
         <li>Marche lentement autour, en arc, pendant 2 à 4 minutes. Filme tout, sans trou.</li>
-        <li>Dans KIRI, crée le modèle 3D et exporte le fichier <b>.ply</b> ou <b>.spz</b>.</li>
+        <li>Dans KIRI, crée le modèle 3D et enregistre le fichier 3D.</li>
         <li>Reviens ici, touche « Charger mon lieu en 3D », choisis ton fichier. Il reste sur ton téléphone, rien n'est envoyé.</li>
       </ol>
-      <p class="petit">Licences vérifiées : Spark MIT, Three.js MIT, Vite MIT. À ne pas vendre : captures Scaniverse gratuites, INRIA 3DGS, Apple SHARP, Strudel AGPL-3.0.</p>
+      <p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
     </details>
   </section>
 
