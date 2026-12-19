@@ -46,7 +46,7 @@ ok(libre >= 80, 'scène libre au repos mesurée : ' + libre + '% de 844px');
 ok(!css.includes('text-overflow: ellipsis;\n  max-height: none') || css.includes('text-overflow: clip'), 'pilule Acc... : troncature supprimée');
 ok(css.includes('white-space: normal; overflow: visible; text-overflow: clip'), 'statut toast texte entier, jamais tronqué');
 ok(main.includes("remove('visible'), 2200"), 'toast discret, environ 2 secondes');
-ok(css.includes('max-height: 48dvh') && css.includes('padding: 6px 14px 24px'), 'fiche Capturer : bouton jaune jamais coupé');
+ok(css.includes('max-height: 56dvh') && css.includes('padding: 6px 14px 24px'), 'fiche Capturer : bouton jaune jamais coupé');
 ok(css.includes('#saisie-envoyer {\n  background: var(--or); color: #241a02'), 'flèche envoi : doré, flèche sombre, contraste fort');
 ok(css.includes('minmax(0, 1fr)'), 'grilles sans débordement sur 360/390');
 ok(css.includes('@media (max-width: 390px)'), 'réglages 390 et 360 prévus');
@@ -70,12 +70,12 @@ ok(main.includes('constellation.visible = false'), 'galaxie de points remplacée
 ok(main.includes('Le papillon 3D n'), 'échec wifi dit honnêtement, repli gardé');
 
 // Débutant : premier geste évident, jamais perdu
-ok(html.includes('placeholder="Touche + pour charger, ou dis-moi…"'), 'premier geste écrit dans la barre');
+ok(html.includes('placeholder="Dis-moi, ou touche +"'), 'premier geste écrit dans la barre');
 ok(html.includes('<span>Outils</span>'), 'Outils écrit en toutes lettres, pas icône seule');
 ok(html.includes('Premier geste : touche <strong>+</strong>'), 'aide : premier geste en français simple');
 ok(html.includes('id="panel-retour"'), 'Retour toujours visible dans la fiche');
 ok((html.match(/<button/g) || []).length > 100, 'aucune fonctionnalité supprimée : ' + (html.match(/<button/g) || []).length + ' boutons');
 const ids = [...html.matchAll(/ id="([\w-]+)"/g)].map(m => m[1]);
 ok(new Set(ids).size === ids.length, ids.length + ' identifiants sans doublon');
-ok(sw.includes('prisme-v16-cinq-correctifs'), 'nouvelle version forcée sur le téléphone');
+ok(sw.includes('prisme-v17-debutant'), 'nouvelle version forcée sur le téléphone');
 console.log('\nEXAMEN 5 CORRECTIFS : ' + n + ' vérifications réussies, 0 échec.');

@@ -16,7 +16,7 @@ import { garderLocal } from './stockage-local.js';
 const $ = (s) => document.querySelector(s);
 const statusEl = $('#status');
 const SAMPLE_URL = 'https://sparkjs.dev/assets/splats/butterfly.spz';
-const SAMPLE_NAME = "le papillon d'exemple, une vraie scène 3D";
+const SAMPLE_NAME = "Papillon d'exemple";
 const EXTENSIONS = ['.spz', '.ply', '.splat', '.ksplat', '.sog', '.asog'];
 const TAILLE_MAX = 400 * 1024 * 1024; // 400 Mo : au-delà, le téléphone souffre.
 
@@ -72,9 +72,8 @@ function noterCreation(type, nom, moduleMaison) {
 function ajouterSansChangerDePage(type, nom, moduleMaison, message) {
   noterCreation(type, nom, moduleMaison);
   fermerPanneau();
-  dire(message + ' Tu es toujours au même endroit : touche ' +
-    (NOMS_MODULES[moduleMaison] || moduleMaison) + ' en bas pour ses réglages, ' +
-    'ou Retour dans un panneau pour revenir en arrière.');
+  dire(message + ' Pour ses réglages : touche Outils, puis ' +
+    (NOMS_MODULES[moduleMaison] || moduleMaison) + '.');
 }
 function ouvrirModule(nom) {
   navigationSansHistorique = true;
@@ -84,8 +83,8 @@ function ouvrirModule(nom) {
 addEventListener('prisme-retour-creation', () => {
   fermerPanneau();
   dire('Panneau fermé. ' + creationEnCours.nom +
-    ' est toujours là, au centre. Touche ' +
-    (NOMS_MODULES[creationEnCours.module] || 'un module') + ' en bas pour y revenir.');
+    ' est toujours là. Pour continuer : touche Outils, puis ' +
+    (NOMS_MODULES[creationEnCours.module] || 'un outil') + '.');
 });
 function synchroniserNavigation() {
   const actif = document.body.dataset.module || 'capturer';
@@ -116,7 +115,7 @@ function ouvrirTiroir(oui) {
 }
 $('#panel-fermer').onclick = () => {
   fermerPanneau();
-  dire('Panneau fermé, centre libre. ' + creationEnCours.nom + ' est toujours là.');
+  dire('Panneau fermé. ' + creationEnCours.nom + ' est toujours là. Touche Outils pour continuer.');
 };
 $('#panel-retour').onclick = () => {
   const avant = pileRetour.pop();
@@ -126,9 +125,9 @@ $('#panel-retour').onclick = () => {
       '. ' + creationEnCours.nom + ' est exactement comme tu l\'avais laissée.');
   } else {
     fermerPanneau();
-    dire('Retour : centre libre. ' + creationEnCours.nom +
-      ' est toujours là, touche ' + (NOMS_MODULES[creationEnCours.module] || 'un module') +
-      ' en bas pour ses réglages.');
+    ouvrirTiroir(true);
+    dire('Retour : voici les outils. ' + creationEnCours.nom +
+      ' est toujours là, choisis ce que tu veux faire.');
   }
 };
 $('#saisie-outils').onclick = () => ouvrirTiroir($('#tiroir-outils').hidden);
@@ -298,10 +297,17 @@ function cadrer(mesh) {
   try {
     const boite = mesh.getBoundingBox();
     const centre = boite.getCenter(new THREE.Vector3());
-    const taille = boite.getSize(new THREE.Vector3()).length();
+    const dims = boite.getSize(new THREE.Vector3());
+    const taille = dims.length();
     if (isFinite(taille) && taille > 0) {
+      // Cadrage entier même sur téléphone étroit : la largeur commande,
+      // le papillon ne déborde plus des deux côtés.
+      const demiFov = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const distHauteur = (dims.y / 2) / demiFov;
+      const distLargeur = (dims.x / 2) / (demiFov * camera.aspect);
+      const distance = Math.max(distHauteur, distLargeur) * 1.3 + dims.z / 2;
       controls.target.copy(centre);
-      camera.position.set(centre.x, centre.y + taille * 0.18, centre.z + taille * 0.85);
+      camera.position.set(centre.x, centre.y + taille * 0.1, centre.z + distance);
       camera.near = Math.max(taille / 1000, 0.01);
       camera.far = Math.max(taille * 50, 100);
       camera.updateProjectionMatrix();
@@ -324,7 +330,7 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
     return;
   }
   if (numero !== chargementEnCours) return;
-  dire('Chargement de ' + nom + '…');
+  dire('Je charge : ' + nom + '…');
   const nouveau = new SplatMesh({
     url,
     onProgress: (e) => {
@@ -410,7 +416,7 @@ document.querySelectorAll('#tiroir-outils button[data-m]').forEach((b) => {
   b.onclick = () => {
     if (document.body.classList.contains('panneau-ouvert') && moduleActuel === b.dataset.m) {
       fermerPanneau();
-      dire('Panneau fermé, centre libre. ' + creationEnCours.nom + ' est toujours là.');
+      dire('Panneau fermé. ' + creationEnCours.nom + ' est toujours là. Touche Outils pour continuer.');
       return;
     }
     // Retour évident : on se souvient d'où on vient, seulement au doigt.
@@ -1779,7 +1785,7 @@ if (!location.hash.includes('#scene=')) {
   setTimeout(() => { if (!splat) charger(SAMPLE_URL, SAMPLE_NAME, false, { ouverture: true }); }, 500);
 }
 if (!location.hash.includes('#scene=')) {
-  dire('Prêt. Touche Charger, ou dis-moi ce que tu veux.');
+  dire('Prêt. Touche + Charger pour ta photo ou ta vidéo, ou Outils pour créer.');
 }
 // Partagé vers PRISME depuis une autre application : on ouvre ce qui arrive.
 try {
@@ -1806,7 +1812,7 @@ function brancherGardien() {
   reduire.onclick = () => {
     const plein = document.body.classList.toggle('plein-cadre');
     reduire.setAttribute('aria-pressed', String(plein));
-    reduire.innerHTML = plein ? '▦<span>Les boutons</span>' : '<span>Plein cadre</span>';
+    const lib = reduire.querySelector('.libelle'); if (lib) lib.textContent = plein ? 'Boutons' : 'Écran';
     dire(plein ? 'La scène en plein cadre. Touche-la : elle répond à ton doigt.'
                : 'Les boutons sont revenus.');
   };

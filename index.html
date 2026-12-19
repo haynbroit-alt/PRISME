@@ -23,16 +23,16 @@
   <h1><span class="marque" aria-hidden="true"></span>PRISME</h1>
   <p id="status" aria-live="polite">Prêt. Tout est accepté.</p>
   <div id="gardien" role="group" aria-label="Scène">
-    <button id="maison" title="Recentrer ma scène" aria-label="Recentrer ma scène"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>
-    <button id="reduire" title="Plein écran" aria-label="Plein écran" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4"/></svg></button>
-    <button id="aide-ouvrir" title="Aide" aria-label="Aide, comment ça marche"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".8" fill="currentColor"/></svg></button>
+    <button id="maison" title="Recentrer ma scène" aria-label="Recentrer ma scène"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="libelle">Recentrer</span></button>
+    <button id="reduire" title="Plein écran" aria-label="Plein écran" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4"/></svg><span class="libelle">Écran</span></button>
+    <button id="aide-ouvrir" title="Aide" aria-label="Aide, comment ça marche"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".8" fill="currentColor"/></svg><span class="libelle">Aide</span></button>
   </div>
 </header>
 
 
 <!-- Accueil : feuille du bas, une action principale, deux choix secondaires. -->
 <div id="aide" hidden role="dialog" aria-label="Aide, comment ça marche">
-  <button id="aide-fermer" aria-label="Fermer l'aide"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button id="aide-fermer" aria-label="Fermer l'aide"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="libelle">Fermer</span></button>
   <div class="poignee" aria-hidden="true"></div>
   <p class="surtitre">Studio spatial 4D · sur ton téléphone</p>
   <h2>Tout devient vivant.</h2>
@@ -59,12 +59,12 @@
 <div id="panel-tete">
 <button id="panel-retour" aria-label="Revenir en arrière"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Retour</button>
 <p id="ou-je-suis" aria-live="polite">Tu es ici : ta scène. Rien n'est perdu quand tu changes d'outil.</p>
-<button id="panel-fermer" aria-label="Fermer le panneau"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button id="panel-fermer" aria-label="Fermer le panneau"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="libelle">Fermer</span></button>
 </div>
 <button id="panel-poignee" aria-label="Agrandir ou réduire le panneau" aria-expanded="false"><span aria-hidden="true"></span></button>
 
   <section data-s="capturer">
-    <div class="tete"><span class="numero" aria-hidden="true">01 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Capturer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 1 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Capturer</h2>
     <p class="consigne">Charge ce que tu veux : photo (png, jpg, webp) devenue relief 3D, vidéo, musique, lieu 3D, PDF. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p></div>
     <button id="capturer-fichier" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> Charger — tout est accepté</button>
     <button id="capturer-camera" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Photographier ou filmer</button>
@@ -82,7 +82,7 @@
   </section>
 
   <section data-s="explorer" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">02 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> Explorer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 2 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> Explorer</h2>
     <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p></div>
     <button id="explorer-charger" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> Charger — tout est accepté</button>
     <div class="grille">
@@ -104,7 +104,7 @@
   </section>
 
   <section data-s="sculpter" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">03 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6" fill="currentColor"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="10" r=".6" fill="currentColor"/><path d="M12 21c4 0 5-1.6 5-3.2 0-1.4-1-2.3-2.6-2.3H12"/></svg> Sculpter</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 3 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6" fill="currentColor"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="10" r=".6" fill="currentColor"/><path d="M12 21c4 0 5-1.6 5-3.2 0-1.4-1-2.3-2.6-2.3H12"/></svg> Sculpter</h2>
     <p class="consigne">Bouge, regarde le résultat tout de suite.</p></div>
     <button id="surprise" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/></svg> Surprends-moi</button>
     <div class="groupe"><h3>Régler</h3>
@@ -160,14 +160,14 @@
   </section>
 
   <section data-s="animer" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">04 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Animer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 4 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Animer</h2>
     <p class="consigne">Donne vie à ta scène : elle tourne toute seule, doucement.</p></div>
     <button id="animer-spectacle" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Spectacle en un toucher</button>
     <button id="animer-voyage" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Donner vie</button>
   </section>
 
   <section data-s="video" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">05 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg> Vidéo</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 5 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg> Vidéo</h2>
     <p class="consigne">Ta vidéo devient dessin animé, bande dessinée, peinture, cinéma… en direct.</p></div>
     <button id="video-spectacle" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Spectacle : avant → dessin animé</button>
     <div class="grille">
@@ -265,7 +265,7 @@
   </section>
 
   <section data-s="temps" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">06 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg> Temps</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 6 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg> Temps</h2>
     <p class="consigne">La scène naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p></div>
     <button id="temps-lecture" class="gros">▶ Lecture du temps</button>
     <div class="groupe"><h3>Voyager</h3>
@@ -308,7 +308,7 @@
   </section>
 
   <section data-s="ambiance" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">07 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Ambiance</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 7 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Ambiance</h2>
     <p class="consigne">Change le ciel, mets une musique, prépare un métier.</p></div>
     <div class="groupe"><h3>Ciel</h3>
       <div class="grille grille-4">
@@ -338,7 +338,7 @@
   </section>
 
   <section data-s="partager" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">08 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">Outil 8 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager</h2>
     <p class="consigne">Envoie ta scène vivante : la personne ouvre le lien, elle entre dedans.</p></div>
     <button id="partager-lien" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager ma scène vivante</button>
     <button id="copier-lien" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier le lien</button>
@@ -367,24 +367,25 @@
 
 
 <nav id="tiroir-outils" hidden aria-label="Outils">
-<div class="tiroir-tete"><strong>Outils</strong><button id="tiroir-fermer" aria-label="Fermer les outils"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="tiroir-tete"><strong>Outils</strong><button id="tiroir-fermer" aria-label="Fermer les outils"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="libelle">Fermer</span></button></div>
 <div class="tiroir-grille">
-<button data-m="capturer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Capturer</span></button>
-<button data-m="explorer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span>Explorer</span></button>
-<button data-m="sculpter" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6" fill="currentColor"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="10" r=".6" fill="currentColor"/><path d="M12 21c4 0 5-1.6 5-3.2 0-1.4-1-2.3-2.6-2.3H12"/></svg><span>Sculpter</span></button>
-<button data-m="animer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg><span>Animer</span></button>
-<button data-m="video" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg><span>Vidéo</span></button>
-<button data-m="temps" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg><span>Temps</span></button>
-<button data-m="ambiance" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Ambiance</span></button>
-<button data-m="partager" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span></button>
+<button data-m="capturer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Capturer</span><small>charger</small></button>
+<button data-m="explorer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span>Explorer</span><small>tourner</small></button>
+<button data-m="sculpter" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6" fill="currentColor"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="10" r=".6" fill="currentColor"/><path d="M12 21c4 0 5-1.6 5-3.2 0-1.4-1-2.3-2.6-2.3H12"/></svg><span>Sculpter</span><small>changer</small></button>
+<button data-m="animer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg><span>Animer</span><small>bouger</small></button>
+<button data-m="video" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg><span>Vidéo</span><small>transformer</small></button>
+<button data-m="temps" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg><span>Temps</span><small>voyager</small></button>
+<button data-m="ambiance" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Ambiance</span><small>ciel, musique</small></button>
+<button data-m="partager" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span><small>envoyer</small></button>
 </div>
 </nav>
+<p id="consigne-repos">Touche <strong>+ Charger</strong> pour ta photo ou ta vidéo, ou <strong>Outils</strong> pour créer.</p>
 <div id="saisie" role="group" aria-label="Parler à PRISME">
-  <button id="saisie-plus" title="Charger un fichier, tout est accepté" aria-label="Charger un fichier, tout est accepté"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button id="saisie-plus" title="Charger un fichier, tout est accepté" aria-label="Charger un fichier, tout est accepté"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="libelle">Charger</span></button>
   <label class="sr" for="saisie-texte">Dis à PRISME</label>
-  <input id="saisie-texte" maxlength="120" placeholder="Touche + pour charger, ou dis-moi…" autocomplete="off">
-  <button id="saisie-voix" title="Parler à PRISME" aria-label="Parler à PRISME"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button id="saisie-envoyer" title="Envoyer ma demande" aria-label="Envoyer ma demande"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <input id="saisie-texte" maxlength="120" placeholder="Dis-moi, ou touche +" autocomplete="off">
+  <button id="saisie-voix" title="Parler à PRISME" aria-label="Parler à PRISME"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="libelle">Parler</span></button>
+  <button id="saisie-envoyer" title="Envoyer ma demande" aria-label="Envoyer ma demande"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="libelle">Envoyer</span></button>
   <button id="saisie-outils" title="Ouvrir les outils" aria-label="Ouvrir les outils" aria-expanded="false" aria-controls="tiroir-outils"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Outils</span></button>
 </div>
 </div>

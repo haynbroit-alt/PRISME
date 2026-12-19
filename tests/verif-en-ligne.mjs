@@ -56,7 +56,7 @@ for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','
 // Hors ligne servi
 const { r: rSw, t: sw } = await get(BASE + 'sw.js');
 ok(rSw.status === 200, 'hors ligne servi');
-ok(sw.includes('prisme-v16-cinq-correctifs'), 'cache v16 cinq correctifs en ligne');
+ok(sw.includes('prisme-v17-debutant'), 'cache v17 debutant en ligne');
 ok(sw.includes("startsWith('prisme-')") || sw.includes('startsWith("prisme-")'), 'seuls caches PRISME effaces');
 ok(sw.includes('no-store'), 'liste hors ligne fraiche');
 const { r: rPre, t: preTxt } = await get(BASE + 'precache.json');

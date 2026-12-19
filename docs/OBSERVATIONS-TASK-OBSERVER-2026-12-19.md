@@ -77,3 +77,11 @@ premier geste écrit, chaque action à un seul endroit, test débutant et
 test vidéo réel avant le mot « prêt ». Appliquée dans PRISME v16 ;
 proposition de skill toujours en attente de son approbation, aucun
 skill touché.
+
+## Observation 11 — bugs vus en direct, débutant perdu (2026-12-19)
+Preuve : test navigateur en direct, Lhassan « moi par exemple je m'en sors pas ».
+9 bugs : placeholder tronqué, fiche coupée sans indice, en-tête fantôme,
+papillon qui déborde, messages contradictoires, Outils comprimé, icônes
+muettes, 01/08 inexpliqué, faute « Chargement de le papillon ».
+Règle proposée, en attente d'approbation : chaque icône porte son mot,
+chaque écran dit quoi faire, Retour revient à la grille des outils.

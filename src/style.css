@@ -747,3 +747,59 @@ body.mode-video #gardien { display: flex; }
   #panel { max-height: 42dvh; }
   #aide, #chargement, #erreur { bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- v17 : bugs vus en direct, débutant jamais perdu ----------
+   Libellés visibles partout, consigne persistante au repos, fiche qui
+   défile avec indice, en-tête opaque, Outils jamais comprimé. */
+.libelle { display: block; font-size: 9.5px; font-weight: 750; line-height: 1.1; }
+#gardien button, #aide-ouvrir {
+  width: auto; min-width: 52px; min-height: 48px; padding: 5px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 16px;
+}
+#saisie button {
+  width: auto; min-width: 48px; min-height: 52px; padding: 5px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border-radius: 16px; flex: 0 0 auto;
+}
+#saisie-outils { flex-direction: row; min-width: 92px; padding: 0 14px; }
+#saisie-texte { flex: 1 1 60px; min-width: 52px; }
+#consigne-repos {
+  pointer-events: none; margin: 0 auto; padding: 7px 14px; width: fit-content; max-width: 100%;
+  font-size: 13.5px; line-height: 1.35; text-align: center; color: var(--texte-doux);
+  background: var(--verre); backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid var(--bord); border-radius: 999px;
+}
+#consigne-repos strong { color: #fff; }
+body.panneau-ouvert #consigne-repos, body.tiroir-ouvert #consigne-repos,
+body.plein-cadre #consigne-repos, body.presentation #consigne-repos { display: none; }
+/* Fiche : plus haute, suite visible, indice de défilement toujours là. */
+#panel { max-height: 56dvh; padding-bottom: 34px; scroll-padding-top: 64px; }
+#panel.grand { max-height: 70dvh; }
+#panel::after {
+  content: "↓ Fais défiler pour la suite";
+  position: sticky; bottom: 0; display: block; text-align: center;
+  padding: 10px 8px 2px; margin-top: 10px; pointer-events: none;
+  font-size: 13px; font-weight: 800; color: var(--or);
+  background: linear-gradient(180deg, rgba(8,15,32,0), rgba(8,15,32,.97) 55%);
+}
+/* En-tête fiche opaque : le contenu défilé ne passe plus dessous en fantôme. */
+#panel-tete {
+  background: #0a1326; border-bottom: 1px solid var(--bord);
+  margin: 0 -14px; padding: 8px 14px 10px; top: -6px;
+}
+#panel-fermer { width: auto; min-width: 58px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 16px; }
+.tiroir-grille button { min-height: 82px; gap: 3px; }
+.tiroir-grille button small { font-size: 11px; font-weight: 600; color: #9fb0c3; line-height: 1.15; }
+.tiroir-grille button[aria-pressed="true"] small { color: #5a4305; }
+#tiroir-fermer, #aide-fermer { width: auto; min-width: 58px; display: flex; flex-direction: column; align-items: center; gap: 2px; border-radius: 16px; }
+.numero { text-transform: none; letter-spacing: .04em; font-size: 12.5px; font-weight: 750; }
+@media (max-width: 390px) {
+  #gardien button, #aide-ouvrir { min-width: 48px; padding: 4px 3px; }
+  header h1 { font-size: 14px; letter-spacing: .18em; }
+  #saisie { gap: 4px; padding: 5px; }
+  #saisie button { min-width: 44px; padding: 4px 3px; }
+  #saisie-outils { min-width: 84px; padding: 0 10px; font-size: 14px; }
+  .tiroir-grille button { min-height: 78px; font-size: 12.5px; }
+}
+@media (max-height: 640px) { #panel { max-height: 52dvh; } }
