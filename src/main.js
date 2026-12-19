@@ -37,7 +37,7 @@ $('#erreur-reessayer').onclick = () => {
 function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
 $('#aide-ok').onclick = () => { $('#aide').hidden = true; ouvrirModule('capturer'); };
 $('#aide-exemple').onclick = () => { $('#aide').hidden = true; ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
-$('#aide-video').onclick = () => { $('#aide').hidden = true; ouvrirModule('video'); };
+$('#aide-video').onclick = () => { $('#aide').hidden = true; ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
 // Le bouton « Charger » unique est branché plus bas : il accepte tout.
 $('#animer-voyage').onclick = () => $('#tour').click();
 $('#animer-spectacle').onclick = () => spectacle();
@@ -1221,6 +1221,7 @@ async function routerFichier(f) {
   if (type === 'photo') {
     chargerPhoto(URL.createObjectURL(f), f.name);
   } else if (type === 'video') {
+    if (f.size > 800 * 1024 * 1024) dire('Très grosse vidéo (' + Math.round(f.size / 1024 / 1024) + ' Mo) : je la lis en direct sans la copier, le téléphone peut chauffer. Une version plus courte sera plus douce.');
     const url = URL.createObjectURL(f);
     if (moduleActuel === 'temps') {
       ouvrirModule('temps');
