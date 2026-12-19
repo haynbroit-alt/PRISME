@@ -17,7 +17,8 @@ import * as THREE from 'three';
 
 const $ = (s) => document.querySelector(s);
 const dire = (t) => { $('#status').textContent = t; };
-const EXEMPLE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
+const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.';
+const EXEMPLE = EXEMPLE_BASE + ((navigator.connection && navigator.connection.downlink < 2.5) ? '240p.vp9.webm' : '480p.vp9.webm');
 
 const LARGEUR = 192, HAUTEUR = 108, PAS = 2;          // échantillonnage
 const COUCHES_MAX = 24;                               // images passées gardées
@@ -62,7 +63,13 @@ function assurerGroupe() {
 function capturerCouche() {
   if (video.readyState < 2 || video.paused) return;
   if (!assurerGroupe()) return;
-  ex.drawImage(video, 0, 0, LARGEUR, HAUTEUR);
+  // Proportions gardées : recadrage centré, jamais d'image écrasée.
+  const rv = (video.videoWidth || 16) / (video.videoHeight || 9);
+  const rc = LARGEUR / HAUTEUR;
+  let sw = video.videoWidth, sh = video.videoHeight, sx = 0, sy = 0;
+  if (rv > rc) { sw = sh * rc; sx = (video.videoWidth - sw) / 2; }
+  else { sh = sw / rc; sy = (video.videoHeight - sh) / 2; }
+  ex.drawImage(video, sx, sy, sw, sh, 0, 0, LARGEUR, HAUTEUR);
   let pixels;
   try {
     pixels = ex.getImageData(0, 0, LARGEUR, HAUTEUR).data;
@@ -84,8 +91,9 @@ function capturerCouche() {
     for (let x = 0; x < cols; x++, i++) {
       const p = ((y * PAS) * LARGEUR + x * PAS) * 4;
       let r = pixels[p] / 255, g = pixels[p + 1] / 255, b = pixels[p + 2] / 255;
-      // Dessin animé volumétrique : couleurs plates, posterisées.
-      const plat = (c) => Math.floor(c * 6) / 5;
+      // Dessin animé volumétrique : œil doux + couleurs plates arrondies.
+      // Avant : une vidéo sombre devenait noire (plancher sans arrondi).
+      const plat = (c) => Math.floor(Math.pow(c, 0.82) * 5 + 0.5) / 5;
       r = plat(r); g = plat(g); b = plat(b);
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
       luminance[i] = lum;
@@ -165,7 +173,10 @@ window.__prismeChargerMatiere = (src, nom) => {
 };
 $('#matiere-exemple').onclick = () => {
   video.src = EXEMPLE; video.load();
-  demarrer('Le film libre Big Buck Bunny (CC-BY)');
+  const aller = () => { try { video.currentTime = 418; } catch (_) {} };
+  if (video.readyState >= 1) aller();
+  else video.addEventListener('loadedmetadata', aller, { once: true });
+  demarrer('Le film libre Big Buck Bunny (CC-BY), au moment d\'action');
 };
 $('#matiere-lecture').onclick = (e) => {
   if (video.paused) { demarrer('La matière'); e.currentTarget.textContent = '⏸️ Pause'; }
