@@ -49,3 +49,23 @@ reste à valider par le fondateur, dit honnêtement.
 - Reste honnête : moteur natif Rust/wgpu, capture 3D locale, IA embarquée
   complète et signature C2PA = développement natif + appareil réel
   (voir AUDIT.md). Aucun compte payant, zéro dépense.
+
+## Netteté (« C'est flou », retour du fondateur)
+
+Causes trouvées, par ordre d'impact :
+1. La scène démarrait au temps zéro : 8 % d'opacité, échelle réduite —
+   une image fantôme, lue comme du flou. Démarrage à 5 s, pleine vie.
+2. Finesse d'écran bridée à 1,5 (1,25 sur téléphone faible) : sur un
+   écran 412×915, 0,85 Mpx rendus au lieu de 1,51 Mpx. Plafond porté à
+   2 (1,75 faible), baisse automatique seulement en dernier recours,
+   plancher 1,5.
+3. Filtre d'image permanent sur la scène, même neutre : coupé au repos.
+4. Moteur de lieu 3D : netteté focale 1,7 (réglage documenté du moteur),
+   flou d'anticrénelage réduit à 0,08, anticrénelage WebGL coupé comme
+   le recommande le moteur (performance).
+5. Photo vivante : 39 100 → jusqu'à 76 800 points plus fins, image de
+   fond fantôme 55 % → 22 %.
+6. Vidéo : toile à la finesse de l'écran (plafond 2), exemple libre en
+   480p au lieu de 240p. Matière-Temps : 69 120 → 124 416 points.
+Preuve par mesures ci-dessus ; captures avant/après impossibles sur
+cette machine (pas de navigateur d'essai), validation au doigt requise.

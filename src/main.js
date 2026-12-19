@@ -48,13 +48,15 @@ addEventListener('offline',()=>dire('Sans Internet : PRISME continue sur ton té
 // ---------- Moteur 3D ----------
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: 'high-performance' });
 } catch (e) {
   montrerErreur("Ton téléphone n'a pas pu démarrer la 3D. Essaie de fermer les autres applications, puis recharge la page.");
   throw e;
 }
+// Netteté d'abord : on rend près de la vraie finesse de l'écran.
+// L'ancien plafond (1,5, et 1,25 sur téléphone faible) rendait tout flou.
 const telephoneFaible = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-let ratioPixels = Math.min(window.devicePixelRatio || 1, telephoneFaible ? 1.25 : 1.5);
+let ratioPixels = Math.min(window.devicePixelRatio || 1, telephoneFaible ? 1.75 : 2);
 renderer.setPixelRatio(ratioPixels);
 renderer.setSize(innerWidth, innerHeight);
 renderer.domElement.className = 'scene';
@@ -73,7 +75,7 @@ async function assurerMoteurLieu() {
   if (SplatMesh) return;
   const m = await import('@sparkjsdev/spark');
   SplatMesh = m.SplatMesh;
-  scene.add(new m.SparkRenderer({ renderer }));
+  scene.add(new m.SparkRenderer({ renderer, focalAdjustment: 1.7, blurAmount: 0.08 }));
 }
 
 const creations = new THREE.Group();
@@ -98,7 +100,7 @@ const constellation = (() => {
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const groupe = new THREE.Group();
   groupe.add(new THREE.Points(geo, new THREE.PointsMaterial({
-    size: 0.03, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })));
+    size: 0.022, vertexColors: true, transparent: true, opacity: 1, depthWrite: false })));
   const anneau = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.012, 10, 160),
     new THREE.MeshBasicMaterial({ color: 0xffc766, transparent: true, opacity: 0.8 }));
   anneau.rotation.x = Math.PI / 2.35;
@@ -252,7 +254,10 @@ const EFFETS = {
 function appliquerFiltre() {
   const base = 'hue-rotate(' + $('#hue').value + 'deg) saturate(' + $('#sat').value +
     '%) brightness(' + $('#bright').value + '%)';
-  renderer.domElement.style.filter = (base + ' ' + effetActuel).trim();
+  const neutre = +$('#hue').value === 0 && +$('#sat').value === 100 &&
+    +$('#bright').value === 100 && !effetActuel;
+  // Un filtre permanent ramollit l'image et coûte de la batterie : coupé au repos.
+  renderer.domElement.style.filter = neutre ? 'none' : (base + ' ' + effetActuel).trim();
   $('#hue-v').textContent = $('#hue').value + '°';
   $('#sat-v').textContent = $('#sat').value + ' %';
   $('#bright-v').textContent = $('#bright').value + ' %';
@@ -482,7 +487,7 @@ $('#record').onclick = (e) => {
 // naissance, une durée et un mouvement ; l'audio spatial est calé sur
 // l'horloge de scène. Ici la vraie scène 3D vit sur une horloge de 12 s.
 const DUREE_TEMPS = 12;
-let tempsActuel = 0;
+let tempsActuel = 5; // la scène naît vivante et nette, pas à 8 % d'opacité
 let tempsLecture = false;
 let vitesseTemps = 1;
 
@@ -848,6 +853,7 @@ window.__prismeGalerie = ajouterGalerie;
 // La vidéo transformée vit dans la scène 3D, écran de cinéma réel.
 window.__prismeVideoDansScene = (videoEl) => {
   const texture = new THREE.VideoTexture(videoEl);
+  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   texture.colorSpace = THREE.SRGBColorSpace;
   const ratio = videoEl.videoWidth && videoEl.videoHeight
     ? videoEl.videoWidth / videoEl.videoHeight : 16 / 9;
@@ -922,8 +928,8 @@ function photoEnRelief(img, nom) {
   if (hauteur > 3.6) { hauteur = 3.6; largeur = 3.6 * ratio; }
   let pointsFaits = false;
   try {
-    const cols = 170;
-    const lignes = Math.max(40, Math.min(230, Math.round(cols / ratio)));
+    const cols = 240;
+    const lignes = Math.max(40, Math.min(320, Math.round(cols / ratio)));
     const toile = document.createElement('canvas');
     toile.width = cols; toile.height = lignes;
     const x = toile.getContext('2d', { willReadFrequently: true });
@@ -951,17 +957,18 @@ function photoEnRelief(img, nom) {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
     geo.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
     groupe.add(new THREE.Points(geo, new THREE.PointsMaterial({
-      size: 0.034, vertexColors: true, transparent: true, opacity: 0.96,
+      size: 0.02, vertexColors: true, transparent: true, opacity: 1,
     })));
     pointsFaits = true;
   } catch (_) { /* photo protégée par son site : on la pose en image */ }
   // La vraie photo derrière le relief, pour la reconnaître tout de suite.
   const texture = new THREE.Texture(img);
+  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.needsUpdate = true;
   const fond = new THREE.Mesh(
     new THREE.PlaneGeometry(largeur, hauteur),
-    new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: pointsFaits ? 0.55 : 1 }));
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: pointsFaits ? 0.22 : 1 }));
   fond.position.z = -0.42;
   groupe.add(fond);
   if (photoVivante) {
@@ -1380,11 +1387,11 @@ renderer.setAnimationLoop(() => {
   creations.rotation.y = Math.sin(t / 6) * 0.04;
   if (constellation.visible && !mouvementReduit) constellation.rotation.y = t * 0.07;
   // Batterie : si le téléphone rame, on baisse la finesse tout seul.
-  if (delta > 0.045 && ratioPixels > 1) {
+  if (delta > 0.05 && ratioPixels > 1.5) {
     lenteur += delta;
-    if (lenteur > 2.5) {
+    if (lenteur > 4) {
       lenteur = 0;
-      ratioPixels = Math.max(1, ratioPixels - 0.25);
+      ratioPixels = Math.max(1.5, ratioPixels - 0.25);
       renderer.setPixelRatio(ratioPixels);
       dire('Je baisse un peu la finesse pour garder ton téléphone fluide et ta batterie.');
     }
@@ -1393,7 +1400,7 @@ renderer.setAnimationLoop(() => {
   if (photoVivante && photoVivante.visible) {
     photoVivante.rotation.y = Math.sin(t / 3) * (0.16 + niveauMusique * 0.5);
     const pts = photoVivante.children[0];
-    if (pts) pts.material.size = 0.034 + Math.sin(t * 1.6) * 0.006 + niveauMusique * 0.05;
+    if (pts) pts.material.size = 0.02 + Math.sin(t * 1.6) * 0.004 + niveauMusique * 0.035;
   }
   if (musiqueChargee) {
     const donnees = new Uint8Array(musiqueChargee.analyseur.frequencyBinCount);

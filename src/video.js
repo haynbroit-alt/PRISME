@@ -4,7 +4,7 @@
 
 const $ = (s) => document.querySelector(s);
 const dire = (t) => { $('#status').textContent = t; };
-const EXEMPLE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.240p.vp9.webm';
+const EXEMPLE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
 
 const video = document.createElement('video');
 video.playsInline = true;
@@ -141,7 +141,7 @@ function dessiner() {
   if (toile.hidden) { boucleDessin = false; return; }
   requestAnimationFrame(dessiner);
   if (!gl || video.readyState < 2) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); // netteté écran
   const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
   if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; gl.viewport(0, 0, w, h); }
   try {

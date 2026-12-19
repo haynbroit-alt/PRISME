@@ -17,9 +17,9 @@ import * as THREE from 'three';
 
 const $ = (s) => document.querySelector(s);
 const dire = (t) => { $('#status').textContent = t; };
-const EXEMPLE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.240p.vp9.webm';
+const EXEMPLE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
 
-const LARGEUR = 144, HAUTEUR = 81, PAS = 2;          // échantillonnage
+const LARGEUR = 192, HAUTEUR = 108, PAS = 2;          // échantillonnage
 const COUCHES_MAX = 24;                               // images passées gardées
 const INTERVALLE = 130;                               // ms entre deux couches
 
@@ -40,7 +40,7 @@ let imagePrecedente = null; // luminance précédente, pour le mouvement
 let minuteur = null;
 let etalement = 1;          // distance entre couches de temps
 let profondeur = 1;         // relief par la lumière
-let taillePoints = 0.035;
+let taillePoints = 0.028;
 let secondesVisibles = 3;    // sculpter le temps : passé visible
 let sonDeforme = false;
 let analyseur = null, niveauSon = 0;
