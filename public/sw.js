@@ -1,6 +1,6 @@
 // PRISME — coquille hors-ligne : l'application s'ouvre même sans wifi.
 // La scène 3D d'exemple et le moteur viennent du réseau la première fois.
-const CACHE = 'prisme-v3';
+const CACHE = 'prisme-v4';
 const COQUILLE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {

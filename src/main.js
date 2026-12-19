@@ -6,6 +6,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
 import './video.js';
 import './matiere4d.js';
 
@@ -13,7 +16,7 @@ const $ = (s) => document.querySelector(s);
 const statusEl = $('#status');
 const SAMPLE_URL = 'https://sparkjs.dev/assets/splats/butterfly.spz';
 const SAMPLE_NAME = "le papillon d'exemple, une vraie scène 3D";
-const EXTENSIONS = ['.spz', '.ply', '.splat', '.ksplat', '.sog'];
+const EXTENSIONS = ['.spz', '.ply', '.splat', '.ksplat', '.sog', '.asog'];
 const TAILLE_MAX = 400 * 1024 * 1024; // 400 Mo : au-delà, le téléphone souffre.
 
 function dire(texte) { statusEl.textContent = texte; }
@@ -37,7 +40,7 @@ function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'
 $('#aide-ok').onclick = () => { $('#aide').hidden = true; ouvrirModule('capturer'); };
 $('#aide-exemple').onclick = () => { $('#aide').hidden = true; ouvrirModule('explorer'); };
 $('#aide-video').onclick = () => { $('#aide').hidden = true; ouvrirModule('video'); };
-$('#capturer-fichier').onclick = () => $('#file').click();
+// Le bouton « Charger » unique est branché plus bas : il accepte tout.
 $('#animer-voyage').onclick = () => $('#tour').click();
 $('#animer-presentation').onclick = () => $('#presentation').click();
 // Local d'abord : garder l'application sur le téléphone, mode avion après la 1re ouverture.
@@ -79,6 +82,9 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => {
 
 // ---------- Chargement honnête, avec pourcentage ----------
 let splat = null;
+let modeleCharge = null;   // objet 3D chargé (GLB, OBJ, STL)
+let photoVivante = null;   // photo devenue relief de lumière
+let melangeurAnim = null;  // animations d'un objet 3D chargé
 let urlObjet = null;
 let chargementEnCours = 0;
 
@@ -131,7 +137,7 @@ async function charger(url, nom, estFichierUtilisateur) {
     if (numero !== chargementEnCours) return;
     montrerErreur(
       estFichierUtilisateur
-        ? "Je n'ai pas pu lire ton fichier. Vérifie que c'est bien un fichier 3D créé par KIRI Engine, puis réessaie."
+        ? "Je n'ai pas pu lire ce fichier 3D, mais rien n'est perdu : la scène d'avant reste là. Essaie un autre fichier — photo, vidéo, musique, PDF, tout est accepté avec le bouton « Charger »."
         : "Je n'ai pas pu charger la scène d'exemple. C'est sûrement ton wifi : vérifie ta connexion, puis réessaie.",
       () => charger(url, nom, estFichierUtilisateur));
     dire("Le chargement a échoué. Rien n'est cassé, tu peux réessayer.");
@@ -139,6 +145,8 @@ async function charger(url, nom, estFichierUtilisateur) {
   }
   if (numero !== chargementEnCours) { nouveau.dispose?.(); return; }
   if (splat) { scene.remove(splat); splat.dispose?.(); }
+  if (modeleCharge) modeleCharge.visible = false;
+  if (photoVivante) photoVivante.visible = false;
   splat = nouveau;
   scene.add(splat);
   appliquerTaille();
@@ -149,8 +157,10 @@ async function charger(url, nom, estFichierUtilisateur) {
 }
 
 // ---------- Onglets ----------
+let moduleActuel = 'capturer';
 document.querySelectorAll('#modes button').forEach((b) => {
   b.onclick = () => {
+    moduleActuel = b.dataset.m;
     document.querySelectorAll('#modes button').forEach((x) =>
       x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('#panel section').forEach((s) => {
@@ -163,28 +173,7 @@ document.querySelectorAll('#modes button').forEach((b) => {
 $('#sample').onclick = () => charger(SAMPLE_URL, SAMPLE_NAME, false);
 lireLienScene();
 
-$('#file').onchange = (e) => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = '';
-  if (!f) return;
-  const nomBas = f.name.toLowerCase();
-  if (!EXTENSIONS.some((ext) => nomBas.endsWith(ext))) {
-    montrerErreur('« ' + f.name + ' » n\'est pas un fichier 3D que je sais ouvrir. Il faut un fichier 3D, par exemple créé par KIRI Engine.');
-    return;
-  }
-  if (f.size === 0) {
-    montrerErreur('Ce fichier est vide. Recrée-le depuis KIRI Engine, puis réessaie.');
-    return;
-  }
-  if (f.size > TAILLE_MAX) {
-    montrerErreur('Ce fichier est trop gros pour ton téléphone (' +
-      Math.round(f.size / 1024 / 1024) + ' Mo). Crée une version plus légère depuis KIRI Engine.');
-    return;
-  }
-  if (urlObjet) URL.revokeObjectURL(urlObjet);
-  urlObjet = URL.createObjectURL(f);
-  charger(urlObjet, 'ton lieu « ' + f.name + ' »', true);
-};
+// Chargement de fichier : voir « Charger — tout est accepté » plus bas.
 
 let aLEnvers = true;
 $('#flip').onclick = () => {
@@ -226,6 +215,7 @@ function appliquerFiltre() {
   $('#bright-v').textContent = $('#bright').value + ' %';
 }
 let facteurTaille = 1;
+let facteurMusique = 1;  // la musique chargée fait respirer la scène
 function appliquerTaille() {
   $('#scale-v').textContent = $('#scale').value + ' %';
   facteurTaille = $('#scale').value / 100;
@@ -461,7 +451,7 @@ function appliquerTemps() {
   if (splat) {
     splat.opacity = courbeNaissance(t);
     const respiration = 1 + 0.035 * Math.sin(t * 1.4);
-    const v = facteurTaille * (0.82 + 0.18 * courbeNaissance(t)) * respiration;
+    const v = facteurTaille * facteurMusique * (0.82 + 0.18 * courbeNaissance(t)) * respiration;
     splat.scale.set(v, v, v);
     splat.rotation.y = Math.sin(t / 3) * 0.12;
   }
@@ -813,6 +803,482 @@ window.__prismeVideoDansScene = (videoEl) => {
   videoEl.play().catch(() => {});
 };
 
+
+// ---------- Charger — TOUT est accepté ----------
+// Un seul bouton. Photo, vidéo, musique, lieu en 3D, PDF, texte, lien :
+// PRISME reconnaît le fichier et ouvre le bon endroit tout seul.
+// Plus jamais de refus sec : même un fichier inconnu devient quelque chose.
+let musiqueChargee = null;
+let niveauMusique = 0;
+
+const EXT = {
+  photo: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'svg', 'avif', 'heic', 'heif', 'tif', 'tiff'],
+  video: ['mp4', 'webm', 'mov', 'm4v', 'mkv', 'avi'],
+  musique: ['mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'opus'],
+  lieu3d: ['spz', 'ply', 'splat', 'ksplat', 'sog', 'asog'],
+  objet3d: ['glb', 'gltf', 'obj', 'stl'],
+  texte: ['txt', 'md', 'csv', 'json', 'srt', 'vtt', 'log', 'xml', 'html', 'htm'],
+};
+function extension(nom) {
+  const m = String(nom || '').toLowerCase().match(/\.([a-z0-9]+)$/);
+  return m ? m[1] : '';
+}
+async function typeDuFichier(f) {
+  const ext = extension(f.name);
+  for (const [type, liste] of Object.entries(EXT)) if (liste.includes(ext)) return type;
+  if (ext === 'pdf') return 'pdf';
+  if (['docx', 'xlsx', 'pptx', 'zip'].includes(ext)) return 'archive';
+  const mime = f.type || '';
+  if (mime.startsWith('image/')) return 'photo';
+  if (mime.startsWith('video/')) return 'video';
+  if (mime.startsWith('audio/')) return 'musique';
+  if (mime === 'application/pdf') return 'pdf';
+  if (mime.startsWith('text/')) return 'texte';
+  // Android donne souvent « inconnu » : on regarde les premiers octets.
+  try {
+    const tete = new Uint8Array(await f.slice(0, 16).arrayBuffer());
+    const txt = String.fromCharCode(...tete);
+    if (tete[0] === 0x89 && txt.slice(1, 4) === 'PNG') return 'photo';
+    if (tete[0] === 0xff && tete[1] === 0xd8) return 'photo';
+    if (txt.startsWith('GIF')) return 'photo';
+    if (txt.startsWith('RIFF') && txt.slice(8, 12) === 'WEBP') return 'photo';
+    if (txt.startsWith('RIFF') && txt.slice(8, 12) === 'WAVE') return 'musique';
+    if (txt.startsWith('%PDF')) return 'pdf';
+    if (txt.startsWith('glTF')) return 'objet3d';
+    if (txt.startsWith('ID3') || (tete[0] === 0xff && (tete[1] & 0xe0) === 0xe0)) return 'musique';
+    if (txt.slice(4, 8) === 'ftyp') return 'video';
+    if (tete[0] === 0x1a && tete[1] === 0x45) return 'video';
+    if (txt.startsWith('PK')) return 'archive';
+  } catch (_) { /* on continue, en douceur */ }
+  return 'inconnu';
+}
+
+function cacherStudioVideo() { window.__prismeCacherVideo?.(); }
+
+// ----- Photo → scène vivante : relief de lumière -----
+// Honnête : la profondeur est estimée d'après la lumière de la photo.
+// Ce n'est pas une vraie capture 3D du lieu, et PRISME le dit.
+function photoEnRelief(img, nom) {
+  cacherStudioVideo();
+  const groupe = new THREE.Group();
+  const ratio = img.naturalWidth / Math.max(img.naturalHeight, 1);
+  let largeur = 3.2, hauteur = 3.2 / ratio;
+  if (hauteur > 3.6) { hauteur = 3.6; largeur = 3.6 * ratio; }
+  let pointsFaits = false;
+  try {
+    const cols = 170;
+    const lignes = Math.max(40, Math.min(230, Math.round(cols / ratio)));
+    const toile = document.createElement('canvas');
+    toile.width = cols; toile.height = lignes;
+    const x = toile.getContext('2d', { willReadFrequently: true });
+    x.drawImage(img, 0, 0, cols, lignes);
+    const pixels = x.getImageData(0, 0, cols, lignes).data;
+    const n = cols * lignes;
+    const positions = new Float32Array(n * 3);
+    const couleurs = new Float32Array(n * 3);
+    let i = 0;
+    for (let ly = 0; ly < lignes; ly++) {
+      for (let lx = 0; lx < cols; lx++, i++) {
+        const p = (ly * cols + lx) * 4;
+        const r = pixels[p] / 255, g = pixels[p + 1] / 255, b = pixels[p + 2] / 255;
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        const saturation = Math.max(r, g, b) - Math.min(r, g, b);
+        positions[i * 3] = (lx / cols - 0.5) * largeur;
+        positions[i * 3 + 1] = (0.5 - ly / lignes) * hauteur;
+        positions[i * 3 + 2] = (lum - 0.5) * 0.75 + saturation * 0.22;
+        couleurs[i * 3] = Math.min(r * 1.12, 1);
+        couleurs[i * 3 + 1] = Math.min(g * 1.12, 1);
+        couleurs[i * 3 + 2] = Math.min(b * 1.12, 1);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
+    groupe.add(new THREE.Points(geo, new THREE.PointsMaterial({
+      size: 0.034, vertexColors: true, transparent: true, opacity: 0.96,
+    })));
+    pointsFaits = true;
+  } catch (_) { /* photo protégée par son site : on la pose en image */ }
+  // La vraie photo derrière le relief, pour la reconnaître tout de suite.
+  const texture = new THREE.Texture(img);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.needsUpdate = true;
+  const fond = new THREE.Mesh(
+    new THREE.PlaneGeometry(largeur, hauteur),
+    new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: pointsFaits ? 0.55 : 1 }));
+  fond.position.z = -0.42;
+  groupe.add(fond);
+  if (photoVivante) {
+    creations.remove(photoVivante);
+    photoVivante.children.forEach((o) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); });
+  }
+  if (splat) splat.visible = false;
+  if (modeleCharge) modeleCharge.visible = false;
+  groupe.position.copy(controls.target);
+  photoVivante = groupe;
+  poserCreation('photo', groupe, '');
+  camera.position.set(controls.target.x, controls.target.y + 0.25, controls.target.z + 3.6);
+  ouvrirModule('explorer');
+  dire('Ta photo « ' + nom + ' » est vivante : relief de lumière qui respire, tourne autour avec ton doigt. Honnête : la profondeur est estimée d\'après la lumière, ce n\'est pas une vraie capture 3D du lieu.');
+}
+function chargerPhoto(src, nom) {
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => photoEnRelief(img, nom);
+  img.onerror = () => {
+    const img2 = new Image();
+    img2.onload = () => photoEnRelief(img2, nom);
+    img2.onerror = () => fichierInconnu(nom,
+      'Je n\'ai pas pu ouvrir cette photo ici (format rare sur ce téléphone).');
+    img2.src = src;
+  };
+  img.src = src;
+}
+
+// ----- Texte / PDF / document → texte qui flotte dans la scène -----
+function poserTexteLong(texte, nom) {
+  cacherStudioVideo();
+  const propre = String(texte || '').replace(/\s+/g, ' ').trim().slice(0, 420);
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 640;
+  const x = c.getContext('2d');
+  x.fillStyle = 'rgba(5,9,20,0.82)';
+  x.beginPath(); if (x.roundRect) x.roundRect(8, 8, 1008, 624, 36); else x.rect(8, 8, 1008, 624); x.fill();
+  x.strokeStyle = '#ffc766'; x.lineWidth = 4; x.stroke();
+  x.fillStyle = '#ffc766';
+  x.font = 'bold 44px sans-serif'; x.textAlign = 'center';
+  x.fillText(String(nom).slice(0, 34), 512, 76, 940);
+  x.fillStyle = '#ffffff';
+  x.font = '38px sans-serif'; x.textAlign = 'left';
+  const mots = (propre || 'Je n\'ai pas trouvé de mots lisibles dans ce fichier, mais son nom flotte ici, en lumière.').split(' ');
+  let ligne = '', ly = 150;
+  for (const mot of mots) {
+    if (x.measureText(ligne + ' ' + mot).width > 920 && ligne) {
+      x.fillText(ligne, 52, ly); ligne = mot; ly += 52;
+      if (ly > 590) { ligne += ' …'; break; }
+    } else ligne = ligne ? ligne + ' ' + mot : mot;
+  }
+  if (ligne && ly <= 640) x.fillText(ligne, 52, ly);
+  const texture = new THREE.CanvasTexture(c);
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }));
+  sp.scale.set(3.1, 1.94, 1);
+  sp.position.copy(controls.target).add(new THREE.Vector3(0, 0.55, 0));
+  poserCreation('texte', sp, '');
+  ouvrirModule('sculpter');
+  dire('« ' + nom + ' » flotte dans la scène. Tourne autour, change les couleurs, prends une photo.');
+}
+async function decompresser(octets, format) {
+  const flux = new Blob([octets]).stream()
+    .pipeThrough(new DecompressionStream(format));
+  return new Uint8Array(await new Response(flux).arrayBuffer());
+}
+async function texteDuPdf(f) {
+  const octets = new Uint8Array(await f.arrayBuffer());
+  const brut = new TextDecoder('latin1').decode(octets);
+  const morceaux = [];
+  const lireOperateurs = (s) => {
+    for (const m of s.matchAll(/\((?:\\.|[^\\()])*\)\s*(?:Tj|'|")/g)) morceaux.push(m[0]);
+    for (const m of s.matchAll(/\[((?:\\.|[^\]])*)\]\s*TJ/g)) {
+      for (const t of m[1].matchAll(/\((?:\\.|[^\\()])*\)/g)) morceaux.push(t[0]);
+    }
+    for (const m of s.matchAll(/<([0-9A-Fa-f\s]{4,})>\s*Tj/g)) {
+      const hex = m[1].replace(/\s/g, '');
+      let t = '';
+      for (let i = 0; i + 3 < hex.length; i += 4) {
+        const code = parseInt(hex.slice(i, i + 4), 16);
+        if (code > 31 && code < 0xd800) t += String.fromCharCode(code);
+      }
+      if (t.trim()) morceaux.push('(' + t + ')');
+    }
+  };
+  lireOperateurs(brut);
+  for (const m of brut.matchAll(/stream\r?\n/g)) {
+    const debut = m.index + m[0].length;
+    const fin = brut.indexOf('endstream', debut);
+    if (fin < 0) continue;
+    let donnees = octets.slice(debut, fin);
+    while (donnees.length && (donnees[donnees.length - 1] === 10 || donnees[donnees.length - 1] === 13)) {
+      donnees = donnees.slice(0, -1);
+    }
+    for (const format of ['deflate', 'deflate-raw']) {
+      try {
+        const clair = await decompresser(donnees, format);
+        lireOperateurs(new TextDecoder('latin1').decode(clair));
+        break;
+      } catch (_) { /* autre format */ }
+    }
+    if (morceaux.join('').length > 3000) break;
+  }
+  return morceaux
+    .map((m) => m.slice(1, m.lastIndexOf(')'))
+      .replace(/\\([()\\])/g, '$1')
+      .replace(/\\n/g, ' ').replace(/\\r/g, ' ')
+      .replace(/\\(\d{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8))))
+    .join(' ')
+    .replace(/[^\p{L}\p{N}\s.,;:!?'"’«»()\-–—]/gu, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+async function texteArchive(f) {
+  // Document Word, tableur, présentation, ou archive : on lit dedans, en local.
+  const octets = new Uint8Array(await f.arrayBuffer());
+  const vue = new DataView(octets.buffer, octets.byteOffset, octets.byteLength);
+  const noms = [];
+  const textes = [];
+  let pos = 0;
+  while (pos + 30 < octets.length && vue.getUint32(pos, true) === 0x04034b50) {
+    const methode = vue.getUint16(pos + 8, true);
+    const tailleComp = vue.getUint32(pos + 18, true);
+    const nomLen = vue.getUint16(pos + 26, true);
+    const extraLen = vue.getUint16(pos + 28, true);
+    const nom = new TextDecoder().decode(octets.slice(pos + 30, pos + 30 + nomLen));
+    const debut = pos + 30 + nomLen + extraLen;
+    noms.push(nom);
+    const utile = /(document\.xml|sharedStrings\.xml|slide\d+\.xml)$/.test(nom);
+    if (utile && tailleComp > 0 && tailleComp < 20 * 1024 * 1024) {
+      try {
+        const donnees = octets.slice(debut, debut + tailleComp);
+        const clair = methode === 8 ? await decompresser(donnees, 'deflate-raw') : donnees;
+        const xml = new TextDecoder().decode(clair);
+        textes.push(xml.replace(/<[^>]+>/g, ' '));
+      } catch (_) { /* morceau illisible, on continue */ }
+    }
+    if (tailleComp === 0 && methode !== 0) break;
+    pos = debut + tailleComp;
+  }
+  const texte = textes.join(' ').replace(/\s+/g, ' ').trim();
+  if (texte) return texte;
+  if (noms.length) return 'Dans cette archive : ' + noms.slice(0, 14).join(', ') +
+    '. Décompresse-la sur ton téléphone, puis charge le fichier que tu veux : photo, vidéo, musique, tout est accepté.';
+  return '';
+}
+
+// ----- Musique → ambiance qui déforme la scène -----
+function arreterMusiqueChargee() {
+  if (!musiqueChargee) return;
+  const m = musiqueChargee; musiqueChargee = null;
+  m.element.pause();
+  m.ctx.close().catch(() => {});
+  niveauMusique = 0; facteurMusique = 1;
+  creations.scale.setScalar(1);
+  appliquerTemps();
+  $('#musique-stop').hidden = true;
+}
+function chargerMusique(src, nom) {
+  arreterMusiqueChargee();
+  const element = new Audio(src);
+  element.loop = true;
+  element.crossOrigin = 'anonymous';
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  try {
+    const source = ctx.createMediaElementSource(element);
+    const analyseur = ctx.createAnalyser();
+    analyseur.fftSize = 256;
+    source.connect(analyseur);
+    analyseur.connect(ctx.destination);
+    musiqueChargee = { element, ctx, analyseur };
+  } catch (_) {
+    musiqueChargee = null;
+  }
+  element.play().then(() => {
+    $('#musique-stop').hidden = false;
+    ouvrirModule('ambiance');
+    dire('Ta musique « ' + nom + ' » joue et déforme la scène : plus c\'est fort, plus elle respire. Charge une photo en même temps, c\'est encore plus beau.');
+  }).catch(() => {
+    dire('Ta musique « ' + nom + ' » est prête. Touche l\'écran une fois, puis recharge-la : le téléphone demande un toucher avant le son.');
+  });
+}
+$('#musique-stop').onclick = () => { arreterMusiqueChargee(); dire('Musique arrêtée. La scène respire doucement, comme avant.'); };
+
+// ----- Objet 3D (GLB, OBJ, STL) → Explorer -----
+function montrerObjet3d(objet, nom, animations) {
+  cacherStudioVideo();
+  if (modeleCharge) { scene.remove(modeleCharge); }
+  const boite = new THREE.Box3().setFromObject(objet);
+  const centre = boite.getCenter(new THREE.Vector3());
+  const taille = boite.getSize(new THREE.Vector3()).length() || 1;
+  objet.position.sub(centre);
+  const groupe = new THREE.Group();
+  groupe.add(objet);
+  const echelle = 3 / taille;
+  groupe.scale.setScalar(echelle);
+  groupe.position.copy(controls.target);
+  scene.add(groupe);
+  modeleCharge = groupe;
+  if (splat) splat.visible = false;
+  if (photoVivante) photoVivante.visible = false;
+  melangeurAnim = null;
+  if (animations && animations.length) {
+    melangeurAnim = new THREE.AnimationMixer(objet);
+    animations.forEach((a) => melangeurAnim.clipAction(a).play());
+  }
+  camera.position.set(controls.target.x, controls.target.y + 0.6, controls.target.z + 4);
+  ouvrirModule('explorer');
+  dire('Ton objet 3D « ' + nom + ' » est là. Glisse pour tourner, pince pour zoomer.');
+}
+function chargerObjet3d(src, nom) {
+  const ext = extension(nom);
+  const echec = () => fichierInconnu(nom, 'Je n\'ai pas pu ouvrir cet objet 3D ici.');
+  if (ext === 'obj') {
+    new OBJLoader().load(src, (o) => montrerObjet3d(o, nom), undefined, echec);
+  } else if (ext === 'stl') {
+    new STLLoader().load(src, (geo) => {
+      geo.computeVertexNormals();
+      montrerObjet3d(new THREE.Mesh(geo,
+        new THREE.MeshNormalMaterial()), nom);
+    }, undefined, echec);
+  } else {
+    new GLTFLoader().load(src,
+      (g) => montrerObjet3d(g.scene, nom, g.animations), undefined, echec);
+  }
+}
+
+// ----- Fichier inconnu : jamais un refus sec, toujours quelque chose -----
+function fichierInconnu(nom, raison) {
+  poserTexteLong((raison || 'Je ne sais pas encore ouvrir ce type de fichier.') +
+    ' Mais regarde : son nom flotte en lumière dans ta scène. Essaie aussi une photo, une vidéo, une musique ou un PDF : tout est accepté.', nom);
+  faireEtoiles();
+}
+
+// ----- Le routeur : chaque fichier ouvre le bon endroit, tout seul -----
+async function routerFichier(f) {
+  if (!f) return;
+  if (f.size === 0) {
+    fichierInconnu(f.name, 'Ce fichier est vide, il n\'y a rien dedans.');
+    return;
+  }
+  const type = await typeDuFichier(f);
+  dire('Je regarde « ' + f.name + ' »…');
+  if (type === 'photo') {
+    chargerPhoto(URL.createObjectURL(f), f.name);
+  } else if (type === 'video') {
+    const url = URL.createObjectURL(f);
+    if (moduleActuel === 'temps') {
+      ouvrirModule('temps');
+      window.__prismeChargerMatiere?.(url, 'Ta vidéo « ' + f.name + ' »');
+    } else {
+      ouvrirModule('video');
+      window.__prismeChargerVideo?.(url,
+        'Ta vidéo « ' + f.name + ' » transformée en direct. Bouton « matière du temps » pour la voir en 4D');
+    }
+  } else if (type === 'musique') {
+    chargerMusique(URL.createObjectURL(f), f.name);
+  } else if (type === 'lieu3d') {
+    if (f.size > TAILLE_MAX) {
+      fichierInconnu(f.name, 'Ce lieu 3D est très gros (' + Math.round(f.size / 1024 / 1024) +
+        ' Mo) pour ton téléphone. Crée une version plus légère, puis recharge-la.');
+      return;
+    }
+    cacherStudioVideo();
+    ouvrirModule('explorer');
+    if (urlObjet) URL.revokeObjectURL(urlObjet);
+    urlObjet = URL.createObjectURL(f);
+    charger(urlObjet, 'ton lieu « ' + f.name + ' »', true);
+  } else if (type === 'objet3d') {
+    chargerObjet3d(URL.createObjectURL(f), f.name);
+  } else if (type === 'pdf') {
+    let texte = '';
+    try { texte = await texteDuPdf(f); } catch (_) { /* texte vide, message doux */ }
+    poserTexteLong(texte, f.name);
+  } else if (type === 'archive') {
+    let texte = '';
+    try { texte = await texteArchive(f); } catch (_) { /* message doux */ }
+    poserTexteLong(texte, f.name);
+  } else if (type === 'texte') {
+    let texte = await f.text().catch(() => '');
+    if (extension(f.name).startsWith('htm')) texte = texte.replace(/<[^>]+>/g, ' ');
+    poserTexteLong(texte, f.name);
+  } else {
+    fichierInconnu(f.name);
+  }
+}
+async function routerLien(u) {
+  const plateforme = window.__prismeLienPlateforme?.(u);
+  if (plateforme) {
+    dire(plateforme + ' bloque l\'ouverture directe, et je ne contourne pas leurs règles. Solution légale et gratuite : si c\'est TA vidéo ou TA photo, télécharge-la depuis ' +
+      plateforme + ', puis touche « Charger — tout est accepté ».');
+    return;
+  }
+  if (!/^https?:\/\//i.test(u)) {
+    poserTexteLong(u, 'Ton texte');
+    return;
+  }
+  const chemin = u.split(/[?#]/)[0];
+  const ext = extension(chemin);
+  const nom = decodeURIComponent(chemin.split('/').pop() || 'lien');
+  for (const [type, liste] of Object.entries(EXT)) {
+    if (!liste.includes(ext)) continue;
+    if (type === 'photo') return chargerPhoto(u, nom);
+    if (type === 'video') {
+      ouvrirModule('video');
+      return window.__prismeChargerVideo?.(u, 'Vidéo du lien, transformée en direct');
+    }
+    if (type === 'musique') return chargerMusique(u, nom);
+    if (type === 'lieu3d') {
+      cacherStudioVideo(); ouvrirModule('explorer');
+      return charger(u, 'le lieu du lien « ' + nom + ' »', true);
+    }
+    if (type === 'objet3d') return chargerObjet3d(u, nom);
+    if (type === 'texte') break;
+  }
+  // Lien sans type clair, PDF, texte : on essaie de le lire, en douceur.
+  try {
+    dire('J\'ouvre ton lien…');
+    const reponse = await fetch(u);
+    if (!reponse.ok) throw new Error('lien');
+    const blob = await reponse.blob();
+    await routerFichier(new File([blob], nom, { type: blob.type }));
+  } catch (_) {
+    fichierInconnu(nom, 'Ce lien ne veut pas s\'ouvrir ici (son site bloque, ou le wifi). Télécharge le fichier, puis charge-le : tout est accepté.');
+  }
+}
+
+// ----- Un seul bouton, partout pareil, + glisser-déposer + coller -----
+const entreeTout = $('#tout-fichier');
+function ouvrirChargeur() { $('#aide').hidden = true; entreeTout.click(); }
+['aide-charger', 'capturer-fichier', 'explorer-charger', 'video-charger',
+ 'matiere-charger', 'ambiance-charger'].forEach((id) => {
+  const b = document.getElementById(id);
+  if (b) b.onclick = ouvrirChargeur;
+});
+entreeTout.onchange = async (e) => {
+  const fichiers = [...(e.target.files || [])];
+  e.target.value = '';
+  for (const f of fichiers) await routerFichier(f);
+  if (fichiers.length > 1) {
+    dire(fichiers.length + ' fichiers chargés ensemble. Photo + musique, vidéo + texte : tout vit dans la même scène.');
+  }
+};
+$('#tout-lien-ok').onclick = () => {
+  const u = ($('#tout-lien').value || '').trim();
+  if (u) routerLien(u);
+  else dire('Colle d\'abord un lien, ou touche « Charger — tout est accepté ».');
+};
+$('#video-matiere').onclick = () => {
+  const derniere = window.__prismeDerniereVideo?.();
+  if (!derniere) { dire('Charge d\'abord une vidéo, puis reviens ici.'); return; }
+  cacherStudioVideo();
+  ouvrirModule('temps');
+  window.__prismeChargerMatiere?.(derniere.src, derniere.nom);
+};
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', async (e) => {
+  e.preventDefault();
+  $('#aide').hidden = true;
+  for (const f of e.dataTransfer?.files || []) await routerFichier(f);
+});
+addEventListener('paste', async (e) => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
+  const fichiers = [...(e.clipboardData?.files || [])];
+  if (fichiers.length) {
+    $('#aide').hidden = true;
+    for (const f of fichiers) await routerFichier(f);
+    return;
+  }
+  const texte = e.clipboardData?.getData('text')?.trim();
+  if (texte) { $('#aide').hidden = true; routerLien(texte); }
+});
+
+
 // ---------- Boucle ----------
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -842,6 +1308,22 @@ renderer.setAnimationLoop(() => {
     controls.update();
   }
   creations.rotation.y = Math.sin(t / 6) * 0.04;
+  if (melangeurAnim) melangeurAnim.update(delta);
+  if (photoVivante && photoVivante.visible) {
+    photoVivante.rotation.y = Math.sin(t / 3) * (0.16 + niveauMusique * 0.5);
+    const pts = photoVivante.children[0];
+    if (pts) pts.material.size = 0.034 + Math.sin(t * 1.6) * 0.006 + niveauMusique * 0.05;
+  }
+  if (musiqueChargee) {
+    const donnees = new Uint8Array(musiqueChargee.analyseur.frequencyBinCount);
+    musiqueChargee.analyseur.getByteFrequencyData(donnees);
+    let somme = 0;
+    for (let i = 0; i < donnees.length; i++) somme += donnees[i];
+    niveauMusique = somme / donnees.length / 255;
+    facteurMusique = 1 + niveauMusique * 0.22;
+    creations.scale.setScalar(1 + niveauMusique * 0.07);
+    appliquerTemps();
+  }
   renderer.render(scene, camera);
 });
 

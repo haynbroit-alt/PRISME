@@ -154,14 +154,10 @@ function arreter() {
   if (minuteur) { clearInterval(minuteur); minuteur = null; }
 }
 
-$('#matiere-fichier').onchange = (e) => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = '';
-  if (!f) return;
-  if (urlObjet) URL.revokeObjectURL(urlObjet);
-  urlObjet = URL.createObjectURL(f);
-  video.src = urlObjet; video.load();
-  demarrer('Ta vidéo « ' + f.name + ' »');
+// Le bouton « Charger » unique (main.js) envoie ici les vidéos en matière du temps.
+window.__prismeChargerMatiere = (src, nom) => {
+  video.src = src; video.load();
+  demarrer(nom);
 };
 $('#matiere-exemple').onclick = () => {
   video.src = EXEMPLE; video.load();

@@ -20,13 +20,14 @@
 <body>
 <header>
   <h1>PRISME</h1>
-  <p>Ton lieu en 3D, vivant dans le temps.<br>Il naît, respire, puis s'efface doucement.</p>
+  <p>Charge tout : photo, vidéo, musique, lieu en 3D, PDF…<br>PRISME en fait une scène vivante.</p>
 </header>
 
 <div id="aide" role="dialog" aria-label="Comment ça marche">
-  <h2>Ton lieu devient vivant</h2>
-  <p>Filme un lieu, entre dedans avec ton doigt, change les couleurs et le temps, puis partage. Tout reste sur ton téléphone, sans compte, même sans Internet après la première ouverture.</p>
-  <button id="aide-ok" class="gros">✨ Créer maintenant</button>
+  <h2>Tout devient vivant</h2>
+  <p>Un seul bouton, tout est accepté : photo, vidéo, musique, lieu en 3D, PDF, texte, lien. PRISME choisit tout seul quoi en faire. Tout reste sur ton téléphone, sans compte.</p>
+  <button id="aide-charger" class="gros">📂 Charger — photo, vidéo, musique, 3D, PDF…</button>
+  <button id="aide-ok">✨ Créer maintenant</button>
   <button id="aide-exemple">🦋 Essayer un lieu prêt à explorer</button>
   <button id="aide-video">🎬 Transformer une vidéo</button>
 </div>
@@ -56,8 +57,12 @@
 
 <div id="panel">
   <section data-s="capturer">
-    <p class="consigne">Tourne lentement autour de ton lieu en le filmant, puis charge ton fichier 3D. Il reste sur ton téléphone.</p>
-    <button id="capturer-fichier" class="gros">📷 Tourner autour, puis charger mon lieu</button>
+    <p class="consigne">Charge tout ce que tu veux : photo, vidéo, musique, lieu en 3D, PDF, texte. PRISME ouvre le bon endroit tout seul. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p>
+    <button id="capturer-fichier" class="gros">📂 Charger — tout est accepté</button>
+    <label class="texte-label">Ou colle un lien
+      <input id="tout-lien" maxlength="600" placeholder="Colle le lien d'une photo, d'une vidéo, d'une musique…">
+    </label>
+    <button id="tout-lien-ok">🔗 Ouvrir ce lien</button>
     <details><summary>Comment filmer mon lieu ? (gratuit)</summary>
     <ol><li>Installe l'application gratuite KIRI Engine.</li><li>Choisis un lieu avec beaucoup de lumière.</li>
     <li>Marche lentement autour, en arc, 2 à 4 minutes, sans trou.</li>
@@ -84,9 +89,7 @@
 
   <section data-s="explorer" hidden>
     <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p>
-    <label class="btn gros">📂 Charger mon lieu en 3D
-      <input id="file" type="file">
-    </label>
+    <button id="explorer-charger" class="gros">📂 Charger — tout est accepté</button>
     <button id="sample">🦋 Revoir le papillon d'exemple</button>
     <button id="flip">↕️ Mettre à l'endroit</button>
     <button id="tour">🎬 Voyage tout seul</button>
@@ -139,6 +142,8 @@
     <button data-sky="crepuscule" aria-pressed="false">🌆 Soir</button>
     <button data-sky="nuit" aria-pressed="true">🌙 Nuit</button>
     <button id="sound" class="gros">🎵 Musique douce créée par IA</button>
+    <button id="ambiance-charger" class="gros">📂 Charger ma musique — elle déforme la scène</button>
+    <button id="musique-stop" hidden>⏸️ Arrêter ma musique</button>
   </section>
 
 
@@ -182,9 +187,7 @@
 
   <section data-s="video" hidden>
     <p class="consigne">Prends une vidéo, PRISME la transforme en direct : dessin animé, bande dessinée, peinture, cinéma…</p>
-    <label class="btn gros">📂 Charger ma vidéo
-      <input id="video-fichier" type="file" accept="video/*">
-    </label>
+    <button id="video-charger" class="gros">📂 Charger — vidéo, photo, musique… tout</button>
     <button id="video-exemple" class="gros">🐰 Exemple libre : un film en dessin animé</button>
     <label class="texte-label">Ou colle un lien vidéo direct
       <input id="video-lien" maxlength="500" placeholder="Colle le lien de ta vidéo">
@@ -213,6 +216,7 @@
     <button id="video-texte-ok">✍️ Poser mon texte</button>
     <button id="video-musique">🎵 Musique créée par IA</button>
     <button id="video-dans-scene" class="gros">🌌 Mettre ma vidéo dans la scène 3D</button>
+    <button id="video-matiere" class="gros">⏳ Voir ma vidéo en matière du temps</button>
     <button id="video-photo" class="gros">📸 Photo de l'image transformée</button>
     <button id="video-export" class="gros">🎥 Enregistrer ma vidéo transformée (6 s)</button>
     <button id="video-retour">↩️ Retour à la scène 3D</button>
@@ -221,9 +225,7 @@
 
   <section data-s="temps" hidden>
     <p class="consigne">🌌 Matière-Temps, l'invention PRISME : ta vidéo devient une matière vivante. Le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu'elle joue.</p>
-    <label class="btn gros">📂 Charger ma vidéo en matière du temps
-      <input id="matiere-fichier" type="file" accept="video/*">
-    </label>
+    <button id="matiere-charger" class="gros">📂 Charger — vidéo, photo, musique… tout</button>
     <button id="matiere-exemple" class="gros">🐰 Exemple libre : le film devient matière</button>
     <button id="matiere-lecture" class="gros">⏸️ Pause</button>
     <label>Étaler le temps <span id="matiere-etalement-v">normal</span>
@@ -252,7 +254,7 @@
         <li>Choisis un lieu avec beaucoup de lumière.</li>
         <li>Marche lentement autour, en arc, pendant 2 à 4 minutes. Filme tout, sans trou.</li>
         <li>Dans KIRI, crée le modèle 3D et enregistre le fichier 3D.</li>
-        <li>Reviens ici, touche « Charger mon lieu en 3D », choisis ton fichier. Il reste sur ton téléphone, rien n'est envoyé.</li>
+        <li>Reviens ici, touche « Charger — tout est accepté », choisis ton fichier. Il reste sur ton téléphone, rien n'est envoyé.</li>
       </ol>
       <p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
     </details>
@@ -261,6 +263,7 @@
   <p id="status" aria-live="polite">Je prépare la scène…</p>
 </div>
 
+<input id="tout-fichier" type="file" multiple hidden>
 <noscript><p class="noscript">PRISME a besoin de JavaScript pour afficher la 3D. Active-le dans ton navigateur, puis recharge la page.</p></noscript>
 <script>
   window.__prismePret = false;

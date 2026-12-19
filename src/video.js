@@ -187,6 +187,7 @@ function montrerVideo(nom) {
   dessiner();
   dire(nom + ' — choisis un effet : dessin animé, bande dessinée, peinture…');
 }
+window.__prismeCacherVideo = () => cacherVideo();
 function cacherVideo() {
   video.pause();
   toile.hidden = true;
@@ -220,17 +221,17 @@ function chargerSource(src, nom) {
   montrerVideo(nom);
 }
 
-$('#video-fichier').onchange = (e) => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = '';
-  if (!f) return;
-  if (urlObjetVideo) URL.revokeObjectURL(urlObjetVideo);
-  urlObjetVideo = URL.createObjectURL(f);
-  chargerSource(urlObjetVideo, 'Ta vidéo « ' + f.name + ' » transformée en direct');
+// Le bouton « Charger » unique (main.js) envoie ici les vidéos.
+let derniereSourceVideo = null;
+window.__prismeChargerVideo = (src, nom) => {
+  derniereSourceVideo = { src, nom };
+  chargerSource(src, nom);
 };
+window.__prismeDerniereVideo = () => derniereSourceVideo;
 $('#video-exemple').onclick = () =>
-  chargerSource(EXEMPLE, 'Exemple libre : Big Buck Bunny (Blender Foundation, CC-BY), transformé en dessin animé');
+  window.__prismeChargerVideo(EXEMPLE, 'Exemple libre : Big Buck Bunny (Blender Foundation, CC-BY), transformé en dessin animé');
 
+window.__prismeLienPlateforme = (u) => lienPlateforme(u);
 function lienPlateforme(u) {
   if (/youtube\.com|youtu\.be/i.test(u)) return 'YouTube';
   if (/tiktok\.com/i.test(u)) return 'TikTok';
@@ -247,7 +248,7 @@ $('#video-lien-ok').onclick = () => {
     return;
   }
   if (!/^https?:\/\//i.test(u)) { dire('Ce lien ne commence pas par https:// — vérifie-le.'); return; }
-  chargerSource(u, 'Vidéo du lien, transformée en direct');
+  window.__prismeChargerVideo(u, 'Vidéo du lien, transformée en direct');
 };
 
 document.querySelectorAll('[data-veffet]').forEach((b) => {
