@@ -82,3 +82,19 @@ contournement. Solution légale gratuite : télécharger sa propre vidéo depuis
 l'application officielle, puis la charger comme fichier. Exemple intégré :
 Big Buck Bunny (Blender Foundation, CC-BY, via Wikimedia, CORS ouvert).
 Aucune dépendance nouvelle : WebGL + MediaRecorder, API du navigateur.
+
+## 🌌 Matière-Temps — l'ingénierie maison
+
+La vidéo volumétrique multi-caméras + GPU existe déjà (4DV.ai, Open4DGS,
+CaptureStudio, vérifié par recherche le 2026-12-19). L'invention PRISME est
+autre : **une seule vidéo ordinaire, dans le navigateur du téléphone, sans
+serveur, devient une matière vivante où le temps est un axe physique**.
+Chaque image passée reste derrière la présente en couche de points colorés
+posterisés (dessin animé volumétrique) ; la lumière donne le relief, le
+mouvement creuse la matière, le son la déforme. On tourne autour au doigt
+pendant qu'elle joue, on étale ou écrase le temps, on sculpte combien de
+secondes de passé restent visibles. Preuve mesurée sur Big Buck Bunny
+(CC-BY) : 24 couches × 2 952 points = 70 848 points de matière.
+Ce n'est pas une reconstruction multi-caméras et ce n'est pas présenté
+comme tel : c'est une sculpture du temps, calculée depuis la vraie vidéo.
+Code : `src/matiere4d.js`, Three.js MIT, aucune dépendance nouvelle.
