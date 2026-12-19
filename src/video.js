@@ -355,7 +355,7 @@ function montrerVideo(nom) {
   document.body.classList.add('mode-video');
   signalerVideoVisible();
   lectureAvantPause = true;
-  video.play().catch(() => dire('Touche ▶️ Lecture pour démarrer la vidéo.'));
+  video.play().catch(() => dire('Touche Lecture pour démarrer la vidéo.'));
   if (!boucleDessin) { boucleDessin = true; dessiner(); }
   dire(nom + ' — choisis un effet : dessin animé, bande dessinée, peinture…');
 }
@@ -444,9 +444,9 @@ video.addEventListener('waiting', () => {
   dire('La vidéo arrive… wifi lent, je garde la dernière image, ça repart tout seul.');
 });
 video.addEventListener('playing', () => { attenteAffichee = false;
-  const b = document.querySelector('#video-lecture'); if (b) b.textContent = '⏸️ Pause'; });
+  const b = document.querySelector('#video-lecture'); if (b) b.textContent = 'Pause'; });
 video.addEventListener('pause', () => { attenteAffichee = false;
-  const b = document.querySelector('#video-lecture'); if (b) b.textContent = '▶️ Lecture'; });
+  const b = document.querySelector('#video-lecture'); if (b) b.textContent = 'Lecture'; });
 video.addEventListener('timeupdate', () => {
   if (boucleSegment && video.currentTime > boucleSegment.fin) video.currentTime = boucleSegment.debut;
 });
@@ -455,7 +455,7 @@ function chargerSource(src, nom) {
   boucleSegment = null; arreterParade();
   clipDebut = clipFin = null; majClip();
   document.querySelector('#clip-boucle')?.setAttribute('aria-pressed', 'false');
-  const b = document.querySelector('#video-lecture'); if (b) b.textContent = '⏸️ Pause';
+  const b = document.querySelector('#video-lecture'); if (b) b.textContent = 'Pause';
   video.src = src;
   video.load();
   montrerVideo(nom);
@@ -517,14 +517,14 @@ function lancerParade() {
     if (nouvelle !== etape) {
       etape = nouvelle;
       choisirEffet(ordre[etape], true);
-      dire(['🎨 Dessin animé', '💬 Bande dessinée', '🖼️ Peinture', '🔮 Kaléidoscope', '🎨 Dessin animé — à toi : charge ta vidéo !'][etape]);
+      dire(['Dessin animé', 'Bande dessinée', 'Peinture', 'Kaléidoscope', 'Dessin animé — à toi : charge ta vidéo !'][etape]);
       if (etape === ordre.length - 1) arreterParade();
     }
   }, 50);
 }
 window.__prismeSpectacleVideo = () => {
   window.__prismeChargerVideo(EXEMPLE,
-    '✨ Spectacle : un vrai film libre devient dessin animé sous tes yeux');
+    'Spectacle : un vrai film libre devient dessin animé sous tes yeux');
   boucleSegment = { debut: 418, fin: 446 };   // le moment d'action du film
   const sourceSpectacle = video.src;
   const aller = () => { if (video.src === sourceSpectacle) { try { video.currentTime = 418; } catch (_) {} } };
@@ -626,8 +626,8 @@ document.querySelectorAll('[data-veffet]').forEach((b) => {
 });
 $('#video-lecture').onclick = (e) => {
   if (!video.src) { dire('Charge d\'abord une vidéo.'); return; }
-  if (video.paused) { video.play().catch(() => dire('Touche encore Lecture.')); e.currentTarget.textContent = '⏸️ Pause'; }
-  else { video.pause(); e.currentTarget.textContent = '▶️ Lecture'; }
+  if (video.paused) { video.play().catch(() => dire('Touche encore Lecture.')); e.currentTarget.textContent = 'Pause'; }
+  else { video.pause(); e.currentTarget.textContent = 'Lecture'; }
 };
 $('#video-curseur').oninput = (e) => { video.currentTime = e.target.value / 10; };
 $('#video-boucle').onclick = (e) => {
@@ -666,7 +666,7 @@ $('#video-musique').onclick = (e) => {
     const m = musique; musique = null;
     m.gain.gain.linearRampToValueAtTime(0, m.ctx.currentTime + 0.5);
     setTimeout(() => m.ctx.close(), 600);
-    e.currentTarget.textContent = '🎵 Musique créée par IA';
+    e.currentTarget.textContent = 'Musique créée par IA';
     return;
   }
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -685,7 +685,7 @@ $('#video-musique').onclick = (e) => {
   });
   ctx.resume().catch(() => {});
   musique = { ctx, gain, dest };
-  e.currentTarget.textContent = '⏸️ Arrêter la musique';
+  e.currentTarget.textContent = 'Arrêter la musique';
   dire('Musique générée en direct, par-dessus ta vidéo.');
 };
 
@@ -721,15 +721,15 @@ const fmtClip = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).pad
 function majClip() {
   const el = document.querySelector('#clip-etat');
   if (el) el.textContent = clipDebut === null
-    ? '✂️ Clip : aucun morceau choisi. Va au meilleur moment, touche « Début du clip », puis « Fin du clip ».'
-    : '✂️ Ton clip : de ' + fmtClip(clipDebut) + ' à ' + (clipFin === null ? 'la fin' : fmtClip(clipFin)) +
+    ? 'Clip : aucun morceau choisi. Va au meilleur moment, touche « Début du clip », puis « Fin du clip ».'
+    : 'Ton clip : de ' + fmtClip(clipDebut) + ' à ' + (clipFin === null ? 'la fin' : fmtClip(clipFin)) +
       (clipFin !== null ? ' (' + Math.max(1, Math.round(clipFin - clipDebut)) + ' s)' : '') + '.';
 }
 document.querySelector('#clip-debut').onclick = () => {
   clipDebut = video.currentTime;
   if (clipFin !== null && clipFin <= clipDebut) clipFin = null;
   if (clipDebut !== null && clipFin !== null) boucleSegment = { debut: clipDebut, fin: clipFin };
-  majClip(); dire('✂️ Début du clip à ' + fmtClip(clipDebut) + '. Avance jusqu’à la fin du meilleur moment, puis « Fin du clip ».');
+  majClip(); dire('Début du clip à ' + fmtClip(clipDebut) + '. Avance jusqu’à la fin du meilleur moment, puis « Fin du clip ».');
 };
 document.querySelector('#clip-fin').onclick = () => {
   if (clipDebut === null) { dire('Touche d’abord « Début du clip » au meilleur moment.'); return; }
@@ -737,7 +737,7 @@ document.querySelector('#clip-fin').onclick = () => {
   boucleSegment = { debut: clipDebut, fin: clipFin };
   video.currentTime = clipDebut; video.play().catch(() => {});
   document.querySelector('#clip-boucle').setAttribute('aria-pressed', 'true');
-  majClip(); dire('✂️ Clip gardé : ' + Math.round(clipFin - clipDebut) + ' secondes, il rejoue en boucle.' +
+  majClip(); dire('Clip gardé : ' + Math.round(clipFin - clipDebut) + ' secondes, il rejoue en boucle.' +
     (clipFin - clipDebut > 30 ? ' L\'export gardera les 30 premières secondes.' : ' « Exporter mon clip » pour le garder en fichier.'));
 };
 document.querySelector('#clip-boucle').onclick = (e) => {
@@ -746,7 +746,7 @@ document.querySelector('#clip-boucle').onclick = (e) => {
   boucleSegment = actif ? { debut: clipDebut, fin: clipFin } : null;
   e.currentTarget.setAttribute('aria-pressed', String(actif));
   if (actif) { video.currentTime = clipDebut; video.play().catch(() => {}); }
-  dire(actif ? '🔁 Ton clip rejoue en boucle.' : 'Boucle du clip arrêtée.');
+  dire(actif ? 'Ton clip rejoue en boucle.' : 'Boucle du clip arrêtée.');
 };
 document.querySelector('#clip-tout').onclick = () => {
   clipDebut = clipFin = null; boucleSegment = null; majClip();
@@ -803,14 +803,14 @@ $('#video-export').onclick = (e) => {
   rec.onerror = () => {
     clearInterval(minuteurExport);
     exportEnCours = false; bouton.disabled = false;
-    bouton.textContent = '🎥 Enregistrer (6 s)';
+    bouton.textContent = 'Enregistrer (6 s)';
     dire("L'export a échoué sur ce téléphone. Prends une photo de l'image à la place.");
   };
   rec.onstop = async () => {
     clearInterval(minuteurExport);
     exportEnCours = false;
     bouton.disabled = false;
-    bouton.textContent = '🎥 Enregistrer (6 s)';
+    bouton.textContent = 'Enregistrer (6 s)';
     const blob = new Blob(morceaux, { type });
     const fichier = new File([blob], 'prisme-video.' + ext, { type });
     if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
@@ -838,11 +838,11 @@ $('#video-export').onclick = (e) => {
   if (video.paused) video.play().catch(() => {});
   rec.start();
   let reste = window.__prismeDureeClip();
-  bouton.textContent = '🔴 J\'exporte… ' + reste;
+  bouton.textContent = 'J\'exporte… ' + reste;
   dire('J\'exporte ' + reste + ' secondes de ta vidéo transformée. Ne touche à rien.');
   const minuteur = setInterval(() => {
     reste -= 1;
     if (reste <= 0) { clearInterval(minuteur); rec.stop(); }
-    else bouton.textContent = '🔴 J\'exporte… ' + reste;
+    else bouton.textContent = 'J\'exporte… ' + reste;
   }, 1000);
 };

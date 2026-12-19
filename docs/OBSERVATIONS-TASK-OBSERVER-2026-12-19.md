@@ -68,3 +68,12 @@ bon travail ». Règle proposée : aucun panneau ouvert au premier écran,
 menu latéral en haut sur le côté, 3 barres fines en bas, centre vide.
 Appliquée dans PRISME v14 ; proposition de skill toujours en attente
 de son approbation, aucun skill touché.
+
+## Observation 11 — débutant et doublons (2026-12-19)
+Preuve : briefs de Lhassan, « je veux rien au milieu », « moi par
+exemple je m'en sors pas », demande de tester en direct avec une vraie
+vidéo. Règle proposée : une seule barre, Outils en toutes lettres,
+premier geste écrit, chaque action à un seul endroit, test débutant et
+test vidéo réel avant le mot « prêt ». Appliquée dans PRISME v16 ;
+proposition de skill toujours en attente de son approbation, aucun
+skill touché.

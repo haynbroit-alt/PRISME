@@ -9,10 +9,10 @@ const { r: rIndex, t: html } = await get(BASE);
 ok(rIndex.status === 200, 'page en ligne 200');
 ok((rIndex.headers.get('content-type') || '').includes('text/html'), 'page HTML');
 ok(html.includes('class="panneau-ferme" data-module="capturer"') && html.includes('id="aide" hidden'), 'premier ecran centre vide avant JS');
-ok(!html.includes('aide-ok'), 'aide sans bouton double');
+ok(html.includes('aide-ok') && !html.includes('menu-lateral'), 'aide explication seule, menu latéral supprimé en ligne');
 ok(!html.includes('cdn.jsdelivr'), 'aucun CDN dans la page');
 ok(html.includes('lang="fr"'), 'francais declare');
-for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient','id="aide-fermer"','id="saisie"','id="saisie-texte"','Dis à PRISME','id="wan-lancer"','WAN 2.2','id="wan-jeton"','id="menu-ouvrir"','id="menu-lateral"','id="actions-rapides"','id="panel-fermer"','id="panel-retour"','id="ou-je-suis"'])
+for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient','id="aide-fermer"','id="saisie"','id="saisie-texte"','Dis à PRISME','id="wan-lancer"','WAN 2.2','id="wan-jeton"','id="tiroir-outils"','id="saisie-outils"','id="saisie-plus"','id="aide-ok"','id="panel-fermer"','id="panel-retour"','id="ou-je-suis"'])
   ok(html.includes(marque), 'design en ligne : ' + marque);
 ok((html.match(/class="numero"/g) || []).length === 8, '8 modules numerotes en ligne');
 ok((html.match(/class="preuve"/g) || []).length === 3, '3 preuves premier ecran en ligne');
@@ -49,14 +49,14 @@ for (const marque of ['enablePan','prisme-memoire-v1','URLSearchParams','clip-et
   'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus','__prismeVideoReste','Tu es ici','reste là','ajouté à ta création','← Retour',
   'Ton lieu 3D est déjà un fichier 3D','pas compris'])
   ok(js.includes(marque), 'correction servie : ' + marque);
-for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','166px','saisie','menu-lateral','actions-rapides',
-  'derive-lumiere','entree-module','balayage-or','panel-poignee','data-module','--spectre','aide-fermer','#saisie'])
+for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','84px','saisie','tiroir-outils','tiroir-grille',
+  'derive-lumiere','entree-module','balayage-or','panel-poignee','data-module','--spectre','aide-fermer','#saisie','.icone','text-overflow: clip'])
   ok(css.includes(regle), 'regle ecran servie : ' + regle);
 
 // Hors ligne servi
 const { r: rSw, t: sw } = await get(BASE + 'sw.js');
 ok(rSw.status === 200, 'hors ligne servi');
-ok(sw.includes('prisme-v15-ordre-interieur'), 'cache v15 ordre intérieur en ligne');
+ok(sw.includes('prisme-v16-cinq-correctifs'), 'cache v16 cinq correctifs en ligne');
 ok(sw.includes("startsWith('prisme-')") || sw.includes('startsWith("prisme-")'), 'seuls caches PRISME effaces');
 ok(sw.includes('no-store'), 'liste hors ligne fraiche');
 const { r: rPre, t: preTxt } = await get(BASE + 'precache.json');

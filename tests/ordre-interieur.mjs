@@ -19,7 +19,7 @@ ok(main.includes('creationEnCours'), 'une seule création en cours, nommée');
 ok(main.includes('noterCreation'), 'chaque ajout note la création sans changer de page');
 
 // Changer de module ne cache plus rien
-const blocModules = main.slice(main.indexOf("document.querySelectorAll('#modes button')"),
+const blocModules = main.slice(main.indexOf("document.querySelectorAll('#tiroir-outils button[data-m]')"),
   main.indexOf('// ---------- Feuille du bas'));
 ok(!blocModules.includes('__prismeCacherVideo'), 'changer de module ne cache pas la vidéo');
 ok(!blocModules.includes('__prismeCacherMatiere'), 'changer de module n arrête pas la matière');
@@ -53,6 +53,6 @@ ok(main.includes('__prismeMatiereEnPauseDouce'), 'un seul son : matière en paus
 
 // Centre vide et design magnifique gardés
 ok(html.includes('<body class="panneau-ferme"'), 'premier écran : centre vide gardé');
-ok(css.includes('#panel { max-height: 36dvh'), 'panneau feuille basse courte gardé');
-ok(sw.includes('prisme-v15-ordre-interieur'), 'nouvelle version forcée sur le téléphone');
+ok(css.includes('max-height: 48dvh'), 'fiche module gardée, bouton jamais coupé');
+ok(sw.includes('prisme-v16-cinq-correctifs'), 'nouvelle version forcée sur le téléphone');
 console.log('\nEXAMEN ORDRE INTÉRIEUR : ' + n + ' vérifications réussies, 0 échec.');

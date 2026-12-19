@@ -174,8 +174,8 @@ function demarrer(nom) {
     pauseDepuis = null;
   }
   const b = document.querySelector('#matiere-lecture');
-  if (b) b.textContent = '⏸️ Pause';
-  video.play().catch(() => dire('Touche ▶️ Lecture pour démarrer.'));
+  if (b) b.textContent = 'Pause';
+  video.play().catch(() => dire('Touche Lecture pour démarrer.'));
   if (minuteur) clearInterval(minuteur);
   minuteur = setInterval(() => { capturerCouche(); placerCouches(); }, INTERVALLE);
   dire(nom + ' devient matière du temps : le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu\'elle joue.');
@@ -185,7 +185,7 @@ function arreter() {
   if (!pauseDepuis) pauseDepuis = performance.now();
   if (minuteur) { clearInterval(minuteur); minuteur = null; }
   const b = document.querySelector('#matiere-lecture');
-  if (b) b.textContent = '▶️ Lecture';
+  if (b) b.textContent = 'Lecture';
 }
 window.__prismeCacherMatiere = arreter;
 // ORDRE INTÉRIEUR : quitter Temps n'arrête plus la matière.
@@ -219,8 +219,8 @@ $('#matiere-exemple').onclick = () => {
   demarrer('Le film libre Big Buck Bunny (CC-BY), au moment d\'action');
 };
 $('#matiere-lecture').onclick = (e) => {
-  if (video.paused) { demarrer('La matière'); e.currentTarget.textContent = '⏸️ Pause'; }
-  else { arreter(); e.currentTarget.textContent = '▶️ Lecture'; dire('Matière en pause : tourne autour du temps figé.'); }
+  if (video.paused) { demarrer('La matière'); e.currentTarget.textContent = 'Pause'; }
+  else { arreter(); e.currentTarget.textContent = 'Lecture'; dire('Matière en pause : tourne autour du temps figé.'); }
 };
 $('#matiere-etalement').oninput = (e) => {
   etalement = e.target.value / 100;
@@ -298,13 +298,13 @@ $('#matiere-export').onclick = (e) => {
   const bouton = e.currentTarget;
   rec.onerror = () => {
     exportMatiere = false; bouton.disabled = false;
-    bouton.textContent = '🎥 Filmer (6 s)';
+    bouton.textContent = 'Filmer (6 s)';
     dire("Le filmage a échoué sur ce téléphone. Prends une photo à la place.");
   };
   rec.onstop = () => {
     exportMatiere = false;
     bouton.disabled = false;
-    bouton.textContent = '🎥 Filmer (6 s)';
+    bouton.textContent = 'Filmer (6 s)';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(morceaux, { type }));
     a.download = 'prisme-matiere-4d.' + ext;
@@ -315,10 +315,10 @@ $('#matiere-export').onclick = (e) => {
   bouton.disabled = true;
   rec.start();
   let reste = 6;
-  bouton.textContent = '🔴 Je filme… ' + reste + ' — tourne autour !';
+  bouton.textContent = 'Je filme… ' + reste + ' — tourne autour !';
   const minuteurExport = setInterval(() => {
     reste -= 1;
     if (reste <= 0) { clearInterval(minuteurExport); rec.stop(); }
-    else bouton.textContent = '🔴 Je filme… ' + reste + ' — tourne autour !';
+    else bouton.textContent = 'Je filme… ' + reste + ' — tourne autour !';
   }, 1000);
 };

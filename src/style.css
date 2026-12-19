@@ -640,3 +640,110 @@ body.presentation #menu-lateral, body.presentation #menu-voile { display: none; 
 #ou-je-suis strong { color: #fff; }
 #panel-tete #panel-fermer { position: static; float: none; flex: 0 0 auto; }
 body.creation-video #gardien { display: flex; }
+
+/* ---------- v16 : 5 correctifs, interface sobre, une seule barre ----------
+   Brief Lhassan : scène dégagée 80 % libre au repos, une seule barre
+   compacte en bas (+ / Dis à PRISME / micro / envoi / Outils), tiroir
+   Outils en grille 2x4, menu latéral et triple barre supprimés, chaque
+   action à un seul endroit, icônes SVG fines monochromes stroke 1.75,
+   verre sombre translucide, blanc/gris clair, une seule accent doré
+   (état actif et bouton principal), aucun libellé tronqué sur 360/390. */
+:root {
+  --accent: #ffc766;
+  --spectre: linear-gradient(94deg, #ffc766, #ffd98a);
+  --texte-doux: #d7dee9;
+}
+body[data-module] { --accent: #ffc766; }
+.icone {
+  width: 20px; height: 20px; flex: 0 0 auto;
+  vertical-align: -4px; margin-right: 7px;
+}
+button .icone { pointer-events: none; }
+header h1 { background: none; color: #fff; -webkit-text-fill-color: #fff; font-size: 16px; letter-spacing: .3em; }
+.marque { background: var(--or); filter: none; width: 16px; height: 16px; }
+#lumiere { opacity: .1; }
+.numero, .groupe h3, .surtitre { color: #9fb0c3; }
+.tete h2 .icone { width: 23px; height: 23px; color: var(--or); }
+button[aria-pressed="true"] { background: var(--or); color: #241a02; }
+button:active { background: var(--or); color: #241a02; }
+#status {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  overflow-wrap: anywhere; line-height: 1.4; font-size: 14px;
+  color: #fff; text-align: left;
+}
+#gardien button, #aide-ouvrir { color: #fff; }
+#gardien button .icone, #aide-ouvrir .icone { margin: 0; width: 21px; height: 21px; }
+/* Bas : une seule barre compacte au repos, scène 80 % libre. */
+#bas { gap: 8px; }
+#saisie { padding: 6px; gap: 6px; }
+#saisie button { width: 44px; min-height: 44px; color: #fff; }
+#saisie button .icone { margin: 0; width: 21px; height: 21px; }
+#saisie-plus { border: 1px solid var(--bord); }
+#saisie-envoyer {
+  background: var(--or); color: #241a02; font-weight: 900;
+  box-shadow: 0 6px 18px rgba(255,199,102,.35);
+}
+#saisie-envoyer .icone { stroke-width: 2.4; }
+#saisie-outils {
+  width: auto; min-width: 86px; padding: 0 14px; border-radius: 999px;
+  display: flex; align-items: center; gap: 7px;
+  font-size: 15px; font-weight: 800; border: 1px solid var(--bord);
+}
+#saisie-outils .icone { margin: 0; }
+#saisie-outils[aria-expanded="true"] { background: var(--or); color: #241a02; }
+#saisie-texte { font-size: 16px; }
+/* Tiroir Outils : grille 2 rangées x 4, libellés entiers. */
+#tiroir-outils {
+  pointer-events: auto; padding: 12px;
+  background: var(--verre); backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--bord); border-radius: 24px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 24px 56px rgba(0,0,0,.52);
+  animation: entree-feuille .32s var(--entree);
+}
+.tiroir-tete {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 2px 4px 10px; font-size: 15px; letter-spacing: .04em;
+}
+#tiroir-fermer { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
+#tiroir-fermer .icone { margin: 0; }
+.tiroir-grille { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tiroir-grille button {
+  min-height: 68px; padding: 10px 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  font-size: 13.5px; font-weight: 700; color: var(--texte-doux);
+  border-color: transparent; background: rgba(255,255,255,.05); box-shadow: none;
+  white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
+}
+.tiroir-grille button .icone { margin: 0; width: 24px; height: 24px; }
+.tiroir-grille button[aria-pressed="true"] { background: var(--or); color: #241a02; }
+/* Fiche module : bouton principal jamais coupé, aucun débordement. */
+#panel {
+  max-height: 48dvh; padding: 6px 14px 24px; overflow-x: hidden;
+}
+#panel.grand { max-height: 64dvh; }
+#panel section, .groupe, .tete { min-width: 0; }
+.grille { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grille-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grille-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#panel button, #aide button { overflow-wrap: anywhere; hyphens: auto; }
+button.gros { flex: 0 0 auto; }
+.consigne, .petit, .aide-texte { overflow-wrap: anywhere; }
+#aide, #chargement, #erreur {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  max-height: min(62dvh, calc(100dvh - 160px - env(safe-area-inset-bottom)));
+}
+#demarrage { bottom: calc(84px + env(safe-area-inset-bottom)) !important; }
+body.plein-cadre #bas, body.presentation #bas { display: none; }
+body.mode-video #gardien { display: flex; }
+@media (max-width: 390px) {
+  header { padding-left: 10px; padding-right: 10px; gap: 8px; }
+  header h1 { font-size: 15px; letter-spacing: .22em; }
+  #saisie-outils { min-width: 78px; padding: 0 10px; font-size: 14px; }
+  .tiroir-grille button { font-size: 12.5px; min-height: 64px; }
+  .grille-4 button, .grille-3 button { font-size: 13.5px; padding: 8px 4px; }
+  .tete h2 { font-size: 22px; }
+}
+@media (max-height: 640px) {
+  #panel { max-height: 42dvh; }
+  #aide, #chargement, #erreur { bottom: calc(80px + env(safe-area-inset-bottom)); }
+}

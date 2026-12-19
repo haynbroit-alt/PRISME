@@ -170,7 +170,7 @@ if (typeof document !== 'undefined') {
   });
   $('#wan-format')?.addEventListener('click', (e) => {
     vertical = !vertical;
-    e.currentTarget.textContent = vertical ? '📱 Vertical' : '🖥️ Horizontal';
+    e.currentTarget.textContent = vertical ? 'Vertical' : '🖥 Horizontal';
     e.currentTarget.setAttribute('aria-pressed', String(vertical));
   });
   $('#wan-espace-ok')?.addEventListener('click', () => {

@@ -25,7 +25,7 @@ function dire(texte) {
   statusEl.textContent = texte;
   statusEl.classList.toggle('visible', !!texte);
   clearTimeout(direTimer);
-  if (texte) direTimer = setTimeout(() => statusEl.classList.remove('visible'), 6000);
+  if (texte) direTimer = setTimeout(() => statusEl.classList.remove('visible'), 2200);
   statusEl.classList.remove('dire-pop');
   void statusEl.offsetWidth; // relance le petit pouls du message
   statusEl.classList.add('dire-pop');
@@ -74,11 +74,11 @@ function ajouterSansChangerDePage(type, nom, moduleMaison, message) {
   fermerPanneau();
   dire(message + ' Tu es toujours au même endroit : touche ' +
     (NOMS_MODULES[moduleMaison] || moduleMaison) + ' en bas pour ses réglages, ' +
-    'ou ← Retour dans un panneau pour revenir en arrière.');
+    'ou Retour dans un panneau pour revenir en arrière.');
 }
 function ouvrirModule(nom) {
   navigationSansHistorique = true;
-  document.querySelector('#modes button[data-m="' + nom + '"]')?.click();
+  document.querySelector('#tiroir-outils button[data-m="' + nom + '"]')?.click();
   navigationSansHistorique = false;
 }
 addEventListener('prisme-retour-creation', () => {
@@ -90,17 +90,16 @@ addEventListener('prisme-retour-creation', () => {
 function synchroniserNavigation() {
   const actif = document.body.dataset.module || 'capturer';
   const ouvert = document.body.classList.contains('panneau-ouvert');
-  document.querySelectorAll('#modes button').forEach((x) =>
+  document.querySelectorAll('#tiroir-outils button[data-m]').forEach((x) =>
     x.setAttribute('aria-pressed', String(ouvert && x.dataset.m === actif)));
 }
 $('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; document.body.classList.add('aide-ouverte'); synchroniserNavigation(); };
+$('#aide-ok').onclick = () => $('#aide-fermer').click();
 $('#aide-fermer').onclick = () => {
   $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
   synchroniserNavigation(); toucherLeger();
-  dire('La scène est à toi. Menu en haut à gauche, actions en bas.');
+  dire('La scène est à toi. Touche + pour charger, ou Outils pour créer.');
 };
-$('#aide-exemple').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
-$('#aide-video').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
 // Le bouton « Charger » unique est branché plus bas : il accepte tout.
 // ---------- Menu latéral + panneau sur demande seulement ----------
 function fermerPanneau() {
@@ -109,16 +108,12 @@ function fermerPanneau() {
   $('#panel').classList.remove('grand');
   synchroniserNavigation();
 }
-function ouvrirMenu(oui) {
-  $('#menu-lateral').classList.toggle('ouvert', oui);
-  $('#menu-lateral').setAttribute('aria-hidden', String(!oui));
-  $('#menu-voile').hidden = !oui;
-  $('#menu-ouvrir').setAttribute('aria-expanded', String(oui));
+function ouvrirTiroir(oui) {
+  $('#tiroir-outils').hidden = !oui;
+  $('#saisie-outils').setAttribute('aria-expanded', String(oui));
+  document.body.classList.toggle('tiroir-ouvert', oui);
   toucherLeger();
 }
-$('#menu-ouvrir').onclick = () => ouvrirMenu(true);
-$('#menu-fermer').onclick = () => ouvrirMenu(false);
-$('#menu-voile').onclick = () => ouvrirMenu(false);
 $('#panel-fermer').onclick = () => {
   fermerPanneau();
   dire('Panneau fermé, centre libre. ' + creationEnCours.nom + ' est toujours là.');
@@ -127,26 +122,17 @@ $('#panel-retour').onclick = () => {
   const avant = pileRetour.pop();
   if (avant) {
     ouvrirModule(avant.module);
-    dire('← Retour : tu es revenu dans ' + (NOMS_MODULES[avant.module] || avant.module) +
+    dire('Retour : tu es revenu dans ' + (NOMS_MODULES[avant.module] || avant.module) +
       '. ' + creationEnCours.nom + ' est exactement comme tu l\'avais laissée.');
   } else {
     fermerPanneau();
-    dire('← Retour : centre libre. ' + creationEnCours.nom +
+    dire('Retour : centre libre. ' + creationEnCours.nom +
       ' est toujours là, touche ' + (NOMS_MODULES[creationEnCours.module] || 'un module') +
       ' en bas pour ses réglages.');
   }
 };
-document.querySelectorAll('[data-menu-m]').forEach((b) => {
-  b.onclick = () => { ouvrirMenu(false); ouvrirModule(b.dataset.menuM); };
-});
-$('#menu-charger').onclick = () => { ouvrirMenu(false); ouvrirChargeur(); };
-$('#menu-spectacle').onclick = () => { ouvrirMenu(false); spectacle(); };
-$('#menu-exemple').onclick = () => { ouvrirMenu(false); $('#aide-exemple').click(); };
-$('#menu-aide').onclick = () => { ouvrirMenu(false); $('#aide-ouvrir').click(); };
-$('#rapide-charger').onclick = () => ouvrirChargeur();
-$('#rapide-spectacle').onclick = () => spectacle();
-$('#rapide-photo').onclick = () => $('#photo').click();
-$('#rapide-partager').onclick = () => ouvrirModule('partager');
+$('#saisie-outils').onclick = () => ouvrirTiroir($('#tiroir-outils').hidden);
+$('#tiroir-fermer').onclick = () => ouvrirTiroir(false);
 $('#animer-voyage').onclick = () => $('#tour').click();
 $('#animer-spectacle').onclick = () => spectacle();
 // Local d'abord : garder l'application sur le téléphone, mode avion après la 1re ouverture.
@@ -209,13 +195,13 @@ let voyageAngle = 0;
 function retrouverMaScene(message = true) {
   voyage = false;
   const btnVoyage = document.querySelector('#tour');
-  if (btnVoyage) btnVoyage.textContent = '🎬 Voyage tout seul';
+  if (btnVoyage) btnVoyage.textContent = 'Voyage tout seul';
   controls.enabled = true;
   retourMaison = {
     debut: performance.now(), duree: 650,
     cibleDepart: controls.target.clone(), cameraDepart: camera.position.clone(),
   };
-  if (message) dire('⌂ Ta scène est retrouvée, bien au centre.');
+  if (message) dire('Ta scène est retrouvée, bien au centre.');
 }
 function veillerSurLaScene() {
   // Filet de sécurité permanent : si quoi que ce soit envoie la caméra ou
@@ -248,9 +234,9 @@ async function assurerMoteurLieu() {
 
 const creations = new THREE.Group();
 scene.add(creations);
-// Constellation de naissance : un spectacle immédiat, zéro téléchargement.
-// La scène d'exemple (4 Mo) ne se charge plus toute seule : wifi lent et
-// batterie respectés, première création possible tout de suite.
+// Constellation de naissance : repli immédiat, zéro téléchargement, le
+// temps que le papillon 3D d'ouverture arrive (scène par défaut demandée).
+// Si le wifi bloque, elle reste et PRISME le dit honnêtement.
 const constellation = (() => {
   const n = 4200, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
   const or = new THREE.Color(0xffc766), turquoise = new THREE.Color(0x2ee6c8), rose = new THREE.Color(0xff5d8f);
@@ -327,11 +313,12 @@ function cadrer(mesh) {
   } catch (_) { /* la scène reste affichée, cadrage par défaut */ }
 }
 
-async function charger(url, nom, estFichierUtilisateur) {
+async function charger(url, nom, estFichierUtilisateur, options = {}) {
   const numero = ++chargementEnCours;
-  montrerChargement(nom);
+  if (!options.ouverture) montrerChargement(nom);
   try { await assurerMoteurLieu(); } catch (_) {
     cacherChargement();
+    if (options.ouverture) { dire('Le papillon 3D n\'est pas arrivé, sûrement ton wifi. Touche + pour charger ta photo, ou Outils puis Explorer.'); return; }
     montrerErreur("Le moteur de lieu 3D n'est pas arrivé, c'est sûrement ton wifi. Réessaie, ou charge une photo : elle marche tout de suite.",
       () => charger(url, nom, estFichierUtilisateur));
     return;
@@ -357,6 +344,7 @@ async function charger(url, nom, estFichierUtilisateur) {
     cacherChargement();
     nouveau.dispose?.();
     if (numero !== chargementEnCours) return;
+    if (options.ouverture) { dire('Le papillon 3D n\'est pas arrivé, sûrement ton wifi. Touche + pour charger ta photo, ou Outils puis Explorer.'); return; }
     montrerErreur(
       estFichierUtilisateur
         ? "Je n'ai pas pu lire ce fichier 3D, mais rien n'est perdu : la scène d'avant reste là. Essaie un autre fichier — photo, vidéo, musique, PDF, tout est accepté avec le bouton « Charger »."
@@ -418,7 +406,7 @@ document.querySelector('#export-3d').onclick = async () => {
 
 // ---------- Onglets ----------
 let moduleActuel = 'capturer';
-document.querySelectorAll('#modes button').forEach((b) => {
+document.querySelectorAll('#tiroir-outils button[data-m]').forEach((b) => {
   b.onclick = () => {
     if (document.body.classList.contains('panneau-ouvert') && moduleActuel === b.dataset.m) {
       fermerPanneau();
@@ -430,6 +418,7 @@ document.querySelectorAll('#modes button').forEach((b) => {
       pileRetour.push({ module: moduleActuel });
       if (pileRetour.length > 24) pileRetour.shift();
     }
+    ouvrirTiroir(false);
     moduleActuel = b.dataset.m;
     document.body.classList.add('panneau-ouvert');
     document.body.classList.remove('panneau-ferme');
@@ -447,7 +436,7 @@ document.querySelectorAll('#modes button').forEach((b) => {
       window.__prismeMatiereReprendre?.();
     }
     majOuJeSuis();
-    document.querySelectorAll('#modes button').forEach((x) =>
+    document.querySelectorAll('#tiroir-outils button[data-m]').forEach((x) =>
       x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('#panel section').forEach((s) => {
       s.hidden = s.dataset.s !== b.dataset.m;
@@ -468,8 +457,8 @@ document.querySelectorAll('#modes button').forEach((b) => {
     const grand = panneau.classList.toggle('grand');
     poignee.setAttribute('aria-expanded', String(grand));
     toucherLeger();
-    dire(grand ? 'Panneau agrandi : tout est là, les 8 modules restent en bas.'
-               : 'Panneau réduit : la scène respire, les 8 modules restent en bas.');
+    dire(grand ? 'Panneau agrandi : tout est là.'
+               : 'Panneau réduit : la scène respire.');
   };
   poignee.addEventListener('pointerdown', (e) => {
     departY = e.clientY; bouge = false;
@@ -508,7 +497,7 @@ $('#tour').onclick = (e) => {
   if (voyage) voyageAngle = Math.atan2(
     camera.position.x - controls.target.x, camera.position.z - controls.target.z);
   controls.enabled = !voyage;
-  e.currentTarget.textContent = voyage ? '⏸️ Arrêter le voyage' : '🎬 Voyage tout seul';
+  e.currentTarget.textContent = voyage ? 'Arrêter le voyage' : 'Voyage tout seul';
   dire(voyage ? 'La caméra tourne toute seule. Touche « Arrêter le voyage » pour reprendre la main.'
               : 'À toi de tourner avec ton doigt.');
 };
@@ -670,7 +659,7 @@ $('#sound').onclick = (e) => {
     const a = audio; audio = null;
     a.gain.gain.linearRampToValueAtTime(0, a.ctx.currentTime + 0.6);
     setTimeout(() => a.ctx.close(), 700);
-    e.currentTarget.textContent = '🎵 Musique douce générée';
+    e.currentTarget.textContent = 'Musique douce générée';
     dire('Musique arrêtée.');
     return;
   }
@@ -694,7 +683,7 @@ $('#sound').onclick = (e) => {
     osc.start(); lfo.start();
   });
   audio = { ctx, gain, panners };
-  e.currentTarget.textContent = '⏸️ Arrêter la musique';
+  e.currentTarget.textContent = 'Arrêter la musique';
   dire('Musique douce en direct. Casque conseillé.');
 };
 
@@ -745,13 +734,13 @@ $('#record').onclick = (e) => {
   rec.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
   rec.onerror = () => {
     enregistrement = false; bouton.disabled = false;
-    bouton.textContent = '🎥 Filmer 6 secondes';
+    bouton.textContent = 'Filmer 6 secondes';
     montrerErreur('Le filmage a échoué sur ce téléphone. Prends une photo à la place, ta scène reste intacte.');
   };
   rec.onstop = () => {
     enregistrement = false;
     bouton.disabled = false;
-    bouton.textContent = '🎥 Filmer 6 secondes';
+    bouton.textContent = 'Filmer 6 secondes';
     telecharger(URL.createObjectURL(new Blob(morceaux, { type })),
       'prisme-video.' + ext);
     dire('Vidéo gardée dans tes téléchargements.');
@@ -760,12 +749,12 @@ $('#record').onclick = (e) => {
   bouton.disabled = true;
   rec.start();
   let reste = 6;
-  bouton.textContent = '🔴 Je filme… ' + reste;
+  bouton.textContent = 'Je filme… ' + reste;
   dire('Je filme. Tourne lentement avec ton doigt.');
   const minuteur = setInterval(() => {
     reste -= 1;
     if (reste <= 0) { clearInterval(minuteur); rec.stop(); }
-    else bouton.textContent = '🔴 Je filme… ' + reste;
+    else bouton.textContent = 'Je filme… ' + reste;
   }, 1000);
 };
 
@@ -826,7 +815,7 @@ $('#temps').oninput = (e) => {
 };
 $('#temps-lecture').onclick = (e) => {
   tempsLecture = !tempsLecture;
-  e.currentTarget.textContent = tempsLecture ? '⏸️ Pause du temps' : '▶️ Lecture du temps';
+  e.currentTarget.textContent = tempsLecture ? 'Pause du temps' : 'Lecture du temps';
   dire(tempsLecture ? 'Le temps passe : la scène naît, vit, puis s\'efface.'
                     : 'Temps en pause à ' + tempsActuel.toFixed(1).replace('.', ',') + ' secondes.');
 };
@@ -840,7 +829,7 @@ $('#vitesse').oninput = (e) => {
 $('#temps-video').onclick = () => {
   tempsActuel = 0;
   tempsLecture = true;
-  $('#temps-lecture').textContent = '⏸️ Pause du temps';
+  $('#temps-lecture').textContent = 'Pause du temps';
   appliquerTemps();
   dire('Je filme le temps qui passe, 6 secondes.');
   $('#record').click();
@@ -1070,7 +1059,7 @@ function spectacle() {
   if (!voyage) $('#tour').click();
   if (!tempsLecture) $('#temps-lecture').click();
   if (!audio) $('#sound').click();
-  dire('✨ Spectacle : ciel du soir, étoiles, anneau de lumière, le temps qui passe et la musique douce. Tourne autour, filme 6 secondes dans Partager.');
+  dire('Spectacle : ciel du soir, étoiles, anneau de lumière, le temps qui passe et la musique douce. Tourne autour, filme 6 secondes dans Partager.');
 }
 $('#presentation').onclick = () => {
   document.body.classList.add('presentation');
@@ -1638,7 +1627,7 @@ async function routerLien(u) {
 // ----- Un seul bouton, partout pareil, + glisser-déposer + coller -----
 const entreeTout = $('#tout-fichier');
 function ouvrirChargeur() { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); synchroniserNavigation(); entreeTout.click(); }
-['aide-charger', 'capturer-fichier', 'explorer-charger', 'video-charger',
+['capturer-fichier', 'explorer-charger', 'video-charger',
  'matiere-charger', 'ambiance-charger'].forEach((id) => {
   const b = document.getElementById(id);
   if (b) b.onclick = ouvrirChargeur;
@@ -1666,7 +1655,7 @@ $('#video-matiere').onclick = () => {
   const derniere = window.__prismeDerniereVideo?.();
   if (!derniere) { dire('Charge d\'abord une vidéo, puis reviens ici.'); return; }
   // Même vidéo, autre vue : fond gardé en pause douce, matière par-dessus.
-  // ← Retour ou Vidéo en bas retrouve la vidéo exactement.
+  // Retour ou Vidéo en bas retrouve la vidéo exactement.
   window.__prismeVideoPauseDouce?.();
   noterCreation('matière', 'Ta vidéo en matière du temps', 'temps');
   ouvrirModule('temps');
@@ -1784,8 +1773,13 @@ brancherEmpreintes();
 brancherVoixAncree();
 brancherCoupe();
 restaurerMemoire();
+// Scène d'ouverture : le vrai papillon 3D (fichier d'exemple officiel
+// Spark, World Labs), chargé tout seul. Un lien partagé garde la priorité.
 if (!location.hash.includes('#scene=')) {
-  dire('Prêt. Touche 📂 Charger, ou dis-moi ce que tu veux.');
+  setTimeout(() => { if (!splat) charger(SAMPLE_URL, SAMPLE_NAME, false, { ouverture: true }); }, 500);
+}
+if (!location.hash.includes('#scene=')) {
+  dire('Prêt. Touche Charger, ou dis-moi ce que tu veux.');
 }
 // Partagé vers PRISME depuis une autre application : on ouvre ce qui arrive.
 try {
@@ -1812,7 +1806,7 @@ function brancherGardien() {
   reduire.onclick = () => {
     const plein = document.body.classList.toggle('plein-cadre');
     reduire.setAttribute('aria-pressed', String(plein));
-    reduire.innerHTML = plein ? '▦<span>Les boutons</span>' : '⛶<span>Plein cadre</span>';
+    reduire.innerHTML = plein ? '▦<span>Les boutons</span>' : '<span>Plein cadre</span>';
     dire(plein ? 'La scène en plein cadre. Touche-la : elle répond à ton doigt.'
                : 'Les boutons sont revenus.');
   };
@@ -1884,7 +1878,7 @@ function brancherEmpreintes() {
     const point = new THREE.Vector3();
     if (rayon.ray.intersectPlane(plan, point)) {
       poserEmpreinte(point);
-      dire('✨ Empreinte de lumière posée : elle rejoue toutes les 12 secondes, dans le temps de ta scène. Double toucher pour retrouver ta scène.');
+      dire('Empreinte de lumière posée : elle rejoue toutes les 12 secondes, dans le temps de ta scène. Double toucher pour retrouver ta scène.');
     }
   });
 }
@@ -1953,7 +1947,7 @@ function brancherVoixAncree() {
     rec.onstop = async () => {
       flux.getTracks().forEach((t) => t.stop());
       bouton.disabled = false;
-      bouton.textContent = '🎙️ Poser ma voix sur la dernière empreinte';
+      bouton.textContent = 'Poser ma voix sur la dernière empreinte';
       try {
         voixCtx = voixCtx || new (window.AudioContext || window.webkitAudioContext)();
         await voixCtx.resume();
@@ -1961,20 +1955,20 @@ function brancherVoixAncree() {
           await new Blob(morceaux).arrayBuffer());
         cible.voix = tampon;
         cible.dernierJeu = -99;
-        dire('🎙️ Ta voix est accrochée à cette empreinte. Tourne autour de la scène : elle vient de là, et rejoue avec le temps.');
+        dire('Ta voix est accrochée à cette empreinte. Tourne autour de la scène : elle vient de là, et rejoue avec le temps.');
       } catch (_) {
         dire('Je n\'ai pas pu garder cette voix. Réessaie, plus près du micro.');
       }
     };
     bouton.disabled = true;
     let reste = 5;
-    bouton.textContent = '🔴 Je t\'écoute… ' + reste;
+    bouton.textContent = 'Je t\'écoute… ' + reste;
     dire('Parle : ta voix va rester accrochée à cette empreinte de lumière.');
     rec.start();
     const minuteur = setInterval(() => {
       reste -= 1;
       if (reste <= 0) { clearInterval(minuteur); rec.stop(); }
-      else bouton.textContent = '🔴 Je t\'écoute… ' + reste;
+      else bouton.textContent = 'Je t\'écoute… ' + reste;
     }, 1000);
   };
 }
@@ -2015,7 +2009,7 @@ function jouerVoixAncrees() {
   }
 }
 
-// ----- ✂️ Clipping : couper la scène au doigt, révéler l'intérieur -----
+// ----- Clipping : couper la scène au doigt, révéler l'intérieur -----
 // Plan de coupe réel du moteur 3D, face à ton regard : le curseur avance
 // la lame dans la scène. L'export 3D ne garde que le morceau visible.
 renderer.localClippingEnabled = true;
@@ -2043,10 +2037,10 @@ function brancherCoupe() {
     coupeActive = !coupeActive;
     window.__prismeCoupeActive = coupeActive;
     bouton.setAttribute('aria-pressed', String(coupeActive));
-    bouton.textContent = coupeActive ? '✂️ Coupe en cours — touche pour arrêter' : '✂️ Commencer à couper';
+    bouton.textContent = coupeActive ? 'Coupe en cours — touche pour arrêter' : 'Commencer à couper';
     majPlanCoupe(); appliquerCoupe();
     dire(coupeActive
-      ? '✂️ La lame est dans la scène : glisse « Profondeur de la coupe » pour révéler l\'intérieur.'
+      ? 'La lame est dans la scène : glisse « Profondeur de la coupe » pour révéler l\'intérieur.'
       : 'Coupe arrêtée, toute la scène est visible.');
   };
   document.querySelector('#coupe-profondeur').oninput = (e) => {
@@ -2061,15 +2055,15 @@ function brancherCoupe() {
     coupeSens *= -1;
     if (!coupeActive) bouton.click();
     majPlanCoupe();
-    dire('🔄 Tu gardes l\'autre côté de la coupe.');
+    dire('Tu gardes l\'autre côté de la coupe.');
   };
   document.querySelector('#coupe-tout').onclick = () => {
     coupeActive = false; window.__prismeCoupeActive = false;
     coupeProfondeur = 0; coupeSens = 1;
     document.querySelector('#coupe-profondeur').value = 0;
     bouton.setAttribute('aria-pressed', 'false');
-    bouton.textContent = '✂️ Commencer à couper';
+    bouton.textContent = 'Commencer à couper';
     appliquerCoupe();
-    dire('↩️ Toute la scène est revenue.');
+    dire('↩ Toute la scène est revenue.');
   };
 }

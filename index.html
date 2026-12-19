@@ -14,57 +14,31 @@
 </head>
 <body class="panneau-ferme" data-module="capturer">
 <div id="demarrage" role="status" style="position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:99;background:#0b1530;color:#fff;border:2px solid #ffc766;border-radius:18px;padding:16px;font:600 17px/1.45 system-ui,sans-serif;text-align:center">
-  <span id="demarrage-texte">⏳ PRISME charge… quelques secondes, même avec un wifi lent.</span>
-  <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif">🔄 Recharger la nouvelle version</button>
+  <span id="demarrage-texte"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg> PRISME charge… quelques secondes, même avec un wifi lent.</span>
+  <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg> Recharger la nouvelle version</button>
 </div>
 <div id="lumiere" aria-hidden="true"></div>
 <!-- Barre du haut : marque, message, aide. Rien d'autre, la scène respire. -->
 <header>
-  <button id="menu-ouvrir" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
   <h1><span class="marque" aria-hidden="true"></span>PRISME</h1>
   <p id="status" aria-live="polite">Prêt. Tout est accepté.</p>
-  <div id="gardien" role="group" aria-label="Retrouver ma scène">
-    <button id="maison" title="Retrouver ma scène" aria-label="Retrouver ma scène">⌂</button>
-    <button id="reduire" title="Voir la scène en plein cadre" aria-label="Plein cadre" aria-pressed="false">⛶</button>
+  <div id="gardien" role="group" aria-label="Scène">
+    <button id="maison" title="Recentrer ma scène" aria-label="Recentrer ma scène"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button>
+    <button id="reduire" title="Plein écran" aria-label="Plein écran" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4"/></svg></button>
+    <button id="aide-ouvrir" title="Aide" aria-label="Aide, comment ça marche"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.4V14"/><circle cx="12" cy="17.2" r=".8" fill="currentColor"/></svg></button>
   </div>
-  <button id="aide-ouvrir" aria-label="Comment ça marche">?</button>
 </header>
 
-<!-- Menu latéral : tout le reste vit ici, sur demande seulement. -->
-<div id="menu-voile" hidden></div>
-<nav id="menu-lateral" aria-label="Menu PRISME" aria-hidden="true">
-  <div class="menu-tete"><span class="marque" aria-hidden="true"></span><strong>PRISME</strong>
-    <button id="menu-fermer" aria-label="Fermer le menu">✕</button></div>
-  <button id="menu-charger" class="gros">📂 Charger — tout est accepté</button>
-  <div class="menu-modules" role="group" aria-label="Les 8 modules">
-    <button data-menu-m="capturer">📷 Capturer</button>
-    <button data-menu-m="explorer">👀 Explorer</button>
-    <button data-menu-m="sculpter">🎨 Sculpter</button>
-    <button data-menu-m="animer">🌀 Animer</button>
-    <button data-menu-m="video">🎬 Vidéo</button>
-    <button data-menu-m="temps">⏳ Temps</button>
-    <button data-menu-m="ambiance">🌙 Ambiance</button>
-    <button data-menu-m="partager">🔗 Partager</button>
-  </div>
-  <button id="menu-spectacle" class="plein">✨ Spectacle en un toucher</button>
-  <button id="menu-exemple" class="plein">🦋 Lieu d'exemple</button>
-  <button id="menu-aide" class="plein">? Comment ça marche</button>
-  <p class="petit">Tout reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
-</nav>
 
 <!-- Accueil : feuille du bas, une action principale, deux choix secondaires. -->
-<div id="aide" hidden role="dialog" aria-label="Comment ça marche">
-  <button id="aide-fermer" aria-label="Fermer l'accueil">✕</button>
+<div id="aide" hidden role="dialog" aria-label="Aide, comment ça marche">
+  <button id="aide-fermer" aria-label="Fermer l'aide"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="poignee" aria-hidden="true"></div>
   <p class="surtitre">Studio spatial 4D · sur ton téléphone</p>
   <h2>Tout devient vivant.</h2>
-  <p class="aide-texte">Photo, vidéo, musique, lieu en 3D, PDF : tout est accepté, tout reste sur ton téléphone.</p>
-  <div class="preuves" aria-hidden="true"><span class="preuve">✦ Tout accepté</span><span class="preuve">⌂ Rien n'est envoyé</span><span class="preuve">◐ Hors ligne</span></div>
-  <button id="aide-charger" class="gros">📂 Charger — tout est accepté</button>
-  <div class="grille">
-    <button id="aide-video">🎬 Spectacle vidéo</button>
-    <button id="aide-exemple">🦋 Lieu d'exemple</button>
-  </div>
+  <p class="aide-texte">Premier geste : touche <strong>+</strong> en bas pour charger ta photo, ta vidéo ou ton fichier 3D. Ou touche <strong>Outils</strong> pour créer. Tout est accepté, tout reste sur ton téléphone. Le bouton <strong>Retour</strong> te ramène toujours en arrière, rien n'est jamais perdu.</p>
+  <div class="preuves" aria-hidden="true"><span class="preuve"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Tout accepté</span><span class="preuve"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg> Rien n'est envoyé</span><span class="preuve"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18h11a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 8.6M4 4l16 16"/></svg> Hors ligne</span></div>
+  <button id="aide-ok" class="gros">Compris, je commence</button>
 </div>
 
 <div id="chargement" hidden>
@@ -83,22 +57,22 @@
 <div id="bas">
 <div id="panel">
 <div id="panel-tete">
-<button id="panel-retour" aria-label="Revenir en arrière">← Retour</button>
+<button id="panel-retour" aria-label="Revenir en arrière"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Retour</button>
 <p id="ou-je-suis" aria-live="polite">Tu es ici : ta scène. Rien n'est perdu quand tu changes d'outil.</p>
-<button id="panel-fermer" aria-label="Fermer le panneau">✕</button>
+<button id="panel-fermer" aria-label="Fermer le panneau"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <button id="panel-poignee" aria-label="Agrandir ou réduire le panneau" aria-expanded="false"><span aria-hidden="true"></span></button>
 
   <section data-s="capturer">
-    <div class="tete"><span class="numero" aria-hidden="true">01 / 08</span><h2>📷 Capturer</h2>
-    <p class="consigne">Charge ce que tu veux, PRISME ouvre le bon endroit tout seul. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p></div>
-    <button id="capturer-fichier" class="gros">📂 Charger — tout est accepté</button>
-    <button id="capturer-camera" class="plein">📸 Photographier ou filmer</button>
+    <div class="tete"><span class="numero" aria-hidden="true">01 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Capturer</h2>
+    <p class="consigne">Charge ce que tu veux : photo (png, jpg, webp) devenue relief 3D, vidéo, musique, lieu 3D, PDF. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p></div>
+    <button id="capturer-fichier" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> Charger — tout est accepté</button>
+    <button id="capturer-camera" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Photographier ou filmer</button>
     <div class="groupe"><h3>Ou colle un lien</h3>
       <label class="texte-label"><span class="sr">Lien à ouvrir</span>
         <input id="tout-lien" maxlength="600" placeholder="Colle un lien…">
       </label>
-      <button id="tout-lien-ok" class="plein">🔗 Ouvrir ce lien</button>
+      <button id="tout-lien-ok" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Ouvrir ce lien</button>
     </div>
     <details><summary>Comment filmer mon lieu ? (gratuit)</summary>
     <ol><li>Installe l'application gratuite KIRI Engine.</li><li>Choisis un lieu avec beaucoup de lumière.</li>
@@ -108,31 +82,31 @@
   </section>
 
   <section data-s="explorer" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">02 / 08</span><h2>👀 Explorer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">02 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg> Explorer</h2>
     <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p></div>
-    <button id="explorer-charger" class="gros">📂 Charger — tout est accepté</button>
+    <button id="explorer-charger" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> Charger — tout est accepté</button>
     <div class="grille">
-      <button id="sample">🦋 Papillon d'exemple</button>
-      <button id="tour">🎬 Voyage tout seul</button>
-      <button id="flip">↕️ Mettre à l'endroit</button>
-      <button id="full">⛶ Plein écran</button>
+      <button id="sample"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M12 8C9 4.5 4.5 4 4 7c-.4 2.6 2.6 4 5 3.6C6.4 11.4 5 14 6.6 16c1.7 2.1 4.4.6 5.4-2M12 8c3-3.5 7.5-4 8-1 .4 2.6-2.6 4-5 3.6 2.6.8 4 3.4 2.4 5.4-1.7 2.1-4.4.6-5.4-2"/></svg> Papillon d'exemple</button>
+      <button id="tour"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg> Voyage tout seul</button>
+      <button id="flip">↕ Mettre à l'endroit</button>
+      <button id="full"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4M16 3h4a1 1 0 0 1 1 1v4M8 21H4a1 1 0 0 1-1-1v-4M16 21h4a1 1 0 0 0 1-1v-4"/></svg> Plein écran</button>
     </div>
-    <div class="groupe"><h3>✂️ Couper la scène</h3>
+    <div class="groupe"><h3><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 19M8 16.5 20 5"/></svg> Couper la scène</h3>
       <p class="petit">Coupe la scène comme un gâteau : glisse le curseur, l'intérieur se révèle. Ton fichier 3D gardé ne contiendra que le morceau visible.</p>
-      <button id="coupe" class="plein" aria-pressed="false">✂️ Commencer à couper</button>
+      <button id="coupe" class="plein" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 19M8 16.5 20 5"/></svg> Commencer à couper</button>
       <label>Profondeur de la coupe <span id="coupe-v">au centre</span>
         <input id="coupe-profondeur" type="range" min="-100" max="100" value="0"></label>
       <div class="grille">
-        <button id="coupe-sens">🔄 Garder l'autre côté</button>
-        <button id="coupe-tout">↩️ Tout montrer</button>
+        <button id="coupe-sens"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg> Garder l'autre côté</button>
+        <button id="coupe-tout">↩ Tout montrer</button>
       </div>
     </div>
   </section>
 
   <section data-s="sculpter" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">03 / 08</span><h2>🎨 Sculpter</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">03 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6" fill="currentColor"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="10" r=".6" fill="currentColor"/><path d="M12 21c4 0 5-1.6 5-3.2 0-1.4-1-2.3-2.6-2.3H12"/></svg> Sculpter</h2>
     <p class="consigne">Bouge, regarde le résultat tout de suite.</p></div>
-    <button id="surprise" class="gros">🎲 Surprends-moi</button>
+    <button id="surprise" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/></svg> Surprends-moi</button>
     <div class="groupe"><h3>Régler</h3>
       <label>Plus grand / plus petit <span id="scale-v">100 %</span>
         <input id="scale" type="range" min="30" max="250" value="100"></label>
@@ -142,79 +116,79 @@
         <input id="sat" type="range" min="0" max="300" value="100"></label>
       <label>Plus de lumière <span id="bright-v">100 %</span>
         <input id="bright" type="range" min="40" max="200" value="100"></label>
-      <button id="reset" class="plein">↩️ Tout remettre comme avant</button>
+      <button id="reset" class="plein">↩ Tout remettre comme avant</button>
     </div>
     <div class="groupe"><h3>Effet cinéma</h3>
       <div class="grille grille-3">
         <button data-fx="none" aria-pressed="true">Aucun</button>
-        <button data-fx="grain" aria-pressed="false">🎞️ Vieux film</button>
-        <button data-fx="gold" aria-pressed="false">🌇 Nuit dorée</button>
-        <button data-fx="mono" aria-pressed="false">⬛ Noir et blanc</button>
-        <button data-fx="invert" aria-pressed="false">🔄 Inversées</button>
-        <button data-fx="thermal" aria-pressed="false">🌡️ Thermique</button>
+        <button data-fx="grain" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg> Vieux film</button>
+        <button data-fx="gold" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 3v3M5.6 7.5 3.5 9.6M18.4 7.5l2.1 2.1M3 21h18M3 18h2M19 18h2"/></svg> Nuit dorée</button>
+        <button data-fx="mono" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg> Noir et blanc</button>
+        <button data-fx="invert" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg> Inversées</button>
+        <button data-fx="thermal" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.3a4.5 4.5 0 1 1-4 0V4z"/><circle cx="12" cy="17.5" r="1.6"/></svg> Thermique</button>
       </div>
     </div>
     <div class="groupe"><h3>Poser dans la scène</h3>
       <div class="grille">
-        <button id="ring">⭕ Anneau de lumière</button>
-        <button id="stars">⭐ Pluie d'étoiles</button>
-        <button id="sphere">🔮 Boule magique</button>
-        <button id="porte">🚪 Porte de lumière</button>
-        <button id="repere">📍 Poser un repère</button>
-        <button id="annuler">↩️ Annuler la dernière</button>
+        <button id="ring"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg> Anneau de lumière</button>
+        <button id="stars"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg> Pluie d'étoiles</button>
+        <button id="sphere"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Boule magique</button>
+        <button id="porte"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="13" cy="12" r=".8" fill="currentColor"/></svg> Porte de lumière</button>
+        <button id="repere"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/></svg> Poser un repère</button>
+        <button id="annuler">↩ Annuler la dernière</button>
       </div>
       <label class="texte-label"><span class="sr">Ton mot dans la scène</span>
         <input id="text" maxlength="40" placeholder="Ton mot…">
       </label>
-      <button id="addtext" class="plein">✍️ Poser mon mot</button>
-      <button id="clearobj" class="discret">🧹 Effacer mes créations</button>
+      <button id="addtext" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg> Poser mon mot</button>
+      <button id="clearobj" class="discret"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Effacer mes créations</button>
     </div>
     <div class="groupe"><h3>Parler ou dessiner</h3>
       <p class="petit">Assistant IA sur ton téléphone, en français simple. Rien n'est envoyé : les mots sont compris dans ton téléphone.</p>
-      <button id="voix" class="plein">🎤 Parler à PRISME</button>
+      <button id="voix" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Parler à PRISME</button>
       <label class="texte-label"><span class="sr">Ou écris ta demande</span>
         <input id="commande" maxlength="120" placeholder="Exemple : nuit dorée, étoiles et musique">
       </label>
-      <button id="commande-ok" class="plein">✨ Fais-le</button>
+      <button id="commande-ok" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Fais-le</button>
       <p class="petit">Essaie : « plus grand », « ciel du soir », « anneau », « voyage », « temps », « photo », « tout remettre ». La voix marche si ton navigateur l'autorise ; sinon écris, ça marche pareil.</p>
       <canvas id="croquis" width="640" height="300" aria-label="Dessine ici avec ton doigt"></canvas>
       <div class="grille">
-        <button id="croquis-3d">✏️ Dessin en 3D</button>
-        <button id="croquis-effacer">🧹 Effacer</button>
+        <button id="croquis-3d"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg> Dessin en 3D</button>
+        <button id="croquis-effacer"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Effacer</button>
       </div>
     </div>
   </section>
 
   <section data-s="animer" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">04 / 08</span><h2>🌀 Animer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">04 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Animer</h2>
     <p class="consigne">Donne vie à ta scène : elle tourne toute seule, doucement.</p></div>
-    <button id="animer-spectacle" class="gros">✨ Spectacle en un toucher</button>
-    <button id="animer-voyage" class="plein">🌀 Donner vie</button>
+    <button id="animer-spectacle" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Spectacle en un toucher</button>
+    <button id="animer-voyage" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Donner vie</button>
   </section>
 
   <section data-s="video" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">05 / 08</span><h2>🎬 Vidéo</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">05 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg> Vidéo</h2>
     <p class="consigne">Ta vidéo devient dessin animé, bande dessinée, peinture, cinéma… en direct.</p></div>
-    <button id="video-spectacle" class="gros">✨ Spectacle : avant → dessin animé</button>
+    <button id="video-spectacle" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Spectacle : avant → dessin animé</button>
     <div class="grille">
-      <button id="video-charger">📂 Charger ma vidéo</button>
-      <button id="video-exemple">🐰 Film d'exemple</button>
+      <button id="video-charger"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> Charger ma vidéo</button>
+      <button id="video-exemple"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5z"/></svg> Film d'exemple</button>
     </div>
-    <div class="groupe" id="wan-groupe"><h3>🌊 Créer une vidéo avec WAN 2.2</h3>
+    <div class="groupe" id="wan-groupe"><h3><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 2.5-1.6 3-1M3 13c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 2.5-1.6 3-1M3 18c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 2.5-1.6 3-1"/></svg> Créer une vidéo avec WAN 2.2</h3>
       <p class="petit">Le vrai modèle vidéo libre d'Alibaba (licence Apache-2.0, usage commercial permis). Il tourne sur des ordinateurs gratuits partagés, pas sur ton téléphone : file d'attente possible, clips courts. Rien n'est simulé : si ça échoue, PRISME te le dit et essaie le suivant.</p>
       <label class="texte-label"><span class="sr">Décris ta vidéo</span>
         <input id="wan-prompt" maxlength="500" placeholder="Décris ta vidéo… exemple : un chat qui marche dans Montpellier au soleil">
       </label>
       <div class="grille">
-        <button id="wan-image">🖼️ Image de départ (option)</button>
-        <button id="wan-format" aria-pressed="true">📱 Vertical</button>
+        <button id="wan-image"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L8 20"/></svg> Image de départ (option)</button>
+        <button id="wan-format" aria-pressed="true"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg> Vertical</button>
       </div>
       <p class="petit" id="wan-image-etat">Sans image : WAN invente tout depuis tes mots. Avec image : il l'anime.</p>
-      <button id="wan-lancer" class="plein">🌊 Créer ma vidéo gratuitement</button>
+      <button id="wan-lancer" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 2.5-1.6 3-1M3 13c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 2.5-1.6 3-1M3 18c2.5-2.2 5-2.2 7.5 0s5 2.2 7.5 0 2.5-1.6 3-1"/></svg> Créer ma vidéo gratuitement</button>
       <p class="petit" id="wan-etat">Prêt. La création prend souvent 1 à 5 minutes en file gratuite.</p>
       <div class="grille">
-        <button id="wan-file">📋 Ma file d'attente</button>
-        <button id="wan-copier">📋 Copier ma demande</button>
+        <button id="wan-file"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Ma file d'attente</button>
+        <button id="wan-copier"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier ma demande</button>
       </div>
       <details><summary>Si la file gratuite bloque : ton moteur à toi, gratuit</summary>
       <p>Deux voies préparées, zéro dépense, aucun compte créé sans ton oui : 1) ton propre espace gratuit Hugging Face ZeroGPU (5 minutes de calcul offertes par jour avec un compte gratuit) — le kit prêt est dans ton dépôt, dossier wan-space ; colle ensuite son adresse ici et PRISME l'utilisera en premier. 2) Google Colab gratuit avec ton compte Google : le cahier prêt est dans ton dépôt, dossier colab.</p>
@@ -222,99 +196,99 @@
       <label class="texte-label"><span class="sr">Ton jeton Hugging Face gratuit</span>
         <input id="wan-jeton" type="password" maxlength="200" placeholder="Colle ton jeton gratuit…">
       </label>
-      <button id="wan-jeton-ok" class="plein">🔑 Garder mon jeton sur mon téléphone</button>
+      <button id="wan-jeton-ok" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2 2"/></svg> Garder mon jeton sur mon téléphone</button>
       <label class="texte-label"><span class="sr">Adresse de ton espace WAN</span>
         <input id="wan-espace" maxlength="200" placeholder="Colle l'adresse de ton espace WAN…">
       </label>
-      <button id="wan-espace-ok" class="plein">💾 Garder mon espace</button>
+      <button id="wan-espace-ok" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg> Garder mon espace</button>
       </details>
     </div>
     <div class="groupe"><h3>Style</h3>
       <div class="grille grille-3">
-        <button data-veffet="dessin" aria-pressed="true">🎨 Dessin animé</button>
-        <button data-veffet="bd" aria-pressed="false">💬 Bande dessinée</button>
-        <button data-veffet="peinture" aria-pressed="false">🖼️ Peinture</button>
-        <button data-veffet="cinema" aria-pressed="false">🎞️ Cinéma</button>
-        <button data-veffet="doree" aria-pressed="false">🌇 Nuit dorée</button>
-        <button data-veffet="thermique" aria-pressed="false">🌡️ Thermique</button>
-        <button data-veffet="pixel" aria-pressed="false">👾 Pixel</button>
-        <button data-veffet="miroir" aria-pressed="false">🪞 Miroir</button>
-        <button data-veffet="kaleido" aria-pressed="false">🔮 Kaléidoscope</button>
-        <button data-veffet="personne" aria-pressed="false">🧍 Personne en dessin</button>
+        <button data-veffet="dessin" aria-pressed="true"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6" fill="currentColor"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="10" r=".6" fill="currentColor"/><path d="M12 21c4 0 5-1.6 5-3.2 0-1.4-1-2.3-2.6-2.3H12"/></svg> Dessin animé</button>
+        <button data-veffet="bd" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/></svg> Bande dessinée</button>
+        <button data-veffet="peinture" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-4.5-4.5L8 20"/></svg> Peinture</button>
+        <button data-veffet="cinema" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/></svg> Cinéma</button>
+        <button data-veffet="doree" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 3v3M5.6 7.5 3.5 9.6M18.4 7.5l2.1 2.1M3 21h18M3 18h2M19 18h2"/></svg> Nuit dorée</button>
+        <button data-veffet="thermique" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4a2 2 0 0 1 4 0v9.3a4.5 4.5 0 1 1-4 0V4z"/><circle cx="12" cy="17.5" r="1.6"/></svg> Thermique</button>
+        <button data-veffet="pixel" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.5" cy="11.5" r=".8" fill="currentColor"/><circle cx="18" cy="14" r=".8" fill="currentColor"/></svg> Pixel</button>
+        <button data-veffet="miroir" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor" stroke="none"/></svg> Miroir</button>
+        <button data-veffet="kaleido" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Kaléidoscope</button>
+        <button data-veffet="personne" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M12 10v6M8 13l4-1 4 1M12 16l-3 5M12 16l3 5"/></svg> Personne en dessin</button>
         <button data-veffet="normal" aria-pressed="false">Aucun effet</button>
       </div>
     </div>
     <div class="groupe"><h3>Lecture</h3>
       <div class="grille">
-        <button id="video-lecture">▶️ Lecture</button>
-        <button id="video-boucle" aria-pressed="true">🔁 Boucle</button>
+        <button id="video-lecture">▶ Lecture</button>
+        <button id="video-boucle" aria-pressed="true"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 4 4-4 4M21 7H8a4 4 0 0 0-4 4M7 21l-4-4 4-4M3 17h13a4 4 0 0 0 4-4"/></svg> Boucle</button>
       </div>
       <label>Avancer dans la vidéo <span id="video-temps"></span>
         <input id="video-curseur" type="range" min="0" max="100" value="0"></label>
       <label>Vitesse <span id="video-vitesse-v">normale</span>
         <input id="video-vitesse" type="range" min="25" max="300" value="100"></label>
-      <p class="petit" id="clip-etat">✂️ Clip : aucun morceau choisi. Va au meilleur moment, touche « Début du clip », puis « Fin du clip ».</p>
+      <p class="petit" id="clip-etat"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 19M8 16.5 20 5"/></svg> Clip : aucun morceau choisi. Va au meilleur moment, touche « Début du clip », puis « Fin du clip ».</p>
       <div class="grille">
-        <button id="clip-debut">✂️ Début du clip</button>
-        <button id="clip-fin">✂️ Fin du clip</button>
-        <button id="clip-boucle" aria-pressed="false">🔁 Rejouer mon clip</button>
-        <button id="clip-export">🎥 Exporter mon clip</button>
+        <button id="clip-debut"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 19M8 16.5 20 5"/></svg> Début du clip</button>
+        <button id="clip-fin"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8 7.5 20 19M8 16.5 20 5"/></svg> Fin du clip</button>
+        <button id="clip-boucle" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 4 4-4 4M21 7H8a4 4 0 0 0-4 4M7 21l-4-4 4-4M3 17h13a4 4 0 0 0 4-4"/></svg> Rejouer mon clip</button>
+        <button id="clip-export"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg> Exporter mon clip</button>
       </div>
-      <button id="clip-tout" class="discret">↩️ Revoir toute la vidéo</button>
+      <button id="clip-tout" class="discret">↩ Revoir toute la vidéo</button>
     </div>
     <div class="groupe"><h3>Ajouter</h3>
       <label class="texte-label"><span class="sr">Texte qui flotte sur la vidéo</span>
         <input id="video-texte-input" maxlength="40" placeholder="Ton texte…">
       </label>
       <div class="grille">
-        <button id="video-texte-ok">✍️ Poser mon texte</button>
-        <button id="video-musique">🎵 Musique douce générée</button>
+        <button id="video-texte-ok"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 1 1 4 4L8 20l-5 1 1-5L17 3z"/></svg> Poser mon texte</button>
+        <button id="video-musique"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg> Musique douce générée</button>
       </div>
     </div>
     <div class="groupe"><h3>Transformer plus loin</h3>
       <div class="grille">
-        <button id="video-dans-scene">🌌 Dans la scène 3D</button>
-        <button id="video-matiere">⏳ Matière du temps</button>
-        <button id="video-photo">📸 Photo de l'image</button>
-        <button id="video-export">🎥 Enregistrer (6 s)</button>
+        <button id="video-dans-scene"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg> Dans la scène 3D</button>
+        <button id="video-matiere"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg> Matière du temps</button>
+        <button id="video-photo"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Photo de l'image</button>
+        <button id="video-export"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg> Enregistrer (6 s)</button>
       </div>
-      <button id="video-retour" class="discret">↩️ Retour à la scène 3D</button>
+      <button id="video-retour" class="discret">↩ Retour à la scène 3D</button>
     </div>
     <details><summary>Ouvrir un lien vidéo</summary>
       <label class="texte-label"><span class="sr">Lien vidéo direct</span>
         <input id="video-lien" maxlength="500" placeholder="Colle le lien de ta vidéo">
       </label>
-      <button id="video-lien-ok" class="plein">🔗 Ouvrir ce lien</button>
+      <button id="video-lien-ok" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Ouvrir ce lien</button>
       <p class="petit">YouTube, TikTok, Instagram : ils bloquent la transformation directe, et PRISME ne contourne pas leurs règles. Solution légale et gratuite : si c'est TA vidéo, télécharge-la depuis l'application (bouton Télécharger), puis « Charger ma vidéo ». Ton fichier reste sur ton téléphone, rien n'est envoyé.</p>
     </details>
     <p class="petit">Exemple : un film libre, Big Buck Bunny (CC-BY). « Personne en dessin » prépare une seule fois un moteur gratuit (MediaPipe, Apache-2.0), gardé ensuite sur ton téléphone ; ta vidéo ne part jamais.</p>
   </section>
 
   <section data-s="temps" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">06 / 08</span><h2>⏳ Temps</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">06 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg> Temps</h2>
     <p class="consigne">La scène naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p></div>
-    <button id="temps-lecture" class="gros">▶️ Lecture du temps</button>
+    <button id="temps-lecture" class="gros">▶ Lecture du temps</button>
     <div class="groupe"><h3>Voyager</h3>
       <label>Le temps <span id="temps-v">5,0 s / 12 s</span>
         <input id="temps" type="range" min="0" max="1200" value="500"></label>
       <div class="grille">
-        <button id="temps-avant">⏮️ Au début</button>
-        <button id="temps-apres">⏭️ À la fin</button>
+        <button id="temps-avant">⏮ Au début</button>
+        <button id="temps-apres">⏭ À la fin</button>
       </div>
       <label>Vitesse <span id="vitesse-v">normale</span>
         <input id="vitesse" type="range" min="25" max="300" value="100"></label>
-      <button id="temps-video" class="plein">🎥 Filmer le temps qui passe</button>
-      <button id="voix-ancree" class="plein">🎙️ Poser ma voix sur la dernière empreinte</button>
+      <button id="temps-video" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg> Filmer le temps qui passe</button>
+      <button id="voix-ancree" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg> Poser ma voix sur la dernière empreinte</button>
       <p class="petit">Touche la scène pour poser une empreinte de lumière, puis pose ta voix dessus : elle reste accrochée à cet endroit et à cet instant, et tu l'entends venir de là quand tu tournes. Casque conseillé. Ta voix reste sur ton téléphone.</p>
       <p class="petit">Honnête : la scène d'exemple est une vraie 3D que PRISME fait vivre dans le temps. Une vraie capture 4D d'un lieu qui bouge demande plusieurs caméras et un gros ordinateur, comme dit le rapport.</p>
     </div>
-    <div class="groupe"><h3>🌌 Matière-Temps</h3>
+    <div class="groupe"><h3><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg> Matière-Temps</h3>
       <p class="petit">L'invention PRISME : ta vidéo devient une matière vivante. Le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu'elle joue.</p>
       <div class="grille">
-        <button id="matiere-charger">📂 Charger ma vidéo</button>
-        <button id="matiere-exemple">🐰 Film d'exemple</button>
+        <button id="matiere-charger"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> Charger ma vidéo</button>
+        <button id="matiere-exemple"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5z"/></svg> Film d'exemple</button>
       </div>
-      <button id="matiere-lecture" class="plein">▶️ Lecture</button>
+      <button id="matiere-lecture" class="plein">▶ Lecture</button>
       <label>Étaler le temps <span id="matiere-etalement-v">normal</span>
         <input id="matiere-etalement" type="range" min="0" max="300" value="100"></label>
       <label>Sculpter le temps <span id="matiere-sculpter-v">3,0 s de passé</span>
@@ -323,68 +297,68 @@
         <input id="matiere-profondeur" type="range" min="0" max="300" value="100"></label>
       <label>Grosseur des points de lumière
         <input id="matiere-taille" type="range" min="12" max="90" value="28"></label>
-      <button id="matiere-son" class="plein" aria-pressed="false">🔊 Le son déforme la matière</button>
+      <button id="matiere-son" class="plein" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/></svg> Le son déforme la matière</button>
       <div class="grille">
-        <button id="matiere-photo">📸 Photo de ma matière</button>
-        <button id="matiere-export">🎥 Filmer (6 s)</button>
+        <button id="matiere-photo"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Photo de ma matière</button>
+        <button id="matiere-export"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg> Filmer (6 s)</button>
       </div>
-      <button id="matiere-effacer" class="discret">🧹 Effacer la matière</button>
+      <button id="matiere-effacer" class="discret"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg> Effacer la matière</button>
       <p class="petit">Honnête : la vidéo en volume des studios existe déjà, avec plusieurs caméras et de gros ordinateurs. Ici, c'est nouveau autrement : une seule vidéo ordinaire, dans ton téléphone, sans serveur, et le temps devient un axe que tu sculptes au doigt.</p>
     </div>
   </section>
 
   <section data-s="ambiance" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">07 / 08</span><h2>🌙 Ambiance</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">07 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Ambiance</h2>
     <p class="consigne">Change le ciel, mets une musique, prépare un métier.</p></div>
     <div class="groupe"><h3>Ciel</h3>
       <div class="grille grille-4">
-        <button data-sky="aube" aria-pressed="false">🌅 Matin</button>
-        <button data-sky="midi" aria-pressed="false">☀️ Jour</button>
-        <button data-sky="crepuscule" aria-pressed="false">🌆 Soir</button>
-        <button data-sky="nuit" aria-pressed="true">🌙 Nuit</button>
+        <button data-sky="aube" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 6V3M5.6 9.6 3.5 7.5M18.4 9.6l2.1-2.1M3 21h18M3 18h2M19 18h2"/></svg> Matin</button>
+        <button data-sky="midi" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg> Jour</button>
+        <button data-sky="crepuscule" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18a6 6 0 0 1 12 0M12 3v3M5.6 7.5 3.5 9.6M18.4 7.5l2.1 2.1M3 21h18M3 18h2M19 18h2"/></svg> Soir</button>
+        <button data-sky="nuit" aria-pressed="true"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg> Nuit</button>
       </div>
     </div>
     <div class="groupe"><h3>Musique</h3>
-      <button id="sound" class="gros">🎵 Musique douce générée</button>
-      <button id="ambiance-charger" class="plein">📂 Ma musique déforme la scène</button>
-      <button id="musique-stop" class="discret" hidden>⏸️ Arrêter ma musique</button>
+      <button id="sound" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg> Musique douce générée</button>
+      <button id="ambiance-charger" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg> Ma musique déforme la scène</button>
+      <button id="musique-stop" class="discret" hidden>⏸ Arrêter ma musique</button>
     </div>
     <div class="groupe"><h3>Prêt pour un métier</h3>
       <p class="petit">Un toucher, et la scène devient prête. Tu peux tout changer après.</p>
       <div class="grille">
-        <button data-modele="boutique">🛍️ Boutique</button>
-        <button data-modele="hotel">🏨 Hôtel / gîte</button>
-        <button data-modele="restaurant">🍽️ Restaurant</button>
-        <button data-modele="patrimoine">🏛️ Lieu à visiter</button>
-        <button data-modele="reseaux">📱 Réseaux sociaux</button>
+        <button data-modele="boutique"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg> Boutique</button>
+        <button data-modele="hotel"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1"/><path d="M10 7h2M14 7h0M10 11h2M14 11h0M10 15h2M14 15h0M10 21v-3h4v3"/></svg> Hôtel / gîte</button>
+        <button data-modele="restaurant"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 10v11M17 3c-1.8 1.5-2.5 4-2.5 6.5 0 2 1 3 2.5 3V21M17 3v18"/></svg> Restaurant</button>
+        <button data-modele="patrimoine"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21h16M5 18h14M6 18v-7M10 18v-7M14 18v-7M18 18v-7M3 11l9-6 9 6H3z"/></svg> Lieu à visiter</button>
+        <button data-modele="reseaux"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg> Réseaux sociaux</button>
       </div>
-      <button id="presentation" class="plein">🎬 Présentation client (sans boutons)</button>
+      <button id="presentation" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg> Présentation client (sans boutons)</button>
       <p class="petit">La présentation cache les boutons : touche l'écran pour les faire revenir.</p>
     </div>
   </section>
 
   <section data-s="partager" hidden>
-    <div class="tete"><span class="numero" aria-hidden="true">08 / 08</span><h2>🔗 Partager</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">08 / 08</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager</h2>
     <p class="consigne">Envoie ta scène vivante : la personne ouvre le lien, elle entre dedans.</p></div>
-    <button id="partager-lien" class="gros">🔗 Partager ma scène vivante</button>
-    <button id="copier-lien" class="plein">📋 Copier le lien</button>
+    <button id="partager-lien" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager ma scène vivante</button>
+    <button id="copier-lien" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier le lien</button>
     <p class="petit">Le lien garde tes couleurs, ton ciel, ton effet, ton mot et tes créations. Ton fichier 3D personnel reste sur ton téléphone : pour un client, on héberge sa scène avec son accord.</p>
     <div class="groupe"><h3>Garder une image</h3>
       <div class="grille">
-        <button id="photo">📸 Prendre une photo</button>
-        <button id="record">🎥 Filmer 6 secondes</button>
+        <button id="photo"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Prendre une photo</button>
+        <button id="record"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10.5 5-3v9l-5-3"/></svg> Filmer 6 secondes</button>
       </div>
       <div id="galerie" aria-label="Tes photos gardées"></div>
     </div>
     <div class="groupe"><h3>Fichier 3D universel</h3>
-      <button id="export-3d" class="plein">💾 Enregistrer mon fichier 3D</button>
+      <button id="export-3d" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg> Enregistrer mon fichier 3D</button>
       <p class="petit">Un seul fichier que les autres logiciels 3D savent ouvrir. Il reste sur ton téléphone, gardé aussi en copie locale.</p>
     </div>
     <details>
-      <summary>💼 Montrer à un client</summary>
+      <summary><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg> Montrer à un client</summary>
       <p><b>Vitrine 3D vivante de votre lieu</b> : je filme votre boutique, votre hôtel ou votre restaurant avec un téléphone, je le transforme en scène 3D navigable au doigt, avec une vidéo verticale pour vos réseaux. Lien à mettre sur votre site, votre fiche Google et vos réseaux. Sans abonnement forcé.</p>
       <p>Aucun prix n'est activé : le prix sera décidé par le fondateur avant toute vente.</p>
-      <button id="copier-offre" class="plein">📋 Copier le message</button>
+      <button id="copier-offre" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier le message</button>
     </details>
     <p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
   </section>
@@ -392,30 +366,27 @@
 </div>
 
 
-<div id="actions-rapides" role="group" aria-label="Actions rapides">
-  <button id="rapide-charger">📂 Charger</button>
-  <button id="rapide-spectacle">✨ Spectacle</button>
-  <button id="rapide-photo">📸 Photo</button>
-  <button id="rapide-partager">🔗 Partager</button>
+<nav id="tiroir-outils" hidden aria-label="Outils">
+<div class="tiroir-tete"><strong>Outils</strong><button id="tiroir-fermer" aria-label="Fermer les outils"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="tiroir-grille">
+<button data-m="capturer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span>Capturer</span></button>
+<button data-m="explorer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span>Explorer</span></button>
+<button data-m="sculpter" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r=".6" fill="currentColor"/><circle cx="12" cy="7.5" r=".6" fill="currentColor"/><circle cx="15.5" cy="10" r=".6" fill="currentColor"/><path d="M12 21c4 0 5-1.6 5-3.2 0-1.4-1-2.3-2.6-2.3H12"/></svg><span>Sculpter</span></button>
+<button data-m="animer" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg><span>Animer</span></button>
+<button data-m="video" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8z"/><path d="M3.5 7.5 20 4l.7 3.5L4.2 11z"/><path d="m8 5.6 2.4 3.8M13.5 4.6l2.4 3.8"/></svg><span>Vidéo</span></button>
+<button data-m="temps" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12M6 21h12M7 3v4l5 5 5-5V3M7 21v-4l5-5 5 5v4"/></svg><span>Temps</span></button>
+<button data-m="ambiance" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Ambiance</span></button>
+<button data-m="partager" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span></button>
 </div>
-<div id="saisie" role="group" aria-label="Parler à PRISME">
-  <button id="saisie-plus" aria-label="Charger un fichier, tout est accepté">＋</button>
-  <label class="sr" for="saisie-texte">Dis à PRISME</label>
-  <input id="saisie-texte" maxlength="120" placeholder="Dis à PRISME…" autocomplete="off">
-  <button id="saisie-voix" aria-label="Parler à PRISME">🎤</button>
-  <button id="saisie-envoyer" aria-label="Envoyer ma demande">↑</button>
-</div>
-
-<nav id="modes" aria-label="Que veux-tu faire ?">
-  <button data-m="capturer" aria-pressed="false"><span class="ico">📷</span>Capturer</button>
-  <button data-m="explorer" aria-pressed="false"><span class="ico">👀</span>Explorer</button>
-  <button data-m="sculpter" aria-pressed="false"><span class="ico">🎨</span>Sculpter</button>
-  <button data-m="animer" aria-pressed="false"><span class="ico">🌀</span>Animer</button>
-  <button data-m="video" aria-pressed="false"><span class="ico">🎬</span>Vidéo</button>
-  <button data-m="temps" aria-pressed="false"><span class="ico">⏳</span>Temps</button>
-  <button data-m="ambiance" aria-pressed="false"><span class="ico">🌙</span>Ambiance</button>
-  <button data-m="partager" aria-pressed="false"><span class="ico">🔗</span>Partager</button>
 </nav>
+<div id="saisie" role="group" aria-label="Parler à PRISME">
+  <button id="saisie-plus" title="Charger un fichier, tout est accepté" aria-label="Charger un fichier, tout est accepté"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <label class="sr" for="saisie-texte">Dis à PRISME</label>
+  <input id="saisie-texte" maxlength="120" placeholder="Touche + pour charger, ou dis-moi…" autocomplete="off">
+  <button id="saisie-voix" title="Parler à PRISME" aria-label="Parler à PRISME"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button id="saisie-envoyer" title="Envoyer ma demande" aria-label="Envoyer ma demande"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  <button id="saisie-outils" title="Ouvrir les outils" aria-label="Ouvrir les outils" aria-expanded="false" aria-controls="tiroir-outils"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Outils</span></button>
+</div>
 </div>
 
 <input id="tout-fichier" type="file" multiple hidden>
