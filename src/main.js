@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
 import './video.js';
+import './matiere4d.js';
 
 const $ = (s) => document.querySelector(s);
 const statusEl = $('#status');
@@ -59,6 +60,7 @@ scene.add(new SparkRenderer({ renderer }));
 
 const creations = new THREE.Group();
 scene.add(creations);
+window.__prismeScene = { scene, camera, controls, creations, renderer };
 
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
