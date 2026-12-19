@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
+import './video.js';
 
 const $ = (s) => document.querySelector(s);
 const statusEl = $('#status');
@@ -784,6 +785,22 @@ function ajouterGalerie(url) {
 
 
 window.__prismeGalerie = ajouterGalerie;
+
+
+// La vidéo transformée vit dans la scène 3D, écran de cinéma réel.
+window.__prismeVideoDansScene = (videoEl) => {
+  const texture = new THREE.VideoTexture(videoEl);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const ratio = videoEl.videoWidth && videoEl.videoHeight
+    ? videoEl.videoWidth / videoEl.videoHeight : 16 / 9;
+  const ecran = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.4, 2.4 / ratio),
+    new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
+  ecran.position.copy(controls.target).add(new THREE.Vector3(0, 0.4, 0));
+  creationsNoms.push('video');
+  ajouterObjet(ecran, 'Ta vidéo est dans la scène 3D.');
+  videoEl.play().catch(() => {});
+};
 
 // ---------- Boucle ----------
 addEventListener('resize', () => {
