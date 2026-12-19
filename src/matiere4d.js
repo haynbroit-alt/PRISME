@@ -1,0 +1,270 @@
+// PRISME — MATIÈRE-TEMPS : ingénierie maison, avant-gardiste et honnête.
+//
+// Ce qui existe déjà (vérifié par recherche le 2026-12-19) : la vidéo
+// volumétrique multi-caméras + GPU (4DV.ai, Open4DGS, CaptureStudio),
+// qui reconstruit un vrai volume depuis plusieurs caméras synchronisées.
+// Ce qui est nouveau ICI : une seule vidéo ordinaire, dans le navigateur du
+// téléphone, sans serveur, devient une matière vivante où LE TEMPS EST UN
+// AXE PHYSIQUE : chaque image passée reste derrière la présente, en couche
+// de points colorés. On tourne autour au doigt pendant qu'elle joue, on
+// étale ou on écrase le temps, le mouvement creuse la matière, le son la
+// déforme. Ce n'est pas une reconstruction volumétrique multi-caméras et
+// PRISME ne le prétend pas : c'est une sculpture du temps, réelle, calculée
+// image par image depuis ta vraie vidéo. Aucune dépendance nouvelle :
+// Three.js MIT + API du navigateur.
+
+import * as THREE from 'three';
+
+const $ = (s) => document.querySelector(s);
+const dire = (t) => { $('#status').textContent = t; };
+const EXEMPLE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.240p.vp9.webm';
+
+const LARGEUR = 144, HAUTEUR = 81, PAS = 2;          // échantillonnage
+const COUCHES_MAX = 24;                               // images passées gardées
+const INTERVALLE = 130;                               // ms entre deux couches
+
+const video = document.createElement('video');
+video.playsInline = true;
+video.crossOrigin = 'anonymous';
+video.loop = true;
+video.preload = 'metadata';
+
+const toileEchantillon = document.createElement('canvas');
+toileEchantillon.width = LARGEUR;
+toileEchantillon.height = HAUTEUR;
+const ex = toileEchantillon.getContext('2d', { willReadFrequently: true });
+
+let groupe = null;          // THREE.Group dans la scène PRISME
+let couches = [];           // [{ points, naissance }]
+let imagePrecedente = null; // luminance précédente, pour le mouvement
+let minuteur = null;
+let etalement = 1;          // distance entre couches de temps
+let profondeur = 1;         // relief par la lumière
+let taillePoints = 0.035;
+let secondesVisibles = 3;    // sculpter le temps : passé visible
+let sonDeforme = false;
+let analyseur = null, niveauSon = 0;
+let urlObjet = null;
+
+function scene() { return window.__prismeScene; }
+
+function assurerGroupe() {
+  const s = scene();
+  if (!s) return false;
+  if (!groupe) {
+    groupe = new THREE.Group();
+    groupe.position.copy(s.controls.target);
+    s.creations.add(groupe);
+  }
+  return true;
+}
+
+function capturerCouche() {
+  if (video.readyState < 2 || video.paused) return;
+  if (!assurerGroupe()) return;
+  ex.drawImage(video, 0, 0, LARGEUR, HAUTEUR);
+  let pixels;
+  try {
+    pixels = ex.getImageData(0, 0, LARGEUR, HAUTEUR).data;
+  } catch (_) {
+    arreter();
+    dire("Ce lien vidéo bloque la matière 4D (protection du site). Charge le fichier depuis ton téléphone, ça marchera.");
+    return;
+  }
+  const cols = Math.floor(LARGEUR / PAS), lignes = Math.floor(HAUTEUR / PAS);
+  const n = cols * lignes;
+  const positions = new Float32Array(n * 3);
+  const couleurs = new Float32Array(n * 3);
+  const luminance = new Float32Array(n);
+  let i = 0;
+  for (let y = 0; y < lignes; y++) {
+    for (let x = 0; x < cols; x++, i++) {
+      const p = ((y * PAS) * LARGEUR + x * PAS) * 4;
+      let r = pixels[p] / 255, g = pixels[p + 1] / 255, b = pixels[p + 2] / 255;
+      // Dessin animé volumétrique : couleurs plates, posterisées.
+      const plat = (c) => Math.floor(c * 6) / 5;
+      r = plat(r); g = plat(g); b = plat(b);
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      luminance[i] = lum;
+      const mouvement = imagePrecedente ? Math.abs(lum - imagePrecedente[i]) : 0;
+      positions[i * 3] = (x / cols - 0.5) * 3.4;
+      positions[i * 3 + 1] = (0.5 - y / lignes) * 1.9;
+      // Le relief : la lumière avance, le mouvement creuse, le son déforme.
+      positions[i * 3 + 2] = (lum - 0.5) * 0.55 * profondeur
+        + mouvement * 2.4
+        + (sonDeforme ? Math.sin(x * 0.35 + performance.now() / 140) * niveauSon * 0.5 : 0);
+      couleurs[i * 3] = r; couleurs[i * 3 + 1] = g; couleurs[i * 3 + 2] = b;
+    }
+  }
+  imagePrecedente = luminance;
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
+  const mat = new THREE.PointsMaterial({
+    size: taillePoints, vertexColors: true, transparent: true, opacity: 1,
+    depthWrite: false,
+  });
+  const points = new THREE.Points(geo, mat);
+  groupe.add(points);
+  couches.push({ points, naissance: performance.now() });
+  while (couches.length > COUCHES_MAX) {
+    const vieille = couches.shift();
+    groupe.remove(vieille.points);
+    vieille.points.geometry.dispose();
+    vieille.points.material.dispose();
+  }
+  placerCouches();
+}
+
+function placerCouches() {
+  // LE TEMPS EST UN AXE : le présent devant, le passé derrière, en couches.
+  const maintenant = performance.now();
+  couches.forEach((c, idx) => {
+    const age = (maintenant - c.naissance) / 1000;
+    const rang = couches.length - 1 - idx;
+    c.points.position.z = -rang * 0.14 * etalement;
+    const visible = age <= secondesVisibles;
+    c.points.visible = visible;
+    c.points.material.opacity = visible
+      ? Math.max(0.12, 1 - (age / Math.max(secondesVisibles, 0.1)) * 0.85)
+      : 0;
+    c.points.material.size = taillePoints * (1 + rang * 0.02);
+  });
+}
+
+function boucleSon() {
+  if (!analyseur) return;
+  const donnees = new Uint8Array(analyseur.frequencyBinCount);
+  analyseur.getByteFrequencyData(donnees);
+  let somme = 0;
+  for (let i = 0; i < donnees.length; i++) somme += donnees[i];
+  niveauSon = somme / donnees.length / 255;
+  if (sonDeforme) requestAnimationFrame(boucleSon);
+}
+
+function demarrer(nom) {
+  if (!assurerGroupe()) { dire("La scène 3D n'est pas prête."); return; }
+  video.play().catch(() => dire('Touche ▶️ Lecture pour démarrer.'));
+  if (minuteur) clearInterval(minuteur);
+  minuteur = setInterval(() => { capturerCouche(); placerCouches(); }, INTERVALLE);
+  dire(nom + ' devient matière 4D : le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu\'elle joue.');
+}
+function arreter() {
+  video.pause();
+  if (minuteur) { clearInterval(minuteur); minuteur = null; }
+}
+
+$('#matiere-fichier').onchange = (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (urlObjet) URL.revokeObjectURL(urlObjet);
+  urlObjet = URL.createObjectURL(f);
+  video.src = urlObjet; video.load();
+  demarrer('Ta vidéo « ' + f.name + ' »');
+};
+$('#matiere-exemple').onclick = () => {
+  video.src = EXEMPLE; video.load();
+  demarrer('Le film libre Big Buck Bunny (CC-BY)');
+};
+$('#matiere-lecture').onclick = (e) => {
+  if (video.paused) { demarrer('La matière'); e.currentTarget.textContent = '⏸️ Pause'; }
+  else { arreter(); e.currentTarget.textContent = '▶️ Lecture'; dire('Matière en pause : tourne autour du temps figé.'); }
+};
+$('#matiere-etalement').oninput = (e) => {
+  etalement = e.target.value / 100;
+  $('#matiere-etalement-v').textContent = etalement < 0.6 ? 'temps écrasé' : etalement > 1.6 ? 'temps très étalé' : 'normal';
+  placerCouches();
+};
+$('#matiere-sculpter').oninput = (e) => {
+  secondesVisibles = e.target.value / 10;
+  $('#matiere-sculpter-v').textContent = secondesVisibles.toFixed(1).replace('.', ',') + ' s de passé';
+  placerCouches();
+};
+$('#matiere-profondeur').oninput = (e) => {
+  profondeur = e.target.value / 100;
+  $('#matiere-profondeur-v').textContent = profondeur < 0.6 ? 'plat' : profondeur > 1.6 ? 'très creusé' : 'normal';
+};
+$('#matiere-taille').oninput = (e) => {
+  taillePoints = e.target.value / 1000;
+  placerCouches();
+};
+$('#matiere-son').onclick = (e) => {
+  sonDeforme = !sonDeforme;
+  e.currentTarget.setAttribute('aria-pressed', String(sonDeforme));
+  if (sonDeforme && !analyseur) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = ctx.createMediaElementSource(video);
+      analyseur = ctx.createAnalyser();
+      analyseur.fftSize = 256;
+      source.connect(analyseur);
+      analyseur.connect(ctx.destination);
+    } catch (_) {
+      sonDeforme = false;
+      dire("Le son de cette vidéo ne peut pas déformer la matière ici. La matière continue sans lui.");
+      return;
+    }
+  }
+  if (sonDeforme) boucleSon();
+  dire(sonDeforme ? 'Le son déforme la matière : plus c\'est fort, plus elle ondule.' : 'Le son ne déforme plus la matière.');
+};
+$('#matiere-effacer').onclick = () => {
+  arreter();
+  couches.forEach((c) => {
+    groupe?.remove(c.points);
+    c.points.geometry.dispose();
+    c.points.material.dispose();
+  });
+  couches = [];
+  imagePrecedente = null;
+  dire('Matière effacée. La scène 3D reste.');
+};
+$('#matiere-photo').onclick = () => {
+  const s = scene();
+  if (!s) return;
+  s.renderer.render(s.scene, s.camera);
+  const a = document.createElement('a');
+  a.href = s.renderer.domElement.toDataURL('image/png');
+  a.download = 'prisme-matiere-4d.png';
+  document.body.appendChild(a); a.click(); a.remove();
+  dire('Photo de ta matière 4D gardée dans tes téléchargements.');
+};
+let exportMatiere = false;
+$('#matiere-export').onclick = (e) => {
+  const s = scene();
+  if (!s || exportMatiere) return;
+  if (!window.MediaRecorder || !s.renderer.domElement.captureStream) {
+    dire("Ton navigateur ne sait pas filmer la matière. Prends une photo à la place.");
+    return;
+  }
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  const type = types.find((t) => MediaRecorder.isTypeSupported(t));
+  if (!type) { dire('Aucun format vidéo connu ici. Prends une photo.'); return; }
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  const rec = new MediaRecorder(s.renderer.domElement.captureStream(30),
+    { mimeType: type, videoBitsPerSecond: 6_000_000 });
+  const morceaux = [];
+  rec.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
+  const bouton = e.currentTarget;
+  rec.onstop = () => {
+    exportMatiere = false;
+    bouton.disabled = false;
+    bouton.textContent = '🎥 Filmer ma matière 4D (6 s)';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(morceaux, { type }));
+    a.download = 'prisme-matiere-4d.' + ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    dire('Vidéo de ta matière 4D gardée (' + ext.toUpperCase() + ').');
+  };
+  exportMatiere = true;
+  bouton.disabled = true;
+  rec.start();
+  let reste = 6;
+  bouton.textContent = '🔴 Je filme… ' + reste + ' — tourne autour !';
+  const minuteurExport = setInterval(() => {
+    reste -= 1;
+    if (reste <= 0) { clearInterval(minuteurExport); rec.stop(); }
+    else bouton.textContent = '🔴 Je filme… ' + reste + ' — tourne autour !';
+  }, 1000);
+};
