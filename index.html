@@ -58,6 +58,7 @@
   <button data-m="modeles" aria-pressed="false">🏪 Modèles métier</button>
   <button data-m="partager" aria-pressed="false">🔗 Partager + Vendre</button>
   <button data-m="video" aria-pressed="false">🎬 Vidéo → Dessin animé</button>
+  <button data-m="matiere" aria-pressed="false">🌌 Matière 4D</button>
   <button data-m="exporter" aria-pressed="false">📸 Garder</button>
 </nav>
 
@@ -210,6 +211,28 @@
     <button id="video-export" class="gros">🎥 Exporter ma vidéo transformée (6 s)</button>
     <button id="video-retour">↩️ Retour à la scène 3D</button>
     <p class="petit">Export : MP4 si ton navigateur le permet, sinon WebM (lu partout sur Android) — PRISME te dit lequel. Exemple : Big Buck Bunny, Blender Foundation, licence CC-BY, via Wikimedia.</p>
+  </section>
+
+  <section data-s="matiere" hidden>
+    <p class="consigne">🌌 Matière-Temps, l'invention PRISME : ta vidéo devient une matière vivante. Le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu'elle joue.</p>
+    <label class="btn gros">📂 Charger ma vidéo en matière 4D
+      <input id="matiere-fichier" type="file" accept="video/*">
+    </label>
+    <button id="matiere-exemple" class="gros">🐰 Exemple libre : le film devient matière</button>
+    <button id="matiere-lecture" class="gros">⏸️ Pause</button>
+    <label>Étaler le temps <span id="matiere-etalement-v">normal</span>
+      <input id="matiere-etalement" type="range" min="0" max="300" value="100"></label>
+    <label>Sculpter le temps <span id="matiere-sculpter-v">3,0 s de passé</span>
+      <input id="matiere-sculpter" type="range" min="3" max="40" value="30"></label>
+    <label>Creuser la matière <span id="matiere-profondeur-v">normal</span>
+      <input id="matiere-profondeur" type="range" min="0" max="300" value="100"></label>
+    <label>Grosseur des points de lumière
+      <input id="matiere-taille" type="range" min="12" max="90" value="35"></label>
+    <button id="matiere-son" aria-pressed="false">🔊 Le son déforme la matière</button>
+    <button id="matiere-photo" class="gros">📸 Photo de ma matière 4D</button>
+    <button id="matiere-export" class="gros">🎥 Filmer ma matière 4D (6 s)</button>
+    <button id="matiere-effacer">🧹 Effacer la matière</button>
+    <p class="petit">Honnête : la vidéo volumétrique multi-caméras existe déjà chez les studios (4DV, Open4DGS) avec plusieurs caméras et de gros ordinateurs. Ici, c'est nouveau autrement : une seule vidéo ordinaire, dans ton téléphone, sans serveur, et le temps devient un axe que tu sculptes au doigt. Ce n'est pas une reconstruction multi-caméras, c'est une sculpture du temps, calculée depuis ta vraie vidéo.</p>
   </section>
 
   <section data-s="exporter" hidden>
