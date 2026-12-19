@@ -307,6 +307,8 @@ document.querySelectorAll('#modes button').forEach((b) => {
     moduleActuel = b.dataset.m;
     $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
     if (moduleActuel !== 'video') window.__prismeCacherVideo?.();
+    else window.__prismeRemontrerVideo?.();
+    if (moduleActuel !== 'temps') window.__prismeCacherMatiere?.();
     document.querySelectorAll('#modes button').forEach((x) =>
       x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('#panel section').forEach((s) => {
@@ -496,7 +498,7 @@ $('#sound').onclick = (e) => {
     const a = audio; audio = null;
     a.gain.gain.linearRampToValueAtTime(0, a.ctx.currentTime + 0.6);
     setTimeout(() => a.ctx.close(), 700);
-    e.currentTarget.textContent = '🎵 Musique douce créée par IA';
+    e.currentTarget.textContent = '🎵 Musique douce générée';
     dire('Musique arrêtée.');
     return;
   }
@@ -974,7 +976,9 @@ window.__prismeGalerie = ajouterGalerie;
 
 
 // La vidéo transformée vit dans la scène 3D, écran de cinéma réel.
+let ecranVideoScene = null;
 window.__prismeVideoDansScene = (videoEl) => {
+  if (ecranVideoScene) { creations.remove(ecranVideoScene); liberer(ecranVideoScene); ecranVideoScene = null; }
   const texture = new THREE.VideoTexture(videoEl);
   texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -984,8 +988,9 @@ window.__prismeVideoDansScene = (videoEl) => {
     new THREE.PlaneGeometry(2.4, 2.4 / ratio),
     new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
   ecran.position.copy(controls.target).add(new THREE.Vector3(0, 0.4, 0));
-  if (ajouterObjet(ecran, 'Ta vidéo est dans la scène 3D.')) creationsNoms.push('video');
-  videoEl.play().catch(() => {});
+  const pose = ajouterObjet(ecran, 'Ta vidéo est dans la scène 3D.');
+  if (pose) { ecranVideoScene = ecran; creationsNoms.push('video'); videoEl.play().catch(() => {}); }
+  return pose;
 };
 
 

@@ -291,6 +291,7 @@ function repliVideoNormale() {
   if (repliActif) return;
   repliActif = true;
   toile.hidden = true;
+  toileTexte.hidden = true;
   video.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#000';
   document.body.appendChild(video);
   dire('Ce lien laisse regarder mais pas transformer (protection du site). Ta vidéo joue en normal. Pour la transformer, charge le fichier depuis ton téléphone.');
@@ -321,9 +322,29 @@ function dessinerTexte() {
   x.fillText(texteFlottant, w / 2, y, w * 0.92);
 }
 
+function dessinerUneFois() {
+  // En pause, requestVideoFrameCallback ne tourne plus : on force une image
+  // pour que effet, texte et balayage se voient tout de suite.
+  if (toile.hidden || !gl || video.readyState < 2) return;
+  const etaitCachee = false;
+  try {
+    gl.bindTexture(gl.TEXTURE_2D, texture);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
+    gl.uniform1f(uEffet, EFFETS[effet] ?? 1);
+    gl.uniform2f(uTaille, toile.width, toile.height);
+    gl.uniform1f(uRatio, ratioFilm);
+    gl.uniform1f(uGain, gainOeil);
+    gl.uniform1f(uBalayage, balayage);
+    gl.uniform1i(uMasque, 1);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (texteFlottant) dessinerTexte();
+  } catch (_) { /* image protegee : le repli a deja parle */ }
+}
 function montrerVideo(nom) {
   quitterRepli();
-  if (!initGL()) { dire("Ton téléphone n'a pas pu démarrer l'image vidéo (WebGL)."); return; }
+  let glOk = false;
+  try { glOk = initGL(); } catch (_) { glOk = false; }
+  if (!glOk) { dire("Ton téléphone n'a pas pu démarrer l'image vidéo. Ferme les autres applications, puis réessaie."); return; }
   toile.hidden = false;
   toileTexte.hidden = !texteFlottant;
   document.body.classList.add('mode-video');
@@ -332,6 +353,14 @@ function montrerVideo(nom) {
   dire(nom + ' — choisis un effet : dessin animé, bande dessinée, peinture…');
 }
 window.__prismeCacherVideo = () => cacherVideo();
+window.__prismeRemontrerVideo = () => {
+  if (!derniereSourceVideo || !toile.hidden) return;
+  toile.hidden = false;
+  toileTexte.hidden = !texteFlottant;
+  document.body.classList.add('mode-video');
+  if (!boucleDessin) { boucleDessin = true; dessiner(); }
+  dessinerUneFois();
+};
 function cacherVideo(options = {}) {
   arreterParade();
   boucleSegment = null;
@@ -358,8 +387,20 @@ video.addEventListener('timeupdate', () => {
     t.textContent = f(video.currentTime) + ' / ' + f(video.duration);
   }
 });
+let repliEssayePour = null;
 video.addEventListener('error', () => {
   if (toile.hidden && !repliActif) return;
+  const srcActuelle = video.currentSrc || video.src;
+  if (/^https?:\/\//.test(srcActuelle) && repliEssayePour !== srcActuelle && video.crossOrigin) {
+    // Lien sans autorisation de transformation : on reessaie en lecture simple.
+    repliEssayePour = srcActuelle;
+    video.removeAttribute('crossorigin');
+    video.src = srcActuelle;
+    video.load();
+    repliVideoNormale();
+    video.play().catch(() => {});
+    return;
+  }
   const code = video.error && video.error.code;
   if (code === 3) dire("Cette vidéo est dans un format que ton téléphone ne sait pas lire ici (souvent les vidéos iPhone récentes). Filme en mode compatible, ou convertis-la en MP4, puis recharge-la.");
   else if (code === 2) dire("Le wifi a coupé pendant la vidéo. Vérifie ta connexion, puis touche Lecture.");
@@ -373,7 +414,7 @@ video.addEventListener('waiting', () => {
 });
 video.addEventListener('playing', () => { attenteAffichee = false;
   const b = document.querySelector('#video-lecture'); if (b) b.textContent = '⏸️ Pause'; });
-video.addEventListener('pause', () => {
+video.addEventListener('pause', () => { attenteAffichee = false;
   const b = document.querySelector('#video-lecture'); if (b) b.textContent = '▶️ Lecture'; });
 video.addEventListener('timeupdate', () => {
   if (boucleSegment && video.currentTime > boucleSegment.fin) video.currentTime = boucleSegment.debut;
@@ -400,9 +441,12 @@ $('#video-exemple').onclick = () => window.__prismeSpectacleVideo();
 
 window.__prismeLienPlateforme = (u) => lienPlateforme(u);
 function lienPlateforme(u) {
-  if (/youtube\.com|youtu\.be/i.test(u)) return 'YouTube';
-  if (/tiktok\.com/i.test(u)) return 'TikTok';
-  if (/instagram\.com|facebook\.com/i.test(u)) return 'Instagram/Facebook';
+  let hote = '';
+  try { hote = new URL(u).hostname.toLowerCase(); } catch (_) { return null; }
+  const est = (d) => hote === d || hote.endsWith('.' + d);
+  if (est('youtube.com') || est('youtu.be')) return 'YouTube';
+  if (est('tiktok.com')) return 'TikTok';
+  if (est('instagram.com') || est('facebook.com')) return 'Instagram/Facebook';
   return null;
 }
 $('#video-lien-ok').onclick = () => {
@@ -451,7 +495,8 @@ window.__prismeSpectacleVideo = () => {
   window.__prismeChargerVideo(EXEMPLE,
     '✨ Spectacle : un vrai film libre devient dessin animé sous tes yeux');
   boucleSegment = { debut: 418, fin: 446 };   // le moment d'action du film
-  const aller = () => { try { video.currentTime = 418; } catch (_) {} };
+  const sourceSpectacle = video.src;
+  const aller = () => { if (video.src === sourceSpectacle) { try { video.currentTime = 418; } catch (_) {} } };
   if (video.readyState >= 1) aller();
   else video.addEventListener('loadedmetadata', aller, { once: true });
   lancerParade();
@@ -491,10 +536,12 @@ async function assurerSegmenter() {
       if (segmenter) break;
     }
     if (!segmenter) throw derniereErreur || new Error('segmenter');
-    dire('Personne en dessin animé, fond en nuit bleue, contour doré. Filme quelqu\'un !');
+    if (effet === 'personne') dire('Personne en dessin animé, fond en nuit bleue, contour doré. Filme quelqu\'un !');
   } catch (_) {
-    effet = 'dessin'; choisirEffet('dessin', true);
-    dire("La découpe de la personne n'a pas pu se préparer ici (wifi ou téléphone). Le dessin animé continue, rien n'est cassé.");
+    if (effet === 'personne') {
+      effet = 'dessin'; choisirEffet('dessin', true);
+      dire("La découpe de la personne n'a pas pu se préparer ici (wifi ou téléphone). Le dessin animé continue, rien n'est cassé.");
+    }
   } finally { segmenterEnCours = false; }
 }
 function majMasque() {
@@ -541,12 +588,14 @@ document.querySelectorAll('[data-veffet]').forEach((b) => {
       x.setAttribute('aria-pressed', String(x === b)));
     effet = b.dataset.veffet;
     if (effet === 'personne') assurerSegmenter();
+    if (video.paused) dessinerUneFois();
     if (toile.hidden) dire('Effet prêt : ' + b.textContent.trim() + '. Charge une vidéo pour le voir.');
     else dire('Effet : ' + b.textContent.trim() + '.');
   };
 });
 $('#video-lecture').onclick = (e) => {
-  if (video.paused) { video.play(); e.currentTarget.textContent = '⏸️ Pause'; }
+  if (!video.src) { dire('Charge d\'abord une vidéo.'); return; }
+  if (video.paused) { video.play().catch(() => dire('Touche encore Lecture.')); e.currentTarget.textContent = '⏸️ Pause'; }
   else { video.pause(); e.currentTarget.textContent = '▶️ Lecture'; }
 };
 $('#video-curseur').oninput = (e) => { video.currentTime = e.target.value / 10; };
@@ -563,13 +612,15 @@ $('#video-vitesse').oninput = (e) => {
 $('#video-texte-ok').onclick = () => {
   texteFlottant = ($('#video-texte-input').value || '').trim().slice(0, 40);
   toileTexte.hidden = !texteFlottant || toile.hidden;
+  if (video.paused) dessinerUneFois();
   dire(texteFlottant ? 'Ton texte flotte sur la vidéo : « ' + texteFlottant + ' ».' : 'Texte enlevé.');
 };
 $('#video-retour').onclick = () => cacherVideo();
 $('#video-dans-scene').onclick = () => {
   if (!window.__prismeVideoDansScene) { dire("La scène 3D n'est pas prête."); return; }
   if (!video.src || video.readyState < 2) { dire('Charge d’abord une vidéo, puis mets-la dans la scène.'); return; }
-  window.__prismeVideoDansScene(video);
+  const pose = window.__prismeVideoDansScene(video);
+  if (!pose) return;
   cacherVideo({ garderLecture: true });
   dire('Ta vidéo vit maintenant dans la scène 3D, comme un écran de cinéma. Tourne autour !');
 };
@@ -597,6 +648,7 @@ $('#video-musique').onclick = (e) => {
     else osc.connect(gain);
     osc.start();
   });
+  ctx.resume().catch(() => {});
   musique = { ctx, gain, dest };
   e.currentTarget.textContent = '⏸️ Arrêter la musique';
   dire('Musique générée en direct, par-dessus ta vidéo.');
@@ -621,7 +673,7 @@ function toileComposee() {
   return c;
 }
 $('#video-photo').onclick = () => {
-  if (toile.hidden) { dire('Charge d\'abord une vidéo.'); return; }
+  if (toile.hidden || video.readyState < 2) { dire('Charge d\'abord une vidéo et attends la première image.'); return; }
   toileComposee().toBlob((blob) => {
     if (!blob) { dire("La photo a échoué. Réessaie."); return; }
     telecharger(URL.createObjectURL(blob), 'prisme-video-photo.jpg');
@@ -641,39 +693,44 @@ function majClip() {
 document.querySelector('#clip-debut').onclick = () => {
   clipDebut = video.currentTime;
   if (clipFin !== null && clipFin <= clipDebut) clipFin = null;
+  if (clipDebut !== null && clipFin !== null) boucleSegment = { debut: clipDebut, fin: clipFin };
   majClip(); dire('✂️ Début du clip à ' + fmtClip(clipDebut) + '. Avance jusqu’à la fin du meilleur moment, puis « Fin du clip ».');
 };
 document.querySelector('#clip-fin').onclick = () => {
   if (clipDebut === null) { dire('Touche d’abord « Début du clip » au meilleur moment.'); return; }
-  clipFin = Math.max(video.currentTime, clipDebut + 1);
+  clipFin = Math.min(Math.max(video.currentTime, clipDebut + 1), isFinite(video.duration) ? video.duration : Infinity);
   boucleSegment = { debut: clipDebut, fin: clipFin };
-  video.currentTime = clipDebut; video.play();
+  video.currentTime = clipDebut; video.play().catch(() => {});
   document.querySelector('#clip-boucle').setAttribute('aria-pressed', 'true');
-  majClip(); dire('✂️ Clip gardé : ' + Math.round(clipFin - clipDebut) + ' secondes, il rejoue en boucle. « Exporter mon clip » pour le garder en fichier.');
+  majClip(); dire('✂️ Clip gardé : ' + Math.round(clipFin - clipDebut) + ' secondes, il rejoue en boucle.' +
+    (clipFin - clipDebut > 30 ? ' L\'export gardera les 30 premières secondes.' : ' « Exporter mon clip » pour le garder en fichier.'));
 };
 document.querySelector('#clip-boucle').onclick = (e) => {
   if (clipDebut === null || clipFin === null) { dire('Choisis d’abord le début et la fin de ton clip.'); return; }
   const actif = !boucleSegment;
   boucleSegment = actif ? { debut: clipDebut, fin: clipFin } : null;
   e.currentTarget.setAttribute('aria-pressed', String(actif));
-  if (actif) { video.currentTime = clipDebut; video.play(); }
+  if (actif) { video.currentTime = clipDebut; video.play().catch(() => {}); }
   dire(actif ? '🔁 Ton clip rejoue en boucle.' : 'Boucle du clip arrêtée.');
 };
 document.querySelector('#clip-tout').onclick = () => {
   clipDebut = clipFin = null; boucleSegment = null; majClip();
+  document.querySelector('#clip-boucle').setAttribute('aria-pressed', 'false');
   dire('Toute la vidéo, comme avant.');
 };
 document.querySelector('#clip-export').onclick = () => {
   if (clipDebut === null) { dire('Choisis d’abord le début de ton clip.'); return; }
+  const lancer = () => document.querySelector('#video-export').click();
+  if (Math.abs(video.currentTime - clipDebut) < 0.05) { lancer(); return; }
+  video.addEventListener('seeked', lancer, { once: true });
   video.currentTime = clipDebut;
-  document.querySelector('#video-export').click();
 };
 window.__prismeDureeClip = () => (clipDebut !== null && clipFin !== null)
   ? Math.min(30, Math.max(1, Math.round(clipFin - clipDebut))) : 6;
 let exportEnCours = false;
 $('#video-export').onclick = (e) => {
   if (exportEnCours) return;
-  if (toile.hidden) { dire('Charge d\'abord une vidéo.'); return; }
+  if (toile.hidden || video.readyState < 2) { dire('Charge d\'abord une vidéo et attends la première image.'); return; }
   if (!window.MediaRecorder || !toile.captureStream) {
     dire("Ton navigateur ne sait pas enregistrer la vidéo. Prends une photo, ou essaie avec Chrome.");
     return;
@@ -726,15 +783,24 @@ $('#video-export').onclick = (e) => {
         await navigator.share({ files: [fichier], title: 'Ma vidéo PRISME' });
         dire('Vidéo transformée partagée (' + ext.toUpperCase() + ').');
         return;
-      } catch (_) { /* annulé : téléchargement */ }
+      } catch (e) {
+        if (e && e.name === 'AbortError') { dire('Partage annulé, rien n\'a été gardé.'); return; }
+      }
     }
-    telecharger(URL.createObjectURL(blob), fichier.name);
+    const urlExport = URL.createObjectURL(blob);
+    telecharger(urlExport, fichier.name);
+    setTimeout(() => URL.revokeObjectURL(urlExport), 4000);
     dire('Vidéo transformée gardée dans tes téléchargements (' + ext.toUpperCase() +
-      (ext === 'webm' ? ' : ton navigateur ne fait pas de vidéo ici, le vidéo se lit partout sur Android' : '') + ').');
+      (ext === 'webm' ? ' : format WebM, se lit sur Android et dans Chrome' : '') + ').');
   };
   exportEnCours = true;
   bouton.disabled = true;
-  if (video.paused) video.play();
+  const vitesseAvant = video.playbackRate;
+  video.playbackRate = 1;
+  const restaurerVitesse = () => { video.playbackRate = vitesseAvant; };
+  rec.addEventListener('stop', restaurerVitesse, { once: true });
+  rec.addEventListener('error', restaurerVitesse, { once: true });
+  if (video.paused) video.play().catch(() => {});
   rec.start();
   let reste = window.__prismeDureeClip();
   bouton.textContent = '🔴 J\'exporte… ' + reste;

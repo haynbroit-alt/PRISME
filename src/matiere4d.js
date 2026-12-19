@@ -46,9 +46,18 @@ let secondesVisibles = 3;    // sculpter le temps : passé visible
 let sonDeforme = false;
 let analyseur = null, niveauSon = 0, ctxSon = null;
 let urlObjet = null;
+let matiereActive = false; // seulement sur action explicite, jamais ressuscitee
 
 function scene() { return window.__prismeScene; }
 
+function viderCouches() {
+  couches.forEach((c) => {
+    groupe?.remove(c.points);
+    c.points.geometry.dispose();
+    c.points.material.dispose();
+  });
+  couches = []; imagePrecedente = null;
+}
 function assurerGroupe() {
   const s = scene();
   if (!s) return false;
@@ -61,6 +70,7 @@ function assurerGroupe() {
 }
 
 function capturerCouche() {
+  if (!matiereActive) return;
   if (video.readyState < 2 || video.paused) return;
   if (!assurerGroupe()) return;
   // Proportions gardées : recadrage centré, jamais d'image écrasée.
@@ -156,6 +166,7 @@ function boucleSon() {
 }
 
 function demarrer(nom) {
+  matiereActive = true;
   if (!assurerGroupe()) { dire("La scène 3D n'est pas prête."); return; }
   if (pauseDepuis) { // reprise : décaler les naissances, rien ne s'efface
     const decalage = performance.now() - pauseDepuis;
@@ -185,17 +196,16 @@ video.addEventListener('waiting', () => { if (minuteur) dire('La vidéo arrive�
 
 // Le bouton « Charger » unique (main.js) envoie ici les vidéos en matière du temps.
 window.__prismeChargerMatiere = (src, nom) => {
-  couches.forEach((c) => groupe && groupe.remove(c.points));
-  couches = []; imagePrecedente = null; pauseDepuis = null;
+  viderCouches(); pauseDepuis = null;
   if (groupe) { const sc = scene(); if (sc) groupe.position.copy(sc.controls.target); }
   video.src = src; video.load();
   demarrer(nom);
 };
 $('#matiere-exemple').onclick = () => {
-  couches.forEach((c) => groupe && groupe.remove(c.points));
-  couches = []; imagePrecedente = null; pauseDepuis = null;
+  viderCouches(); pauseDepuis = null;
   video.src = EXEMPLE; video.load();
-  const aller = () => { try { video.currentTime = 418; } catch (_) {} };
+  const sourceExemple = video.src;
+  const aller = () => { if (video.src === sourceExemple) { try { video.currentTime = 418; } catch (_) {} } };
   if (video.readyState >= 1) aller();
   else video.addEventListener('loadedmetadata', aller, { once: true });
   demarrer('Le film libre Big Buck Bunny (CC-BY), au moment d\'action');
@@ -245,13 +255,8 @@ $('#matiere-son').onclick = (e) => {
 };
 $('#matiere-effacer').onclick = () => {
   arreter();
-  couches.forEach((c) => {
-    groupe?.remove(c.points);
-    c.points.geometry.dispose();
-    c.points.material.dispose();
-  });
-  couches = [];
-  imagePrecedente = null;
+  matiereActive = false;
+  viderCouches();
   dire('Matière effacée. La scène 3D reste.');
 };
 $('#matiere-photo').onclick = () => {
@@ -283,6 +288,11 @@ $('#matiere-export').onclick = (e) => {
   const morceaux = [];
   rec.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
   const bouton = e.currentTarget;
+  rec.onerror = () => {
+    exportMatiere = false; bouton.disabled = false;
+    bouton.textContent = '🎥 Filmer (6 s)';
+    dire("Le filmage a échoué sur ce téléphone. Prends une photo à la place.");
+  };
   rec.onstop = () => {
     exportMatiere = false;
     bouton.disabled = false;

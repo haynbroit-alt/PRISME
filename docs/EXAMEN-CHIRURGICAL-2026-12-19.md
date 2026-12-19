@@ -80,6 +80,13 @@ Chaque correction est verrouillée dans `tests/chirurgical.mjs`.
   servi, hors ligne v10, manifeste, icônes, 10 boucles de réponse),
   0 échec, répété 3 fois de suite : 513 vérifications en ligne comptées.
 
+- Audit vidéo/matière intégré ensuite : matière arrêtée en quittant Temps,
+  retour au module Vidéo qui remontre la toile, pause qui redessine effet
+  et texte, repli lecture simple pour les liens protégés, partage annulé
+  qui ne télécharge pas, matière jamais ressuscitée après effacement,
+  couches libérées en mémoire graphique, libellé musique honnête
+  (« générée », pas « IA » : ce sont des oscillateurs).
+
 ## Non prouvé, dit honnêtement
 
 - Le toucher réel sur le Seeker de Lhassan : aucun navigateur local ici,

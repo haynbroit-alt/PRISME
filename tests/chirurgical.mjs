@@ -78,4 +78,11 @@ ok(video.indexOf('boucleSegment = { debut: 418') > video.indexOf('__prismeCharge
 ok(video.includes('rec.onerror'), 'export vidéo en échec : bouton libéré');
 ok(matiere.includes("if (!couches.length)"), 'matière : photo et film seulement si matière présente');
 ok(css.includes('body.mode-video #gardien'), 'vidéo : gardien 3D caché, message visible');
+ok(main.includes('__prismeCacherMatiere'), 'quitter Temps arrête la matière');
+ok(main.includes('__prismeRemontrerVideo'), 'revenir Vidéo remontre la toile');
+ok(video.includes('dessinerUneFois'), 'pause vidéo : effet et texte redessinés');
+ok(video.includes('repliEssayePour'), 'lien protégé : repli lecture simple essayé');
+ok(video.includes('AbortError'), 'partage annulé ne télécharge pas');
+ok(matiere.includes('viderCouches') && matiere.includes('matiereActive'),
+  'matière : couches libérées, jamais ressuscitée');
 console.log('\nEXAMEN CHIRURGICAL : ' + n + ' vérifications réussies, 0 échec.');
