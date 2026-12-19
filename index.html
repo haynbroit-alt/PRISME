@@ -1,12 +1,147 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050914"><link rel="manifest" href="./manifest.webmanifest"><title>PRISME — Studio spatial vivant 4D</title><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/","@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.min.js"}}</script><link rel="stylesheet" href="/src/style.css"></head>
-<body><header><h1>PRISME</h1><p>Studio spatial vivant — vraie scène 3D, sculpte, crée, exporte. Ton fichier reste sur ton téléphone.</p></header>
-<nav id="modes"><button data-m="explorer">Explorer</button><button data-m="sculpter">Sculpter</button><button data-m="effets">Effets</button><button data-m="creer">Créer</button><button data-m="ambiance">Ambiance</button><button data-m="exporter">Exporter</button></nav>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<meta name="description" content="PRISME : filme un lieu avec ton téléphone, il devient une vraie scène 3D où tu peux tourner, créer et exporter.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg">
+<title>PRISME — Ton lieu devient 3D</title>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+  "@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.min.js"
+}}
+</script>
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<header>
+  <h1>PRISME</h1>
+  <p>Filme un lieu. Il devient 3D.<br>Tourne dedans avec ton doigt.</p>
+</header>
+
+<div id="aide" role="dialog" aria-label="Comment ça marche">
+  <h2>Comment ça marche ?</h2>
+  <ol>
+    <li><b>Regarde</b> : glisse ton doigt pour tourner, pince pour zoomer.</li>
+    <li><b>Crée</b> : change les couleurs, pose des étoiles, écris un mot.</li>
+    <li><b>Garde</b> : prends une photo ou une vidéo de ta scène.</li>
+  </ol>
+  <p class="petit">La scène d'exemple est un vrai papillon en 3D. Ce n'est pas encore Montpellier : pour ton lieu, filme-le et charge ton fichier, il reste sur ton téléphone.</p>
+  <button id="aide-ok" class="gros">J'ai compris, je commence</button>
+</div>
+
+<div id="chargement" hidden>
+  <p id="chargement-texte">Je charge la vraie scène 3D…</p>
+  <div id="barre-fond"><div id="barre"></div></div>
+  <p id="chargement-pct"></p>
+</div>
+
+<div id="erreur" hidden role="alert">
+  <p id="erreur-texte"></p>
+  <button id="erreur-reessayer" class="gros">Réessayer</button>
+  <button id="erreur-fermer">Fermer</button>
+</div>
+
+<nav id="modes" aria-label="Que veux-tu faire ?">
+  <button data-m="explorer" aria-pressed="true">👀 Regarder</button>
+  <button data-m="sculpter" aria-pressed="false">🎨 Couleurs</button>
+  <button data-m="effets" aria-pressed="false">✨ Effets</button>
+  <button data-m="creer" aria-pressed="false">⭐ Créer</button>
+  <button data-m="ambiance" aria-pressed="false">🌙 Ambiance</button>
+  <button data-m="exporter" aria-pressed="false">📸 Garder</button>
+</nav>
+
 <div id="panel">
-<section data-s="explorer"><label class="btn">Charger mon fichier splat<input id="file" type="file" accept=".spz,.ply,.splat,.ksplat,.sog"></label><button id="sample">Vraie scène publique</button><button id="flip">Retourner vertical</button><button id="tour">Voyage cinéma</button><button id="full">Plein écran</button></section>
-<section data-s="sculpter" hidden><label>Taille<input id="scale" type="range" min="30" max="250" value="100"></label><label>Teinte<input id="hue" type="range" min="0" max="360" value="0"></label><label>Saturation<input id="sat" type="range" min="0" max="300" value="100"></label><label>Lumière<input id="bright" type="range" min="40" max="200" value="100"></label><button id="surprise">Surprends-moi</button><button id="reset">Tout remettre</button></section>
-<section data-s="effets" hidden><button data-fx="none">Aucun</button><button data-fx="grain">Grain cinéma</button><button data-fx="invert">Inversion</button><button data-fx="thermal">Thermique</button><button data-fx="gold">Nuit dorée</button><button data-fx="mono">Noir et blanc</button></section>
-<section data-s="creer" hidden><button id="ring">Anneau de lumière</button><button id="stars">Étoiles</button><button id="sphere">Sphère</button><button id="clearobj">Tout effacer</button><input id="text" placeholder="Ton texte flottant"><button id="addtext">Poser le texte</button></section>
-<section data-s="ambiance" hidden><button data-sky="aube">Aube</button><button data-sky="midi">Midi</button><button data-sky="crepuscule">Crépuscule</button><button data-sky="nuit">Nuit étoilée</button><button id="sound">Musique générée</button></section>
-<section data-s="exporter" hidden><button id="photo">Photo signée PRISME</button><button id="record">Vidéo 6 secondes</button><details><summary>Guide capture (Seeker, 0 €)</summary><ol><li>KIRI Engine gratuit, lieu lumineux, marche lente en arc, vues qui se chevauchent, 2 à 4 minutes.</li><li>Génère le modèle 3DGS, exporte .ply ou .spz.</li><li>Charge le fichier ici. Rien n'est envoyé.</li></ol><p>Licences : Spark MIT, Three.js MIT, Vite MIT. À éviter en commercial : Scaniverse gratuit, INRIA 3DGS, Apple SHARP, Strudel AGPL-3.0, nvdiffrast.</p></details></section>
-<p id="status">Chargement de la vraie scène publique…</p></div>
-<script type="module" src="/src/main.js"></script></body></html>
+  <section data-s="explorer">
+    <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p>
+    <label class="btn gros">📂 Charger mon lieu en 3D
+      <input id="file" type="file">
+    </label>
+    <button id="sample">🦋 Revoir le papillon d'exemple</button>
+    <button id="flip">↕️ Mettre à l'endroit</button>
+    <button id="tour">🎬 Voyage tout seul</button>
+    <button id="full">⛶ Plein écran</button>
+  </section>
+
+  <section data-s="sculpter" hidden>
+    <p class="consigne">Bouge les curseurs, regarde le résultat tout de suite.</p>
+    <label>Plus grand / plus petit <span id="scale-v">100 %</span>
+      <input id="scale" type="range" min="30" max="250" value="100"></label>
+    <label>Changer la couleur <span id="hue-v">0°</span>
+      <input id="hue" type="range" min="0" max="360" value="0"></label>
+    <label>Couleurs plus fortes <span id="sat-v">100 %</span>
+      <input id="sat" type="range" min="0" max="300" value="100"></label>
+    <label>Plus de lumière <span id="bright-v">100 %</span>
+      <input id="bright" type="range" min="40" max="200" value="100"></label>
+    <button id="surprise" class="gros">🎲 Surprends-moi</button>
+    <button id="reset">↩️ Tout remettre comme avant</button>
+  </section>
+
+  <section data-s="effets" hidden>
+    <p class="consigne">Un effet change toute l'image, comme un filtre de cinéma.</p>
+    <button data-fx="none" aria-pressed="true">Aucun effet</button>
+    <button data-fx="grain" aria-pressed="false">🎞️ Vieux film</button>
+    <button data-fx="gold" aria-pressed="false">🌇 Nuit dorée</button>
+    <button data-fx="mono" aria-pressed="false">⬛ Noir et blanc</button>
+    <button data-fx="invert" aria-pressed="false">🔄 Couleurs inversées</button>
+    <button data-fx="thermal" aria-pressed="false">🌡️ Caméra thermique</button>
+  </section>
+
+  <section data-s="creer" hidden>
+    <p class="consigne">Pose des choses dans la scène. Ce sont tes créations, pas le lieu réel.</p>
+    <button id="ring">⭕ Anneau de lumière</button>
+    <button id="stars">⭐ Pluie d'étoiles</button>
+    <button id="sphere">🔮 Boule magique</button>
+    <label class="texte-label">Ton mot dans la scène
+      <input id="text" maxlength="40" placeholder="Écris un mot, par exemple Montpellier">
+    </label>
+    <button id="addtext" class="gros">✍️ Poser mon mot</button>
+    <button id="clearobj">🧹 Effacer mes créations</button>
+  </section>
+
+  <section data-s="ambiance" hidden>
+    <p class="consigne">Change le ciel et mets une musique douce.</p>
+    <button data-sky="aube" aria-pressed="false">🌅 Matin</button>
+    <button data-sky="midi" aria-pressed="false">☀️ Jour</button>
+    <button data-sky="crepuscule" aria-pressed="false">🌆 Soir</button>
+    <button data-sky="nuit" aria-pressed="true">🌙 Nuit</button>
+    <button id="sound" class="gros">🎵 Musique douce</button>
+  </section>
+
+  <section data-s="exporter" hidden>
+    <p class="consigne">Garde une image de ce que tu vois.</p>
+    <button id="photo" class="gros">📸 Prendre une photo</button>
+    <button id="record" class="gros">🎥 Filmer 6 secondes</button>
+    <details>
+      <summary>Comment filmer mon vrai lieu ? (gratuit)</summary>
+      <ol>
+        <li>Installe <b>KIRI Engine</b>, c'est gratuit.</li>
+        <li>Choisis un lieu avec beaucoup de lumière.</li>
+        <li>Marche lentement autour, en arc, pendant 2 à 4 minutes. Filme tout, sans trou.</li>
+        <li>Dans KIRI, crée le modèle 3D et exporte le fichier <b>.ply</b> ou <b>.spz</b>.</li>
+        <li>Reviens ici, touche « Charger mon lieu en 3D », choisis ton fichier. Il reste sur ton téléphone, rien n'est envoyé.</li>
+      </ol>
+      <p class="petit">Licences vérifiées : Spark MIT, Three.js MIT, Vite MIT. À ne pas vendre : captures Scaniverse gratuites, INRIA 3DGS, Apple SHARP, Strudel AGPL-3.0.</p>
+    </details>
+  </section>
+
+  <p id="status" aria-live="polite">Je prépare la scène…</p>
+</div>
+
+<noscript><p class="noscript">PRISME a besoin de JavaScript pour afficher la 3D. Active-le dans ton navigateur, puis recharge la page.</p></noscript>
+<script>
+  window.__prismePret = false;
+  setTimeout(function () {
+    if (!window.__prismePret) {
+      var s = document.getElementById('status');
+      if (s) s.textContent = "Le moteur 3D met longtemps à arriver. Vérifie ton wifi, puis recharge la page.";
+    }
+  }, 20000);
+</script>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

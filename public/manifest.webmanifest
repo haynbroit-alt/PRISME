@@ -1,1 +1,1 @@
-{"background_color":"#050914","display":"standalone","icons":[],"name":"PRISME","short_name":"PRISME","start_url":".","theme_color":"#050914"}
+{"background_color": "#050914", "description": "Filme un lieu avec ton téléphone, il devient une vraie scène 3D où tu peux tourner, créer et exporter.", "display": "standalone", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}], "lang": "fr", "name": "PRISME — Ton lieu devient 3D", "scope": ".", "short_name": "PRISME", "start_url": ".", "theme_color": "#050914"}
