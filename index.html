@@ -6,20 +6,22 @@
 <meta name="theme-color" content="#050914">
 <meta name="description" content="PRISME : filme un lieu avec ton téléphone, il devient une vraie scène 3D où tu peux tourner, créer et partager.">
 <meta name="referrer" content="no-referrer">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
 <title>PRISME — Ton lieu devient 3D</title>
 <script type="importmap">
 {"imports":{
-  "three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
-  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
   "@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.min.js"
 }}
 </script>
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
+<div id="demarrage" role="status" style="position:fixed;inset:auto 12px 12px 12px;z-index:99;background:#0b1530;color:#fff;border:2px solid #ffc766;border-radius:18px;padding:16px;font:600 17px/1.45 system-ui,sans-serif;text-align:center">
+  <span id="demarrage-texte">⏳ PRISME charge… quelques secondes, même avec un wifi lent.</span>
+  <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif">🔄 Recharger la nouvelle version</button>
+</div>
 <header>
   <h1>PRISME</h1>
   <p>Charge tout : photo, vidéo, musique, lieu en 3D, PDF…<br>PRISME en fait une scène vivante.</p>
@@ -262,13 +264,57 @@
 <input id="camera-fichier" type="file" accept="image/*,video/*" capture="environment" hidden>
 <noscript><p class="noscript">PRISME a besoin de JavaScript pour afficher la 3D. Active-le dans ton navigateur, puis recharge la page.</p></noscript>
 <script>
+  // Démarrage honnête : si le moteur n'arrive pas, on le dit vite, on propose
+  // une réparation en un toucher, et on répare tout seul une seule fois
+  // (ancien cache ou ancienne version gardée par le téléphone).
   window.__prismePret = false;
-  setTimeout(function () {
-    if (!window.__prismePret) {
-      var s = document.getElementById('status');
-      if (s) s.textContent = "Le moteur 3D met longtemps à arriver. Vérifie ton wifi, puis recharge la page.";
+  (function () {
+    var boite = document.getElementById('demarrage');
+    var texte = document.getElementById('demarrage-texte');
+    var bouton = document.getElementById('demarrage-reparer');
+    function reparer() {
+      texte.textContent = 'Je recharge PRISME proprement, une seconde…';
+      bouton.style.display = 'none';
+      var fini = false;
+      function aller() {
+        if (fini) return; fini = true;
+        location.replace(location.pathname + '?v=' + Date.now() + location.hash);
+      }
+      setTimeout(aller, 4000);
+      var travaux = [];
+      if (window.caches) travaux.push(caches.keys().then(function (cles) {
+        return Promise.all(cles.map(function (c) { return caches.delete(c); }));
+      }));
+      if (navigator.serviceWorker) travaux.push(navigator.serviceWorker.getRegistrations()
+        .then(function (regs) {
+          return Promise.all(regs.map(function (r) { return r.unregister(); }));
+        }));
+      Promise.all(travaux).then(aller, aller);
     }
-  }, 20000);
+    bouton.onclick = reparer;
+    window.__prismeReparer = reparer;
+    function montrer() {
+      if (window.__prismePret) return;
+      texte.textContent = "C'est long : ton wifi est lent ou une ancienne version est gardée. Touche le bouton, PRISME recharge proprement.";
+      bouton.hidden = false; bouton.style.display = 'block';
+    }
+    addEventListener('error', function (e) {
+      var t = e && e.target;
+      if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) setTimeout(montrer, 800);
+    }, true);
+    setTimeout(montrer, 7000);
+    setTimeout(function () {
+      if (window.__prismePret) return;
+      try {
+        if (sessionStorage.getItem('prisme-reparation')) return;
+        sessionStorage.setItem('prisme-reparation', '1');
+      } catch (_) { return; }
+      reparer();
+    }, 16000);
+    var guet = setInterval(function () {
+      if (window.__prismePret) { boite.hidden = true; clearInterval(guet); }
+    }, 300);
+  })();
 </script>
 <script type="module" src="/src/main.js"></script>
 </body>

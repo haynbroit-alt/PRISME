@@ -62,6 +62,8 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.domElement.className = 'scene';
 document.body.appendChild(renderer.domElement);
 window.__prismePret = true;
+const boiteDemarrage = document.getElementById('demarrage');
+if (boiteDemarrage) boiteDemarrage.hidden = true;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050914);
@@ -73,7 +75,10 @@ controls.dampingFactor = 0.08;
 let SplatMesh = null;
 async function assurerMoteurLieu() {
   if (SplatMesh) return;
-  const m = await import('@sparkjsdev/spark');
+  const m = await Promise.race([
+    import('@sparkjsdev/spark'),
+    new Promise((_, rejeter) => setTimeout(() => rejeter(new Error('trop long')), 30000)),
+  ]);
   SplatMesh = m.SplatMesh;
   scene.add(new m.SparkRenderer({ renderer, focalAdjustment: 1.7, blurAmount: 0.08 }));
 }
@@ -1417,7 +1422,23 @@ renderer.setAnimationLoop(() => {
 });
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  // Nouvelle version : on la cherche tout de suite, sans cache, et quand elle
+  // prend la main on recharge une seule fois pour ne jamais rester bloqué
+  // sur une ancienne version.
+  const avaitUnControleur = !!navigator.serviceWorker.controller;
+  let rechargeFaite = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!avaitUnControleur || rechargeFaite) return;
+    rechargeFaite = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) reg.update().catch(() => {});
+      });
+    }).catch(() => {});
 }
 
 appliquerFiltre();
