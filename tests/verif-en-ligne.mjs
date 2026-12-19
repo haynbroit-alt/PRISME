@@ -44,7 +44,8 @@ const ids = [...html.matchAll(/ id="([\w-]+)"/g)].map(m => m[1]);
 ok(new Set(ids).size === ids.length, ids.length + ' identifiants sans doublon en ligne');
 
 // Corrections chirurgicales presentes dans le code servi
-for (const marque of ['enablePan','prisme-memoire-v1','URLSearchParams','clip-etat',
+for (const marque of ['barre-creations','creations-supprimer','Supprimer ',
+  'chercherCreationTouchee','supprimerCreationsDuType','enablePan','prisme-memoire-v1','URLSearchParams','clip-etat',
   'createPanner','HRTF','localClippingEnabled','__prismeCoupeActive',
   'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus','__prismeVideoReste','Tu es ici','reste là','ajouté à ta création','Retour :',
   'Ton lieu 3D est déjà un fichier 3D','pas compris'])
@@ -56,7 +57,7 @@ for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','
 // Hors ligne servi
 const { r: rSw, t: sw } = await get(BASE + 'sw.js');
 ok(rSw.status === 200, 'hors ligne servi');
-ok(sw.includes('prisme-v21-examen-complet'), 'cache v17 debutant en ligne');
+ok(sw.includes('prisme-v22-supprimer-anneaux'), 'cache v22 supprimer anneaux en ligne');
 ok(sw.includes("startsWith('prisme-')") || sw.includes('startsWith("prisme-")'), 'seuls caches PRISME effaces');
 ok(sw.includes('no-store'), 'liste hors ligne fraiche');
 const { r: rPre, t: preTxt } = await get(BASE + 'precache.json');

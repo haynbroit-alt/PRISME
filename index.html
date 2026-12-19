@@ -36,7 +36,7 @@
   <div class="poignee" aria-hidden="true"></div>
   <p class="surtitre">Studio spatial 4D · sur ton téléphone</p>
   <h2>Tout devient vivant.</h2>
-  <p class="aide-texte">Premier geste : touche <strong>+</strong> en bas pour charger ta photo, ta vidéo ou ton fichier 3D. Ou touche <strong>Outils</strong> pour créer. Tout est accepté, tout reste sur ton téléphone. Le bouton <strong>Retour</strong> te ramène toujours en arrière, rien n'est jamais perdu.</p>
+  <p class="aide-texte">Premier geste : touche <strong>+</strong> en bas pour charger ta photo, ta vidéo ou ton fichier 3D. Ou touche <strong>Outils</strong> pour créer. Tout est accepté, tout reste sur ton téléphone. Le bouton <strong>Retour</strong> te ramène toujours en arrière. Pour enlever un anneau ou une autre création, touche-la dans la scène, puis <strong>Supprimer</strong> en bas.</p>
   <div class="preuves" aria-hidden="true"><span class="preuve"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg> Tout accepté</span><span class="preuve"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg> Rien n'est envoyé</span><span class="preuve"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18h11a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 8.6M4 4l16 16"/></svg> Hors ligne</span></div>
   <button id="aide-ok" class="gros">Compris, je commence</button>
 </div>
@@ -129,6 +129,7 @@
       </div>
     </div>
     <div class="groupe"><h3>Poser dans la scène</h3>
+      <p class="petit">Pour enlever un anneau, des étoiles, une boule… : touche la création dans la scène, puis <strong>Supprimer</strong> en bas de l'écran. Ou « Annuler la dernière » ici.</p>
       <div class="grille">
         <button id="ring"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg> Anneau de lumière</button>
         <button id="stars"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8L12 3z"/></svg> Pluie d'étoiles</button>
@@ -380,6 +381,12 @@
 <button data-m="partager" aria-pressed="false"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg><span>Partager</span><small>envoyer et garder</small></button>
 </div>
 </nav>
+<div id="barre-creations" hidden role="group" aria-label="Supprimer une création">
+  <span id="creations-texte">Création posée</span>
+  <button id="creations-annuler" title="Annuler la dernière création">↩ Annuler</button>
+  <button id="creations-supprimer">Supprimer</button>
+  <button id="creations-fermer" aria-label="Cacher cette barre">✕</button>
+</div>
 <p id="consigne-repos">Touche <strong>+ Charger</strong> pour ta photo ou ta vidéo, ou <strong>Outils</strong> pour créer.</p>
 <div id="saisie" role="group" aria-label="Parler à PRISME">
   <button id="saisie-plus" title="Charger un fichier, tout est accepté" aria-label="Charger un fichier, tout est accepté"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="libelle">Charger</span></button>

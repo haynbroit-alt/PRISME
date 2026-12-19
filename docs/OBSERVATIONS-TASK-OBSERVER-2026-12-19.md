@@ -85,3 +85,11 @@ papillon qui déborde, messages contradictoires, Outils comprimé, icônes
 muettes, 01/08 inexpliqué, faute « Chargement de le papillon ».
 Règle proposée, en attente d'approbation : chaque icône porte son mot,
 chaque écran dit quoi faire, Retour revient à la grille des outils.
+
+## Observation 12 — supprimer doit être évident (2026-12-19)
+Preuve : Lhassan, « Exemple si on rajoute les anneaux comment les
+supprimer ». Annuler était caché dans Outils > Sculpter. Règle appliquée
+dans PRISME v22 : dès qu'une création est posée, Annuler et Supprimer
+avec son nom sont visibles en bas ; toucher la création la sélectionne.
+Proposition de skill toujours en attente de son approbation, aucun
+skill touché.

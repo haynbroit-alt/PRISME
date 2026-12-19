@@ -54,5 +54,5 @@ ok(main.includes('__prismeMatiereEnPauseDouce'), 'un seul son : matière en paus
 // Centre vide et design magnifique gardés
 ok(html.includes('<body class="panneau-ferme"'), 'premier écran : centre vide gardé');
 ok(css.includes('max-height: 48dvh'), 'fiche module gardée, bouton jamais coupé');
-ok(sw.includes('prisme-v21-examen-complet'), 'nouvelle version forcée sur le téléphone');
+ok(sw.includes('prisme-v22-supprimer-anneaux'), 'nouvelle version forcée sur le téléphone');
 console.log('\nEXAMEN ORDRE INTÉRIEUR : ' + n + ' vérifications réussies, 0 échec.');

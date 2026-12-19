@@ -880,3 +880,36 @@ body.presentation #status.visible {
   transform: translateX(-50%); z-index: 60; max-width: 92vw;
 }
 [data-veffet] { overflow-wrap: anywhere; }
+
+/* ---------- v22 : supprimer une création, évident ----------
+   Question de Lhassan : « si on rajoute les anneaux, comment les
+   supprimer ? » Barre visible en bas dès qu'une création est posée,
+   centre toujours libre, design sobre. */
+#barre-creations {
+  display: flex; align-items: center; gap: 6px;
+  margin: 0 auto; padding: 6px; width: fit-content; max-width: 100%;
+  background: var(--verre); backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 199, 102, .55); border-radius: 999px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .45);
+}
+#barre-creations[hidden] { display: none !important; }
+#creations-texte {
+  padding: 0 4px 0 10px; font-size: 13px; font-weight: 700; line-height: 1.25;
+  color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#barre-creations button {
+  flex: 0 0 auto; min-height: 46px; padding: 6px 14px; border-radius: 999px;
+  font-size: 14px; font-weight: 800; line-height: 1.1; cursor: pointer;
+  border: 1px solid var(--bord); background: rgba(255, 255, 255, .06); color: #fff;
+}
+#barre-creations #creations-supprimer {
+  background: var(--or); border-color: var(--or); color: #241a02;
+}
+#barre-creations #creations-fermer { min-width: 44px; padding: 6px 8px; }
+body.creations-visibles #consigne-repos { display: none; }
+body.panneau-ouvert #barre-creations, body.tiroir-ouvert #barre-creations,
+body.plein-cadre #barre-creations, body.presentation #barre-creations { display: none; }
+@media (max-width: 430px) {
+  #creations-texte { display: none; }
+  #barre-creations button { padding: 6px 11px; font-size: 13.5px; }
+}

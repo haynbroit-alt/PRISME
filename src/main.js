@@ -647,6 +647,184 @@ $('#reset').onclick = () => {
   dire('Tout est remis comme avant.');
 };
 
+
+// ---------- Supprimer une création, évident pour un débutant ----------
+// Bug Lhassan (2026-12-19) : « si on rajoute les anneaux, comment les
+// supprimer ? » Annuler était caché dans Outils > Sculpter. Règles neuves :
+// 1) dès qu'une création est posée, une barre visible en bas dit son nom
+//    avec Annuler et Supprimer ; 2) toucher une création dans la scène la
+//    sélectionne et la barre revient ; 3) même logique pour anneau, étoiles,
+//    boule, porte, repère, mot, dessin, photo, vidéo et empreintes.
+const NOMS_CREATIONS = {
+  anneau: "l'anneau", etoiles: 'les étoiles', sphere: 'la boule',
+  porte: 'la porte', repere: 'le repère', mot: 'le mot',
+  dessin: 'le dessin', photo: 'la photo', texte: 'le texte',
+  video: 'la vidéo', matiere: 'la matière-temps', empreinte: "l'empreinte de lumière",
+  creation: 'la création',
+};
+let creationSelectionnee = null; // { type:'objet', objet } | { type:'empreinte', empreinte }
+let barreCreationsCachee = false;
+function empreintesPretes() { return !!window.__prismeGroupeEmpreintes; }
+function nomDeCreation(objet) { return objet?.userData?.nomCreation || 'creation'; }
+function libelleCreation(nom) { return NOMS_CREATIONS[nom] || 'la création'; }
+function totalCreations() {
+  return creations.children.length + (empreintesPretes() ? empreintes.length : 0);
+}
+function majBarreCreations() {
+  const barre = $('#barre-creations');
+  if (!barre) return;
+  if (creationSelectionnee?.type === 'objet' &&
+      !creations.children.includes(creationSelectionnee.objet)) creationSelectionnee = null;
+  if (creationSelectionnee?.type === 'empreinte' &&
+      (!empreintesPretes() || !empreintes.includes(creationSelectionnee.empreinte))) {
+    creationSelectionnee = null;
+  }
+  const total = totalCreations();
+  barre.hidden = total === 0 || barreCreationsCachee;
+  document.body.classList.toggle('creations-visibles', !barre.hidden);
+  if (barre.hidden) return;
+  const nom = creationSelectionnee?.type === 'empreinte' ? 'empreinte'
+    : creationSelectionnee ? nomDeCreation(creationSelectionnee.objet)
+    : creations.children.length ? nomDeCreation(creations.children[creations.children.length - 1])
+    : 'empreinte';
+  const libelle = libelleCreation(nom);
+  $('#creations-texte').textContent = creationSelectionnee
+    ? libelle.charAt(0).toUpperCase() + libelle.slice(1) + ' : touche Supprimer pour l\u2019enlever'
+    : total + (total > 1 ? ' créations posées' : ' création posée') +
+      ' : touche-la dans la scène pour la supprimer';
+  $('#creations-supprimer').textContent = 'Supprimer ' + libelle;
+  $('#creations-supprimer').setAttribute('aria-label', 'Supprimer ' + libelle);
+}
+function selectionnerCreation(selection, annoncer = true) {
+  creationSelectionnee = selection;
+  barreCreationsCachee = false;
+  majBarreCreations();
+  if (annoncer) {
+    const nom = selection.type === 'empreinte' ? 'empreinte' : nomDeCreation(selection.objet);
+    const libelle = libelleCreation(nom);
+    dire(libelle.charAt(0).toUpperCase() + libelle.slice(1) +
+      ' sélectionné. Touche « Supprimer ' + libelle + ' » en bas pour l\u2019enlever.');
+    toucherLeger();
+  }
+}
+function retirerNomCreation(nom) {
+  const i = creationsNoms.lastIndexOf(nom);
+  if (i >= 0) creationsNoms.splice(i, 1);
+}
+function supprimerObjetCreation(objet, annoncer = true) {
+  if (!objet || !creations.children.includes(objet)) return false;
+  const nom = nomDeCreation(objet);
+  if (objet.userData.matiere) window.__prismeEffacerMatiere?.();
+  if (objet === ecranVideoScene) window.__prismeRetirerEcranVideo?.();
+  creations.remove(objet);
+  liberer(objet);
+  if (objet === photoVivante) photoVivante = null;
+  retirerNomCreation(nom);
+  if (creationSelectionnee?.objet === objet) creationSelectionnee = null;
+  majBarreCreations();
+  sauverMemoire();
+  if (annoncer) dire(libelleCreation(nom).charAt(0).toUpperCase() +
+    libelleCreation(nom).slice(1) + ' enlevé. Ta scène reste là.');
+  return true;
+}
+function supprimerEmpreinteCreation(empreinte, annoncer = true) {
+  if (!empreintesPretes()) return false;
+  const i = empreintes.indexOf(empreinte);
+  if (i < 0) return false;
+  empreintes.splice(i, 1);
+  groupeEmpreintes.remove(empreinte.anneau);
+  liberer(empreinte.anneau);
+  if (creationSelectionnee?.empreinte === empreinte) creationSelectionnee = null;
+  majBarreCreations();
+  sauverMemoire();
+  if (annoncer) dire('Empreinte de lumière enlevée. Ta scène reste là.');
+  return true;
+}
+function supprimerSelectionOuDerniere() {
+  if (creationSelectionnee?.type === 'objet') {
+    return supprimerObjetCreation(creationSelectionnee.objet);
+  }
+  if (creationSelectionnee?.type === 'empreinte') {
+    return supprimerEmpreinteCreation(creationSelectionnee.empreinte);
+  }
+  const dernier = creations.children[creations.children.length - 1];
+  if (dernier) return supprimerObjetCreation(dernier);
+  if (empreintesPretes() && empreintes.length) {
+    return supprimerEmpreinteCreation(empreintes[empreintes.length - 1]);
+  }
+  dire('Rien à supprimer : aucune création posée.');
+  return false;
+}
+function annulerDerniereCreation() {
+  const dernier = creations.children[creations.children.length - 1];
+  if (dernier) return supprimerObjetCreation(dernier);
+  if (empreintesPretes() && empreintes.length) {
+    return supprimerEmpreinteCreation(empreintes[empreintes.length - 1]);
+  }
+  dire('Rien à annuler.');
+  return false;
+}
+function supprimerCreationsDuType(nom, toutes = false) {
+  if (nom === 'empreinte') {
+    if (!empreintesPretes() || !empreintes.length) {
+      dire('Aucune empreinte à supprimer.'); return false;
+    }
+    if (toutes) {
+      [...empreintes].forEach((e) => supprimerEmpreinteCreation(e, false));
+      dire('Toutes les empreintes de lumière sont enlevées.');
+    } else supprimerEmpreinteCreation(empreintes[empreintes.length - 1]);
+    return true;
+  }
+  const cibles = creations.children.filter((o) => nomDeCreation(o) === nom);
+  if (!cibles.length) { dire('Aucun ' + libelleCreation(nom).replace(/^l[ae] |^les /, '') +
+    ' à supprimer dans la scène.'); return false; }
+  if (toutes) {
+    cibles.forEach((o) => supprimerObjetCreation(o, false));
+    dire('Tous les ' + (nom === 'anneau' ? 'anneaux' : libelleCreation(nom)) +
+      ' sont enlevés. Ta scène reste là.');
+  } else supprimerObjetCreation(cibles[cibles.length - 1]);
+  return true;
+}
+window.__prismeMajBarreCreations = majBarreCreations;
+$('#creations-supprimer').onclick = () => supprimerSelectionOuDerniere();
+$('#creations-annuler').onclick = () => annulerDerniereCreation();
+$('#creations-fermer').onclick = () => {
+  barreCreationsCachee = true;
+  majBarreCreations();
+  dire('Barre cachée. Touche une création dans la scène pour la supprimer.');
+};
+// Toucher une création la sélectionne : on compare le point touché au
+// centre projeté de chaque création, avec une large tolérance pour le doigt
+// (un anneau fin est impossible à viser au pixel près).
+function chercherCreationTouchee(x, y) {
+  const candidats = [];
+  const projeter = (point) => {
+    const v = point.clone().project(camera);
+    if (v.z > 1) return null;
+    return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight };
+  };
+  for (const objet of creations.children) {
+    if (!objet.visible) continue;
+    const boite = new THREE.Box3().setFromObject(objet);
+    const centre = boite.isEmpty() ? objet.position.clone()
+      : boite.getCenter(new THREE.Vector3());
+    const ecran = projeter(centre);
+    if (!ecran) continue;
+    candidats.push({ type: 'objet', objet, dist: Math.hypot(ecran.x - x, ecran.y - y) });
+  }
+  if (empreintesPretes()) {
+    for (const empreinte of empreintes) {
+      const ecran = projeter(empreinte.point);
+      if (!ecran) continue;
+      candidats.push({ type: 'empreinte', empreinte,
+        dist: Math.hypot(ecran.x - x, ecran.y - y) });
+    }
+  }
+  candidats.sort((a, b) => a.dist - b.dist);
+  const proche = candidats[0];
+  return proche && proche.dist <= 120 ? proche : null;
+}
+
 // ---------- Créer ----------
 function ajouterObjet(objet, message) {
   if (creations.children.length >= 30) {
@@ -660,7 +838,10 @@ function ajouterObjet(objet, message) {
   creationUtilisateur = true;
   creations.add(objet);
   if (window.__prismeCoupeActive) appliquerCoupe();
-  if (message) dire(message);
+  selectionnerCreation({ type: 'objet', objet }, false);
+  if (message) dire(message + (document.body.classList.contains('panneau-ouvert')
+    ? ' Pour l\'enlever : « Annuler la dernière » ici, ou ferme ce panneau puis Supprimer en bas.'
+    : ' Pour l\'enlever : touche Supprimer en bas.'));
   return true;
 }
 $('#ring').onclick = () => {
@@ -669,6 +850,7 @@ $('#ring').onclick = () => {
     new THREE.MeshBasicMaterial({ color: 0xffc766 }));
   m.rotation.x = Math.PI / 2.4;
   m.position.copy(controls.target);
+  m.userData.nomCreation = 'anneau';
   if (ajouterObjet(m, 'Anneau de lumière posé. Tourne autour !')) creationsNoms.push('anneau');
 };
 $('#sphere').onclick = () => {
@@ -676,6 +858,7 @@ $('#sphere').onclick = () => {
     new THREE.SphereGeometry(0.35, 32, 32),
     new THREE.MeshBasicMaterial({ color: 0x2ee6c8, wireframe: true }));
   m.position.copy(controls.target).add(new THREE.Vector3(0.8, 0.5, 0));
+  m.userData.nomCreation = 'sphere';
   if (ajouterObjet(m, 'Boule magique posée.')) creationsNoms.push('sphere');
 };
 $('#stars').onclick = () => {
@@ -686,6 +869,7 @@ $('#stars').onclick = () => {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.035 }));
   p.position.copy(controls.target);
+  p.userData.nomCreation = 'etoiles';
   if (ajouterObjet(p, "Pluie d'étoiles posée.")) creationsNoms.push('etoiles');
 };
 $('#addtext').onclick = () => {
@@ -707,6 +891,7 @@ $('#addtext').onclick = () => {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }));
   sp.scale.set(2.4, 0.6, 1);
   sp.position.copy(controls.target).add(new THREE.Vector3(0, 1, 0));
+  sp.userData.nomCreation = 'mot';
   if (ajouterObjet(sp, 'Ton mot « ' + texte + ' » est dans la scène.')) creationsNoms.push('mot');
 };
 function liberer(o) {
@@ -721,6 +906,8 @@ $('#clearobj').onclick = () => {
   creations.children.slice().forEach((o) => { liberer(o); creations.remove(o); });
   empreintes.splice(0).forEach((e) => { groupeEmpreintes.remove(e.anneau); liberer(e.anneau); });
   creationsNoms = [];
+  creationSelectionnee = null;
+  majBarreCreations();
   if (photoVivante && !photoVivante.parent) photoVivante = null;
   dire('Tes créations sont effacées. La vraie scène reste.');
 };
@@ -981,17 +1168,7 @@ $('#repere').onclick = () => {
   m.position.copy(controls.target).add(new THREE.Vector3(0, 0.7, 0));
   poserCreation('repere', m, 'Repère posé : « regarde ici ! »');
 };
-$('#annuler').onclick = () => {
-  const dernier = creations.children[creations.children.length - 1];
-  if (!dernier) { dire('Rien à annuler.'); return; }
-  if (dernier.userData.matiere) window.__prismeEffacerMatiere?.();
-  if (dernier === ecranVideoScene) window.__prismeRetirerEcranVideo?.();
-  creations.remove(dernier);
-  liberer(dernier);
-  if (dernier === photoVivante) photoVivante = null;
-  if (dernier.userData.nomCreation) creationsNoms.pop();
-  dire('Dernière création enlevée.');
-};
+$('#annuler').onclick = () => annulerDerniereCreation();
 
 // ----- Parler en français simple : règles locales, honnêtes -----
 function comprendre(phraseBrute) {
@@ -1013,11 +1190,26 @@ function comprendre(phraseBrute) {
   si(['jour', 'midi', 'soleil'], () => choisirCiel('midi'), 'ciel de jour');
   si(['soir', 'crepuscule'], () => choisirCiel('crepuscule'), 'ciel du soir');
   if (!p.includes('nuit doree')) si(['nuit'], () => choisirCiel('nuit'), 'ciel de nuit');
-  si(['etoile','etoiles'], faireEtoiles, 'pluie d\'étoiles');
-  si(['anneau'], faireAnneau, 'anneau de lumière');
-  si(['boule', 'sphere'], faireSphere, 'boule magique');
-  si(['porte'], () => $('#porte').click(), 'porte de lumière');
-  si(['repere'], () => $('#repere').click(), 'repère');
+  const veutSupprimer = ['supprime', 'supprimer', 'enleve', 'enlever',
+    'retire', 'retirer', 'efface', 'effacer', 'annule', 'annuler']
+    .some((m) => p.includes(' ' + m + ' ') || p.includes(' ' + m + 's '));
+  if (veutSupprimer) {
+    const types = [['anneaux', 'anneau', true], ['anneau', 'anneau', false],
+      ['etoiles', 'etoiles', true], ['etoile', 'etoiles', false],
+      ['boule', 'sphere', false], ['sphere', 'sphere', false],
+      ['porte', 'porte', false], ['repere', 'repere', false],
+      ['mot', 'mot', false], ['dessin', 'dessin', false],
+      ['empreintes', 'empreinte', true], ['empreinte', 'empreinte', false]];
+    const trouve = types.find(([mot]) => p.includes(mot));
+    if (trouve) {
+      if (supprimerCreationsDuType(trouve[1], trouve[2])) faites.push('suppression');
+    } else if (supprimerSelectionOuDerniere()) faites.push('suppression');
+  }
+  if (!veutSupprimer) si(['etoile','etoiles'], faireEtoiles, 'pluie d\'étoiles');
+  if (!veutSupprimer) si(['anneau'], faireAnneau, 'anneau de lumière');
+  if (!veutSupprimer) si(['boule', 'sphere'], faireSphere, 'boule magique');
+  if (!veutSupprimer) si(['porte'], () => $('#porte').click(), 'porte de lumière');
+  if (!veutSupprimer) si(['repere'], () => $('#repere').click(), 'repère');
   si(['plus grand', 'agrandi'], () => { $('#scale').value = Math.min(250, +$('#scale').value + 40); appliquerTaille(); }, 'plus grand');
   si(['plus petit', 'retreci'], () => { $('#scale').value = Math.max(30, +$('#scale').value - 40); appliquerTaille(); }, 'plus petit');
   si(['plus de lumiere', 'plus clair'], () => { $('#bright').value = Math.min(200, +$('#bright').value + 30); appliquerFiltre(); }, 'plus de lumière');
@@ -1267,6 +1459,7 @@ window.__prismeVideoDansScene = (videoEl) => {
     new THREE.PlaneGeometry(2.4, 2.4 / ratio),
     new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
   ecran.position.copy(controls.target).add(new THREE.Vector3(0, 0.4, 0));
+  ecran.userData.nomCreation = 'video';
   const pose = ajouterObjet(ecran, 'Ta vidéo est dans la scène 3D.');
   if (pose) { ecranVideoScene = ecran; creationsNoms.push('video'); videoEl.play().catch(() => {}); }
   return pose;
@@ -1967,8 +2160,10 @@ function poserEmpreinte(point, phase) {
       opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
   anneau.position.copy(point);
   groupeEmpreintes.add(anneau);
-  empreintes.push({ anneau, point: point.clone(), phase: phase ?? tempsActuel,
-    naissance: performance.now() / 1000 });
+  const empreinte = { anneau, point: point.clone(), phase: phase ?? tempsActuel,
+    naissance: performance.now() / 1000 };
+  empreintes.push(empreinte);
+  selectionnerCreation({ type: 'empreinte', empreinte }, false);
   sauverMemoire();
 }
 function majEmpreintes() {
@@ -2008,6 +2203,15 @@ function brancherEmpreintes() {
       return;
     }
     dernierToucher = maintenant;
+    const touchee = chercherCreationTouchee(e.clientX, e.clientY);
+    if (touchee) {
+      fermerPanneau();
+      ouvrirTiroir(false);
+      selectionnerCreation(touchee.type === 'empreinte'
+        ? { type: 'empreinte', empreinte: touchee.empreinte }
+        : { type: 'objet', objet: touchee.objet });
+      return;
+    }
     // Le point touché, projeté dans la scène, devient une empreinte.
     const ndc = new THREE.Vector2(
       (e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
@@ -2017,7 +2221,7 @@ function brancherEmpreintes() {
     const point = new THREE.Vector3();
     if (rayon.ray.intersectPlane(plan, point)) {
       poserEmpreinte(point);
-      dire('Empreinte de lumière posée : elle rejoue toutes les 12 secondes, dans le temps de ta scène. Double toucher pour retrouver ta scène.');
+      dire('Empreinte de lumière posée : elle rejoue toutes les 12 secondes. Pour l\'enlever : touche Supprimer en bas.');
     }
   });
 }

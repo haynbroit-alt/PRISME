@@ -68,9 +68,10 @@ function assurerGroupe() {
   if (!groupe) {
     groupe = new THREE.Group();
     groupe.userData.matiere = true;
+    groupe.userData.nomCreation = 'matiere';
     groupe.position.copy(s.controls.target);
   }
-  if (!groupe.parent) s.creations.add(groupe);
+  if (!groupe.parent) { s.creations.add(groupe); window.__prismeMajBarreCreations?.(); }
   return true;
 }
 
