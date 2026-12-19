@@ -66,3 +66,19 @@ Voir `docs/ROADMAP.md`.
 - **Partager la scène vivante par lien** : couleurs, ciel, effet, mot et créations encodés dans le lien (Web Share API + presse-papiers) ; le fichier 3D personnel reste sur le téléphone.
 - **Galerie** des photos gardées (session), **offre client** prête à copier (250–450 € proposé, à valider avant vente), porte de lumière, repère, annuler la dernière création.
 - Skills utilisés : free_design_3d_animation, free_web_app_mcp, billion_first_zero_second, visual_capture_verification, security_best_practices. Outils : Spark MIT, Three.js MIT, Vite MIT, Web Speech / Web Share / MediaRecorder (API navigateur). Aucune dépendance nouvelle, audit licences OK.
+
+## Studio vidéo — transformer une vidéo en dessin animé
+
+Onglet **🎬 Vidéo → Dessin animé** : charger une vidéo du téléphone ou un lien
+direct `.mp4`/`.webm`, transformation en direct par shader WebGL maison
+(dessin animé posterisé avec contours, bande dessinée, peinture, noir et
+blanc cinéma, nuit dorée, thermique, pixel, miroir, kaléidoscope),
+ralenti/accéléré, boucle, texte flottant, musique générée, vidéo posée dans
+la scène 3D (VideoTexture), photo PNG et export vidéo 6 s (MP4 si le
+navigateur le permet, sinon WebM, dit honnêtement), partage natif.
+
+YouTube/TikTok/Instagram bloquent la transformation directe : aucun
+contournement. Solution légale gratuite : télécharger sa propre vidéo depuis
+l'application officielle, puis la charger comme fichier. Exemple intégré :
+Big Buck Bunny (Blender Foundation, CC-BY, via Wikimedia, CORS ouvert).
+Aucune dépendance nouvelle : WebGL + MediaRecorder, API du navigateur.
