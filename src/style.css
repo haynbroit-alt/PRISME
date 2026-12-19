@@ -508,3 +508,113 @@ body.mode-video #gardien { display: none; }
   background: rgba(255,255,255,.1); border: 1px solid var(--bord);
 }
 #aide { position: fixed; }
+
+/* ---------- v14 : 90 % centre vide, strictement ----------
+   Barre en haut sur le côté (menu ☰ à gauche, tout le reste dans le
+   menu latéral), en bas 3 barres seulement : actions rapides, saisie,
+   modules en une rangée. Aucun panneau ouvert au premier écran :
+   les panneaux sont des feuilles basses courtes, sur demande, fermables.
+   Le centre, entre la barre du haut et les barres du bas, est vide. */
+header {
+  height: calc(54px + env(safe-area-inset-top));
+  padding: calc(6px + env(safe-area-inset-top)) 10px 4px;
+  max-width: none;
+}
+#menu-ouvrir {
+  pointer-events: auto; flex: 0 0 auto;
+  width: 44px; min-height: 44px; padding: 0; border-radius: 50%;
+  font-size: 20px; font-weight: 800;
+  background: var(--verre); backdrop-filter: blur(22px) saturate(1.6);
+}
+header h1 { font-size: 17px; }
+#gardien { margin-left: auto; }
+#gardien button, #aide-ouvrir { width: 42px; min-height: 42px; }
+/* Message : petite pastille en haut, jamais au milieu, elle s'efface. */
+#status {
+  position: fixed; z-index: 7;
+  top: calc(60px + env(safe-area-inset-top)); left: 50%;
+  transform: translateX(-50%); width: max-content;
+  max-width: min(92vw, 520px); flex: none; order: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s ease;
+}
+#status.visible { opacity: 1; }
+#status.dire-pop { animation: none; }
+#lumiere { opacity: .2; }
+
+/* Menu latéral, sur demande seulement. */
+#menu-voile {
+  position: fixed; inset: 0; z-index: 10;
+  background: rgba(2, 6, 16, .55); backdrop-filter: blur(3px);
+}
+#menu-lateral {
+  position: fixed; z-index: 11; top: 0; bottom: 0; left: 0;
+  width: min(80vw, 320px);
+  padding: calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+  background: var(--carte); backdrop-filter: blur(24px) saturate(1.6);
+  border-right: 1px solid var(--bord); border-radius: 0 26px 26px 0;
+  box-shadow: 30px 0 70px rgba(0,0,0,.55);
+  transform: translateX(-105%); transition: transform .34s var(--entree);
+  visibility: hidden;
+}
+#menu-lateral.ouvert { transform: translateX(0); visibility: visible; }
+.menu-tete { display: flex; align-items: center; gap: 10px; }
+.menu-tete strong { letter-spacing: .26em; font-size: 17px; }
+#menu-fermer {
+  margin-left: auto; width: 44px; min-height: 44px; padding: 0;
+  border-radius: 50%; font-size: 18px; font-weight: 800;
+}
+.menu-modules { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu-modules button { min-height: 54px; font-size: 15px; }
+
+/* Bas : 3 barres seulement, fines, zone du pouce. */
+#bas { gap: 6px; padding: 0 10px calc(6px + env(safe-area-inset-bottom)); max-width: 640px; }
+#actions-rapides {
+  pointer-events: auto;
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  padding: 5px; border-radius: 999px;
+  background: var(--verre); backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid var(--bord);
+}
+#actions-rapides button {
+  min-height: 38px; padding: 4px 2px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 750; border-color: transparent;
+  background: transparent; box-shadow: none; white-space: nowrap;
+}
+#saisie { padding: 5px; }
+#saisie button { width: 42px; min-height: 42px; font-size: 18px; }
+#saisie-texte { min-height: 42px; font-size: 16px; }
+#modes { grid-template-columns: repeat(8, 1fr); padding: 5px; gap: 2px; border-radius: 22px; }
+#modes button {
+  min-height: 46px; padding: 4px 0; font-size: 10.5px; gap: 2px;
+  border-radius: 14px; overflow: hidden; white-space: nowrap;
+}
+#modes .ico { font-size: 18px; }
+
+/* Panneau : fermé au premier écran, feuille basse courte sur demande. */
+body.panneau-ferme #panel { display: none; }
+#panel { max-height: 36dvh; border-radius: 24px; }
+#panel.grand { max-height: 58dvh; }
+#panel-fermer {
+  position: sticky; top: 6px; z-index: 3; float: right;
+  width: 42px; min-height: 42px; padding: 0; border-radius: 50%;
+  font-size: 17px; font-weight: 800;
+  background: rgba(255,255,255,.1); border: 1px solid var(--bord);
+}
+#aide, #chargement, #erreur {
+  bottom: calc(166px + env(safe-area-inset-bottom));
+  max-height: min(40dvh, calc(100dvh - 240px - env(safe-area-inset-bottom)));
+}
+#demarrage {
+  bottom: calc(166px + env(safe-area-inset-bottom)) !important;
+  padding: 10px 14px !important; font-size: 15px !important;
+}
+body.plein-cadre #bas, body.plein-cadre #menu-ouvrir, body.plein-cadre header h1,
+body.plein-cadre #aide-ouvrir, body.plein-cadre #maison, body.plein-cadre #status { display: none; }
+body.plein-cadre header { display: flex; }
+body.presentation #menu-lateral, body.presentation #menu-voile { display: none; }
+@media (max-height: 640px) {
+  #panel { max-height: 32dvh; }
+  #aide, #chargement, #erreur { bottom: calc(158px + env(safe-area-inset-bottom)); }
+}

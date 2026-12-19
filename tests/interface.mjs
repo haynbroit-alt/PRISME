@@ -13,8 +13,8 @@ for(const id of ['saisie-plus','saisie-texte','saisie-voix','saisie-envoyer'])
 ok(main.includes('comprendre(v)'),'saisie envoyée au même moteur de demandes');
 ok(css.includes('flex-wrap: nowrap'),'barre du haut sur une seule ligne');
 ok(css.includes('text-overflow: ellipsis'),'message du haut en une ligne propre');
-ok(css.includes('#panel { max-height: 24dvh'),'panneau court, centre libre');
-ok(css.includes('bottom: calc(196px'),'feuilles basses au-dessus de la saisie');
+ok(css.includes('#panel { max-height: 36dvh'),'feuille basse courte sur demande, centre libre');
+ok(css.includes('bottom: calc(166px'),'feuilles basses au-dessus des 3 barres');
 ok((html.match(/data-m="/g)||[]).length===8,'8 modules toujours visibles en bas');
 ok(html.includes('WAN 2.2')&&html.includes('Couper la scène'),'WAN et clipping toujours là');
 console.log('\nEXAMEN INTERFACE : '+n+' vérifications réussies, 0 échec.');

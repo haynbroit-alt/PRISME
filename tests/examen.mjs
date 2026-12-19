@@ -44,7 +44,7 @@ const { bytes, stats } = exportGaussianSplattingGlb({ count: pts, positions, col
 validerGlb(bytes);
 ok(stats.splatCount === pts && bytes.length > 200000, 'export 3D universel : ' + pts + ' points, ' + bytes.length + ' octets, validation OK');
 // Hors ligne + structure
-ok(existsSync('public/sw.js') && readFileSync('public/sw.js', 'utf8').includes('prisme-v13'), 'hors ligne nouvelle version');
+ok(existsSync('public/sw.js') && readFileSync('public/sw.js', 'utf8').includes('prisme-v14-centre-vide'), 'hors ligne nouvelle version');
 ok(!html.includes('<header>\n<!--'), 'pas de double en-tête');
 ok(!html.includes('cdn.jsdelivr'), 'aucun CDN au démarrage');
 ok(main.includes('localClippingEnabled') && main.includes('planCoupe'), 'clipping scène au doigt');

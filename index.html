@@ -12,7 +12,7 @@
 <title>PRISME — Ton lieu devient 3D</title>
 <link rel="stylesheet" href="/src/style.css">
 </head>
-<body class="aide-ouverte" data-module="capturer">
+<body class="panneau-ferme" data-module="capturer">
 <div id="demarrage" role="status" style="position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:99;background:#0b1530;color:#fff;border:2px solid #ffc766;border-radius:18px;padding:16px;font:600 17px/1.45 system-ui,sans-serif;text-align:center">
   <span id="demarrage-texte">⏳ PRISME charge… quelques secondes, même avec un wifi lent.</span>
   <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif">🔄 Recharger la nouvelle version</button>
@@ -20,6 +20,7 @@
 <div id="lumiere" aria-hidden="true"></div>
 <!-- Barre du haut : marque, message, aide. Rien d'autre, la scène respire. -->
 <header>
+  <button id="menu-ouvrir" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="menu-lateral">☰</button>
   <h1><span class="marque" aria-hidden="true"></span>PRISME</h1>
   <p id="status" aria-live="polite">Prêt. Tout est accepté.</p>
   <div id="gardien" role="group" aria-label="Retrouver ma scène">
@@ -29,8 +30,30 @@
   <button id="aide-ouvrir" aria-label="Comment ça marche">?</button>
 </header>
 
+<!-- Menu latéral : tout le reste vit ici, sur demande seulement. -->
+<div id="menu-voile" hidden></div>
+<nav id="menu-lateral" aria-label="Menu PRISME" aria-hidden="true">
+  <div class="menu-tete"><span class="marque" aria-hidden="true"></span><strong>PRISME</strong>
+    <button id="menu-fermer" aria-label="Fermer le menu">✕</button></div>
+  <button id="menu-charger" class="gros">📂 Charger — tout est accepté</button>
+  <div class="menu-modules" role="group" aria-label="Les 8 modules">
+    <button data-menu-m="capturer">📷 Capturer</button>
+    <button data-menu-m="explorer">👀 Explorer</button>
+    <button data-menu-m="sculpter">🎨 Sculpter</button>
+    <button data-menu-m="animer">🌀 Animer</button>
+    <button data-menu-m="video">🎬 Vidéo</button>
+    <button data-menu-m="temps">⏳ Temps</button>
+    <button data-menu-m="ambiance">🌙 Ambiance</button>
+    <button data-menu-m="partager">🔗 Partager</button>
+  </div>
+  <button id="menu-spectacle" class="plein">✨ Spectacle en un toucher</button>
+  <button id="menu-exemple" class="plein">🦋 Lieu d'exemple</button>
+  <button id="menu-aide" class="plein">? Comment ça marche</button>
+  <p class="petit">Tout reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
+</nav>
+
 <!-- Accueil : feuille du bas, une action principale, deux choix secondaires. -->
-<div id="aide" role="dialog" aria-label="Comment ça marche">
+<div id="aide" hidden role="dialog" aria-label="Comment ça marche">
   <button id="aide-fermer" aria-label="Fermer l'accueil">✕</button>
   <div class="poignee" aria-hidden="true"></div>
   <p class="surtitre">Studio spatial 4D · sur ton téléphone</p>
@@ -59,6 +82,7 @@
 <!-- Bas de l'écran, zone du pouce : le panneau rangé, puis les 8 modules. -->
 <div id="bas">
 <div id="panel">
+<button id="panel-fermer" aria-label="Fermer le panneau">✕</button>
 <button id="panel-poignee" aria-label="Agrandir ou réduire le panneau" aria-expanded="false"><span aria-hidden="true"></span></button>
 
   <section data-s="capturer">
@@ -363,6 +387,13 @@
 
 </div>
 
+
+<div id="actions-rapides" role="group" aria-label="Actions rapides">
+  <button id="rapide-charger">📂 Charger</button>
+  <button id="rapide-spectacle">✨ Spectacle</button>
+  <button id="rapide-photo">📸 Photo</button>
+  <button id="rapide-partager">🔗 Partager</button>
+</div>
 <div id="saisie" role="group" aria-label="Parler à PRISME">
   <button id="saisie-plus" aria-label="Charger un fichier, tout est accepté">＋</button>
   <label class="sr" for="saisie-texte">Dis à PRISME</label>

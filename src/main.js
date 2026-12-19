@@ -20,8 +20,12 @@ const SAMPLE_NAME = "le papillon d'exemple, une vraie scène 3D";
 const EXTENSIONS = ['.spz', '.ply', '.splat', '.ksplat', '.sog', '.asog'];
 const TAILLE_MAX = 400 * 1024 * 1024; // 400 Mo : au-delà, le téléphone souffre.
 
+let direTimer = null;
 function dire(texte) {
   statusEl.textContent = texte;
+  statusEl.classList.toggle('visible', !!texte);
+  clearTimeout(direTimer);
+  if (texte) direTimer = setTimeout(() => statusEl.classList.remove('visible'), 6000);
   statusEl.classList.remove('dire-pop');
   void statusEl.offsetWidth; // relance le petit pouls du message
   statusEl.classList.add('dire-pop');
@@ -46,7 +50,7 @@ $('#erreur-reessayer').onclick = () => {
 function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
 function synchroniserNavigation() {
   const actif = document.body.dataset.module || 'capturer';
-  const ouvert = !document.body.classList.contains('aide-ouverte');
+  const ouvert = document.body.classList.contains('panneau-ouvert');
   document.querySelectorAll('#modes button').forEach((x) =>
     x.setAttribute('aria-pressed', String(ouvert && x.dataset.m === actif)));
 }
@@ -54,11 +58,40 @@ $('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; document.body.cla
 $('#aide-fermer').onclick = () => {
   $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
   synchroniserNavigation(); toucherLeger();
-  dire('Accueil fermé : la scène est à toi, les 8 modules sont en bas.');
+  dire('La scène est à toi. Menu en haut à gauche, actions en bas.');
 };
 $('#aide-exemple').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
 $('#aide-video').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
 // Le bouton « Charger » unique est branché plus bas : il accepte tout.
+// ---------- Menu latéral + panneau sur demande seulement ----------
+function fermerPanneau() {
+  document.body.classList.remove('panneau-ouvert');
+  document.body.classList.add('panneau-ferme');
+  $('#panel').classList.remove('grand');
+  synchroniserNavigation();
+}
+function ouvrirMenu(oui) {
+  $('#menu-lateral').classList.toggle('ouvert', oui);
+  $('#menu-lateral').setAttribute('aria-hidden', String(!oui));
+  $('#menu-voile').hidden = !oui;
+  $('#menu-ouvrir').setAttribute('aria-expanded', String(oui));
+  toucherLeger();
+}
+$('#menu-ouvrir').onclick = () => ouvrirMenu(true);
+$('#menu-fermer').onclick = () => ouvrirMenu(false);
+$('#menu-voile').onclick = () => ouvrirMenu(false);
+$('#panel-fermer').onclick = () => { fermerPanneau(); dire('Panneau fermé : le centre est libre.'); };
+document.querySelectorAll('[data-menu-m]').forEach((b) => {
+  b.onclick = () => { ouvrirMenu(false); ouvrirModule(b.dataset.menuM); };
+});
+$('#menu-charger').onclick = () => { ouvrirMenu(false); ouvrirChargeur(); };
+$('#menu-spectacle').onclick = () => { ouvrirMenu(false); spectacle(); };
+$('#menu-exemple').onclick = () => { ouvrirMenu(false); $('#aide-exemple').click(); };
+$('#menu-aide').onclick = () => { ouvrirMenu(false); $('#aide-ouvrir').click(); };
+$('#rapide-charger').onclick = () => ouvrirChargeur();
+$('#rapide-spectacle').onclick = () => spectacle();
+$('#rapide-photo').onclick = () => $('#photo').click();
+$('#rapide-partager').onclick = () => ouvrirModule('partager');
 $('#animer-voyage').onclick = () => $('#tour').click();
 $('#animer-spectacle').onclick = () => spectacle();
 // Local d'abord : garder l'application sur le téléphone, mode avion après la 1re ouverture.
@@ -322,7 +355,12 @@ document.querySelector('#export-3d').onclick = async () => {
 let moduleActuel = 'capturer';
 document.querySelectorAll('#modes button').forEach((b) => {
   b.onclick = () => {
+    if (document.body.classList.contains('panneau-ouvert') && moduleActuel === b.dataset.m) {
+      fermerPanneau(); dire('Panneau fermé : le centre est libre.'); return;
+    }
     moduleActuel = b.dataset.m;
+    document.body.classList.add('panneau-ouvert');
+    document.body.classList.remove('panneau-ferme');
     document.body.dataset.module = moduleActuel;
     toucherLeger();
     $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
@@ -1657,7 +1695,7 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
 }
 
-document.body.classList.add('aide-ouverte');
+$('#aide').hidden = true; fermerPanneau();
 appliquerFiltre();
 lireLienScene();
 brancherGardien();
@@ -1666,7 +1704,7 @@ brancherVoixAncree();
 brancherCoupe();
 restaurerMemoire();
 if (!location.hash.includes('#scene=')) {
-  dire('Prêt : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté.');
+  dire('Prêt. Touche 📂 Charger, ou dis-moi ce que tu veux.');
 }
 // Partagé vers PRISME depuis une autre application : on ouvre ce qui arrive.
 try {

@@ -8,11 +8,11 @@ const get = async (u) => { const r = await fetch(u, { cache: 'no-store' }); retu
 const { r: rIndex, t: html } = await get(BASE);
 ok(rIndex.status === 200, 'page en ligne 200');
 ok((rIndex.headers.get('content-type') || '').includes('text/html'), 'page HTML');
-ok(html.includes('class="aide-ouverte" data-module="capturer"'), 'premier ecran propre avant JS');
+ok(html.includes('class="panneau-ferme" data-module="capturer"') && html.includes('id="aide" hidden'), 'premier ecran centre vide avant JS');
 ok(!html.includes('aide-ok'), 'aide sans bouton double');
 ok(!html.includes('cdn.jsdelivr'), 'aucun CDN dans la page');
 ok(html.includes('lang="fr"'), 'francais declare');
-for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient','id="aide-fermer"','id="saisie"','id="saisie-texte"','Dis à PRISME','id="wan-lancer"','WAN 2.2','id="wan-jeton"'])
+for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient','id="aide-fermer"','id="saisie"','id="saisie-texte"','Dis à PRISME','id="wan-lancer"','WAN 2.2','id="wan-jeton"','id="menu-ouvrir"','id="menu-lateral"','id="actions-rapides"','id="panel-fermer"'])
   ok(html.includes(marque), 'design en ligne : ' + marque);
 ok((html.match(/class="numero"/g) || []).length === 8, '8 modules numerotes en ligne');
 ok((html.match(/class="preuve"/g) || []).length === 3, '3 preuves premier ecran en ligne');
@@ -23,7 +23,7 @@ for (const m of ['capturer','explorer','sculpter','animer','video','temps','ambi
 }
 const sections = [...html.matchAll(/<section data-s="(\w+)"( hidden)?>/g)];
 ok(sections.length === 8, '8 sections en ligne');
-ok(sections.filter(s => !s[2]).length === 1, 'un seul module visible au depart en ligne');
+ok(sections.filter(s => !s[2]).length === 1, 'une seule section prete, panneau ferme au depart en ligne');
 for (const txt of ['Charger — tout est accepté','Retrouver ma scène','Plein cadre','Couper la scène',
   'empreinte','voix sur la dernière empreinte','Matière-Temps','Enregistrer mon fichier 3D',
   'Début du clip','Fin du clip','Spectacle vidéo','Lieu d\'exemple'])
@@ -49,14 +49,14 @@ for (const marque of ['enablePan','prisme-memoire-v1','URLSearchParams','clip-et
   'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus',
   'Ton lieu 3D est déjà un fichier 3D','pas compris'])
   ok(js.includes(marque), 'correction servie : ' + marque);
-for (const regle of ['aide-ouverte','plein-cadre','mode-video','presentation','196px','saisie',
+for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','166px','saisie','menu-lateral','actions-rapides',
   'derive-lumiere','entree-module','balayage-or','panel-poignee','data-module','--spectre','aide-fermer','#saisie'])
   ok(css.includes(regle), 'regle ecran servie : ' + regle);
 
 // Hors ligne servi
 const { r: rSw, t: sw } = await get(BASE + 'sw.js');
 ok(rSw.status === 200, 'hors ligne servi');
-ok(sw.includes('prisme-v13-conversation'), 'cache v13 conversation en ligne');
+ok(sw.includes('prisme-v14-centre-vide'), 'cache v14 centre vide en ligne');
 ok(sw.includes("startsWith('prisme-')") || sw.includes('startsWith("prisme-")'), 'seuls caches PRISME effaces');
 ok(sw.includes('no-store'), 'liste hors ligne fraiche');
 const { r: rPre, t: preTxt } = await get(BASE + 'precache.json');

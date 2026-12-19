@@ -60,3 +60,11 @@ humaine de Lhassan**.
 
 Statut : propositions seulement. Aucun skill créé ni modifié. En attente
 de l'approbation de Lhassan, proposition par proposition.
+
+## Observation 9 — centre strictement vide (2026-12-19, captures)
+Preuve : captures de Lhassan, panneau Capturer énorme, scène écrasée ;
+sa phrase « 90 % du centre vide sinon c'est chiant, mais tu fais du
+bon travail ». Règle proposée : aucun panneau ouvert au premier écran,
+menu latéral en haut sur le côté, 3 barres fines en bas, centre vide.
+Appliquée dans PRISME v14 ; proposition de skill toujours en attente
+de son approbation, aucun skill touché.
