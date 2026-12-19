@@ -68,7 +68,7 @@ function capturerCouche() {
     pixels = ex.getImageData(0, 0, LARGEUR, HAUTEUR).data;
   } catch (_) {
     arreter();
-    dire("Ce lien vidéo bloque la matière 4D (protection du site). Charge le fichier depuis ton téléphone, ça marchera.");
+    dire("Ce lien vidéo bloque la matière du temps (protection du site). Charge le fichier depuis ton téléphone, ça marchera.");
     return;
   }
   const cols = Math.floor(LARGEUR / PAS), lignes = Math.floor(HAUTEUR / PAS);
@@ -147,7 +147,7 @@ function demarrer(nom) {
   video.play().catch(() => dire('Touche ▶️ Lecture pour démarrer.'));
   if (minuteur) clearInterval(minuteur);
   minuteur = setInterval(() => { capturerCouche(); placerCouches(); }, INTERVALLE);
-  dire(nom + ' devient matière 4D : le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu\'elle joue.');
+  dire(nom + ' devient matière du temps : le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu\'elle joue.');
 }
 function arreter() {
   video.pause();
@@ -228,7 +228,7 @@ $('#matiere-photo').onclick = () => {
   a.href = s.renderer.domElement.toDataURL('image/png');
   a.download = 'prisme-matiere-4d.png';
   document.body.appendChild(a); a.click(); a.remove();
-  dire('Photo de ta matière 4D gardée dans tes téléchargements.');
+  dire('Photo de ta matière du temps gardée dans tes téléchargements.');
 };
 let exportMatiere = false;
 $('#matiere-export').onclick = (e) => {
@@ -250,12 +250,12 @@ $('#matiere-export').onclick = (e) => {
   rec.onstop = () => {
     exportMatiere = false;
     bouton.disabled = false;
-    bouton.textContent = '🎥 Filmer ma matière 4D (6 s)';
+    bouton.textContent = '🎥 Filmer ma matière du temps (6 s)';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(morceaux, { type }));
     a.download = 'prisme-matiere-4d.' + ext;
     document.body.appendChild(a); a.click(); a.remove();
-    dire('Vidéo de ta matière 4D gardée (' + ext.toUpperCase() + ').');
+    dire('Vidéo de ta matière du temps gardée (' + ext.toUpperCase() + ').');
   };
   exportMatiere = true;
   bouton.disabled = true;
