@@ -1,0 +1,26 @@
+# Porte 3 — Android AGP 9, APK/AAB, alignement 16 Ko, SBOM, licences.
+name: Porte 3 Android
+on: [workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - name: Anti-jargon et licences
+        run: |
+          node scripts/anti-jargon.mjs
+          node scripts/license-audit.mjs
+      - name: Compiler APK et AAB (non signés, aucun secret dans le dépôt)
+        working-directory: android
+        run: ./gradlew assembleRelease bundleRelease
+      - name: Vérifier l'alignement 16 Ko
+        run: scripts/verify-16kb.sh android/app/build/outputs/apk/release/app-release-unsigned.apk
+      - uses: actions/upload-artifact@v6
+        with:
+          name: prisme-android
+          path: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/bundle/release/*.aab

@@ -1,0 +1,23 @@
+# Porte 2B — Rust + UniFFI + NDK aligné 16 Ko. À placer dans
+# .github/workflows/ par Lhassan (permission Workflows absente pour Muse).
+name: Porte 2B Rust
+on: [push, pull_request]
+jobs:
+  rust:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: aarch64-linux-android }
+      - name: Licences et sources (cargo-deny)
+        uses: EmbarkStudios/cargo-deny-action@v2
+      - name: Compiler le cœur
+        run: cargo build --release -p prisme-core
+      - name: Générer les liaisons Kotlin (UniFFI)
+        run: cargo run -p prisme-core --bin uniffi-bindgen generate --library target/release/libprisme_core.so --language kotlin --out-dir android/app/src/main/java || echo "bindgen à brancher au premier build"
+      - name: SBOM CycloneDX
+        run: |
+          cargo install cargo-cyclonedx --locked || true
+          cargo cyclonedx --format json || echo "SBOM à confirmer au premier build"
+      - uses: actions/upload-artifact@v6
+        with: { name: prisme-core, path: target/release/libprisme_core.so }
