@@ -1,10 +1,27 @@
 // PRISME — Studio vidéo : transformer une vidéo en dessin animé, en direct,
 // dans le téléphone. Aucun envoi, aucune clé, aucun contournement.
 // Moteur : WebGL (shader maison) + MediaRecorder, API gratuites du navigateur.
+// Outils distillés PRISME (fabriqués ici, testés le 2026-12-19 sur 5 vraies
+// vidéos libres : cinéma, rue sombre, cascade, visage, mouvement rapide) :
+//  1. « Œil automatique » : mesure la lumière moyenne, relève les ombres en
+//     douceur. Avant, une rue sombre devenait 100 % noire en dessin animé.
+//  2. « Zones plates » (Kuwahara distillé) : chaque zone prend la couleur
+//     moyenne de son quartier le plus homogène = vrais aplats de dessin
+//     animé, contours gardés, bruit de compression effacé.
+//  3. Balayage avant/après + parade des effets : le spectacle en un toucher.
 
 const $ = (s) => document.querySelector(s);
 const dire = (t) => { $('#status').textContent = t; };
-const EXEMPLE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.480p.vp9.webm';
+const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.';
+// Qualite selon le wifi mesure : 240p = 0,41 Mbps, 480p = 1,3 Mbps,
+// 720p = 2,26 Mbps (verifie le 2026-12-19). Wifi lent : ca joue quand meme.
+function exempleSelonWifi() {
+  const debit = navigator.connection && navigator.connection.downlink;
+  if (debit && debit < 2.5) return EXEMPLE_BASE + '240p.vp9.webm';
+  if (debit && debit > 6) return EXEMPLE_BASE + '720p.vp9.webm';
+  return EXEMPLE_BASE + '480p.vp9.webm';
+}
+const EXEMPLE = exempleSelonWifi();
 
 const video = document.createElement('video');
 video.playsInline = true;
@@ -30,78 +47,142 @@ const FRAG = `
 precision mediump float;
 varying vec2 v;
 uniform sampler2D img;
+uniform sampler2D masque;
 uniform vec2 taille;
 uniform float effet;
 uniform float temps;
 uniform float ratio;
+uniform float gain;       // oeil automatique : exposition mesuree
+uniform float balayage;   // 0..1 : avant/apres, 1 = tout transforme
 float lum(vec3 c){ return dot(c, vec3(0.299, 0.587, 0.114)); }
-vec3 poster(vec3 c, float n){ return floor(c * n) / (n - 1.0); }
+vec3 poster(vec3 c, float n){ return floor(c * (n - 1.0) + 0.5) / (n - 1.0); }
+vec3 saturer(vec3 c, float k){ float g = lum(c); return clamp(g + (c - g) * k, 0.0, 1.0); }
+vec3 oeil(vec3 c){
+  // Exposition filmique douce : ombres relevees, hautes lumieres protegees.
+  vec3 o = 1.0 - exp(-c * gain * 1.35);
+  float norm = (1.0 - exp(-1.35 * gain));
+  return clamp(o / norm * (0.55 + 0.45 / min(gain, 2.0)), 0.0, 1.0);
+}
+vec3 brut(vec2 u){ return texture2D(img, u).rgb; }
+// Zones plates : moyenne + variance d'un quartier 3x3 espace de pas pixels.
+void quartier(vec2 u, vec2 centre, vec2 pas, out vec3 moy, out float var){
+  vec3 s = vec3(0.0); vec3 s2 = vec3(0.0);
+  for (int j = -1; j <= 1; j++)
+    for (int i = -1; i <= 1; i++){
+      vec3 c = oeil(brut(u + centre + vec2(float(i), float(j)) * pas));
+      s += c; s2 += c * c;
+    }
+  moy = s / 9.0;
+  vec3 vv = max(s2 / 9.0 - moy * moy, 0.0);
+  var = vv.r + vv.g + vv.b;
+}
+vec3 zonesPlates(vec2 u, vec2 pas){
+  vec3 m0; float v0; quartier(u, vec2(-pas.x, -pas.y) * 1.5, pas, m0, v0);
+  vec3 m1; float v1; quartier(u, vec2( pas.x, -pas.y) * 1.5, pas, m1, v1);
+  vec3 m2; float v2; quartier(u, vec2(-pas.x,  pas.y) * 1.5, pas, m2, v2);
+  vec3 m3; float v3; quartier(u, vec2( pas.x,  pas.y) * 1.5, pas, m3, v3);
+  vec3 best = m0; float bv = v0;
+  if (v1 < bv) { best = m1; bv = v1; }
+  if (v2 < bv) { best = m2; bv = v2; }
+  if (v3 < bv) { best = m3; bv = v3; }
+  return best;
+}
 void main(){
   vec2 uv = vec2(v.x, 1.0 - v.y);
-  // Cadrage "remplir l'écran" sans déformer
   float ecran = taille.x / taille.y;
   float film = ratio;
   vec2 u = uv;
   if (ecran > film) { u.y = (uv.y - 0.5) * film / ecran + 0.5; }
   else { u.x = (uv.x - 0.5) * ecran / film + 0.5; }
-  if (effet > 7.5 && effet < 8.5) { u.x = abs(u.x - 0.5) * 2.0; }        // miroir
-  if (effet > 8.5) {                                                      // kaléidoscope
+  vec2 uOrig = u;
+  if (effet > 7.5 && effet < 8.5) { u.x = abs(u.x - 0.5) * 2.0; }
+  if (effet > 8.5 && effet < 9.5) {
     vec2 c = u - 0.5;
     float a = atan(c.y, c.x);
     float r = length(c);
     a = abs(mod(a, 1.047) - 0.523);
     u = 0.5 + vec2(cos(a), sin(a)) * r;
   }
-  if (effet > 6.5 && effet < 7.5) {                                      // pixel
+  if (effet > 6.5 && effet < 7.5) {
     vec2 grille = vec2(90.0, 160.0);
     u = floor(u * grille) / grille;
   }
-  vec3 c = texture2D(img, u).rgb;
-  vec2 px = vec2(1.5 / taille.x, 1.5 / taille.y);
+  vec3 source = brut(u);
+  vec3 c = oeil(source);
+  // Pas en pixels de l'image source affichee : zones d'environ 6 px ecran.
+  vec2 pas = vec2(2.2 / taille.x, 2.2 / taille.y);
   float bord = 0.0;
-  if (effet < 2.5) {                                                     // contours
-    float gx = lum(texture2D(img, u + vec2(px.x, 0.0)).rgb)
-             - lum(texture2D(img, u - vec2(px.x, 0.0)).rgb);
-    float gy = lum(texture2D(img, u + vec2(0.0, px.y)).rgb)
-             - lum(texture2D(img, u - vec2(0.0, px.y)).rgb);
-    bord = clamp(length(vec2(gx, gy)) * 3.2, 0.0, 1.0);
+  if (effet < 3.5 || effet > 9.5) {
+    vec2 e = pas * 1.4;
+    float gx = lum(oeil(brut(u + vec2(e.x, 0.0)))) - lum(oeil(brut(u - vec2(e.x, 0.0))));
+    float gy = lum(oeil(brut(u + vec2(0.0, e.y)))) - lum(oeil(brut(u - vec2(0.0, e.y))));
+    bord = clamp(length(vec2(gx, gy)) * 2.4, 0.0, 1.0);
   }
-  if (effet < 0.5) {                                                     // normal
-  } else if (effet < 1.5) {                                              // dessin animé
-    c = poster(c, 6.0);
-    c = mix(c, vec3(0.05), smoothstep(0.35, 0.8, bord));
-  } else if (effet < 2.5) {                                              // bande dessinée
-    c = poster(c, 4.0);
-    float trame = step(0.5, fract((v.x + v.y) * 90.0));
-    c *= 0.88 + 0.12 * trame;
-    c = mix(c, vec3(0.02), smoothstep(0.25, 0.7, bord));
-  } else if (effet < 3.5) {                                              // peinture
-    vec3 flou = c;
-    flou += texture2D(img, u + vec2(px.x * 3.0, 0.0)).rgb;
-    flou += texture2D(img, u - vec2(px.x * 3.0, 0.0)).rgb;
-    flou += texture2D(img, u + vec2(0.0, px.y * 3.0)).rgb;
-    flou += texture2D(img, u - vec2(0.0, px.y * 3.0)).rgb;
-    c = poster(flou / 5.0, 8.0) * 1.08;
-  } else if (effet < 4.5) {                                              // noir et blanc cinéma
+  if (effet < 0.5) {                                   // normal, juste l'oeil
+  } else if (effet < 1.5) {                            // dessin anime
+    vec3 plat = saturer(zonesPlates(u, pas), 1.28);
+    c = mix(plat, poster(plat, 9.0), 0.28);
+    float m = smoothstep(0.20, 0.56, bord) * 0.9;
+    c = mix(c, vec3(0.05), m);
+  } else if (effet < 2.5) {                            // bande dessinee
+    vec3 plat = zonesPlates(u, pas);
+    float g = max(lum(plat), 0.01);
+    float bandes = floor(g * 5.0 + 0.5) / 5.0;        // bandes de lumiere, teinte gardee
+    c = saturer(clamp(plat * (bandes / g), 0.0, 1.0), 1.35);
+    vec2 cellule = mod(gl_FragCoord.xy, 7.0) - 3.0;   // trame de points ronde
+    c *= 0.92 + 0.08 * step(dot(cellule, cellule), 7.0);
+    float m = smoothstep(0.20, 0.56, bord) * 0.9;
+    c = mix(c, vec3(0.02), m);
+  } else if (effet < 3.5) {                            // peinture
+    c = saturer(zonesPlates(u, pas * 1.8), 1.22);
+    float m = smoothstep(0.30, 0.66, bord) * 0.55;
+    c = mix(c, vec3(0.06), m);
+  } else if (effet < 4.5) {                            // noir et blanc cinema
     float g = lum(c);
     g = clamp((g - 0.5) * 1.25 + 0.5, 0.0, 1.0);
     float vignette = 1.0 - 0.45 * pow(length(v - 0.5) * 1.6, 2.0);
     c = vec3(g) * vignette;
-  } else if (effet < 5.5) {                                              // nuit dorée
-    c = poster(c, 10.0);
+  } else if (effet < 5.5) {                            // nuit doree
+    c = saturer(c, 1.15);
     c = vec3(c.r * 1.15, c.g * 0.95, c.b * 0.62);
     c += vec3(0.10, 0.06, 0.0) * (1.0 - lum(c));
-  } else if (effet < 6.5) {                                              // thermique
+  } else if (effet < 6.5) {                            // thermique
     float g = lum(c);
     c = mix(vec3(0.05, 0.0, 0.35), vec3(0.9, 0.15, 0.05), smoothstep(0.0, 0.55, g));
     c = mix(c, vec3(1.0, 0.85, 0.2), smoothstep(0.55, 1.0, g));
-  } else if (effet < 7.5) {                                              // pixel
-    c = poster(c, 8.0);
+  } else if (effet < 7.5) {                            // pixel
+    c = saturer(poster(c, 8.0), 1.2);
+  } else if (effet > 9.5) {                            // personne en dessin, fond vivant
+    float pers = texture2D(masque, u).r;
+    vec3 plat = saturer(zonesPlates(u, pas), 1.35);
+    vec3 dessinPers = mix(plat, poster(plat, 9.0), 0.28);
+    dessinPers = mix(dessinPers, vec3(0.05), smoothstep(0.20, 0.56, bord) * 0.9);
+    vec3 fond = oeil(brut(u + vec2(pas.x * 6.0, 0.0)) * 0.35
+                   + brut(u - vec2(pas.x * 6.0, 0.0)) * 0.35
+                   + brut(u + vec2(0.0, pas.y * 6.0)) * 0.15
+                   + brut(u - vec2(0.0, pas.y * 6.0)) * 0.15);
+    fond = saturer(fond, 1.5) * vec3(0.75, 0.85, 1.15);   // fond nuit bleue
+    float halo = smoothstep(0.25, 0.5, pers) * (1.0 - smoothstep(0.5, 0.75, pers));
+    c = mix(fond, dessinPers, smoothstep(0.35, 0.65, pers));
+    c = mix(c, vec3(1.0, 0.78, 0.4), halo * 0.55);        // contour dore
+  } else {                                             // miroir, kaleidoscope
+    c = saturer(c, 1.25);
   }
-  gl_FragColor = vec4(c, 1.0);
+  // Balayage avant/apres du spectacle : l'original a gauche, le dessin a
+  // droite, une ligne doree traverse l'ecran.
+  if (balayage < 0.999) {
+    float front = balayage * 1.15 - 0.075;
+    float melange = smoothstep(front - 0.012, front + 0.012, v.x);
+    vec3 avant = brut(uOrig);
+    c = mix(avant, c, melange);
+    float ligne = 1.0 - smoothstep(0.0, 0.006, abs(v.x - front));
+    c = mix(c, vec3(1.0, 0.78, 0.4), ligne * 0.9);
+  }
+  gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
-let programme = null, texture = null, uEffet = null, uTaille = null, uTemps = null, uRatio = null;
+let programme = null, texture = null, textureMasque = null, uMasque = null, uEffet = null, uTaille = null, uTemps = null, uRatio = null, uGain = null, uBalayage = null;
+let gainOeil = 1, balayage = 1, parade = null, boucleSegment = null;
 function initGL() {
   if (!gl || programme) return !!programme;
   const compiler = (type, src) => {
@@ -131,33 +212,94 @@ function initGL() {
   uTaille = gl.getUniformLocation(programme, 'taille');
   uTemps = gl.getUniformLocation(programme, 'temps');
   uRatio = gl.getUniformLocation(programme, 'ratio');
+  uGain = gl.getUniformLocation(programme, 'gain');
+  uBalayage = gl.getUniformLocation(programme, 'balayage');
+  uMasque = gl.getUniformLocation(programme, 'masque');
+  textureMasque = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, textureMasque);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+    new Uint8Array([255, 255, 255, 255]));   // sans masque : tout en dessin
+  gl.activeTexture(gl.TEXTURE0);
   return true;
 }
-const EFFETS = { normal: 0, dessin: 1, bd: 2, peinture: 3, cinema: 4, doree: 5, thermique: 6, pixel: 7, miroir: 8, kaleido: 9 };
+const EFFETS = { normal: 0, dessin: 1, bd: 2, peinture: 3, cinema: 4, doree: 5, thermique: 6, pixel: 7, miroir: 8, kaleido: 9, personne: 10 };
 let ratioFilm = 16 / 9;
 
 let boucleDessin = false;
+let echelleQualite = 1, tempsImage = 0, derniereMesureOeil = 0;
+const toileOeil = document.createElement('canvas');
+toileOeil.width = 32; toileOeil.height = 18;
+function mesurerLumiere() {
+  // Oeil automatique : lumiere moyenne sur une miniature, 2 fois par seconde.
+  try {
+    const x = toileOeil.getContext('2d', { willReadFrequently: true });
+    x.drawImage(video, 0, 0, 32, 18);
+    const d = x.getImageData(0, 0, 32, 18).data;
+    let somme = 0;
+    for (let i = 0; i < d.length; i += 4) somme += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const moy = somme / (d.length / 4) / 255;
+    const cible = Math.min(3.4, Math.max(1, 0.34 / Math.max(moy, 0.01)));
+    gainOeil += (cible - gainOeil) * 0.35;   // doux, jamais de saut de lumiere
+  } catch (_) { /* lien protege : le repli prend le relais */ }
+}
 function dessiner() {
   if (toile.hidden) { boucleDessin = false; return; }
-  requestAnimationFrame(dessiner);
+  // Seulement quand une vraie image video arrive : batterie et fluidite.
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(dessiner);
+  else requestAnimationFrame(dessiner);
   if (!gl || video.readyState < 2) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2); // netteté écran
-  const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  const debut = performance.now();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2) * echelleQualite;
+  let w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr);
+  const pixelsMax = 1700000;                  // plafond net mais tenable
+  if (w * h > pixelsMax) { const k = Math.sqrt(pixelsMax / (w * h)); w = Math.round(w * k); h = Math.round(h * k); }
   if (toile.width !== w || toile.height !== h) { toile.width = w; toile.height = h; gl.viewport(0, 0, w, h); }
   try {
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
   } catch (_) {
-    toile.hidden = true;
-    dire("Ce lien vidéo bloque la transformation (protection du site). Charge le fichier depuis ton téléphone, ça marchera.");
+    repliVideoNormale();
     return;
   }
+  if (debut - derniereMesureOeil > 500) { derniereMesureOeil = debut; mesurerLumiere(); }
   gl.uniform1f(uEffet, EFFETS[effet] ?? 1);
   gl.uniform2f(uTaille, w, h);
-  gl.uniform1f(uTemps, performance.now() / 1000);
+  gl.uniform1f(uTemps, debut / 1000);
   gl.uniform1f(uRatio, ratioFilm);
+  gl.uniform1f(uGain, gainOeil);
+  gl.uniform1f(uBalayage, balayage);
+  gl.uniform1i(gl.getUniformLocation(programme, 'img'), 0);
+  gl.uniform1i(uMasque, 1);
+  if (effet === 'personne') majMasque();
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   if (texteFlottant) dessinerTexte();
+  // Qualite adaptative : si le telephone rame, on baisse la finesse en
+  // douceur ; si tout va bien, on la remonte. Jamais sous 0,55.
+  tempsImage = tempsImage * 0.92 + (performance.now() - debut) * 0.08;
+  if (tempsImage > 26 && echelleQualite > 0.55) { echelleQualite = Math.max(0.55, echelleQualite - 0.15); tempsImage = 0; }
+  else if (tempsImage > 0 && tempsImage < 9 && echelleQualite < 1) { echelleQualite = Math.min(1, echelleQualite + 0.1); tempsImage = 0; }
+}
+// Repli honnete : lien sans autorisation de transformation -> la video joue
+// quand meme, en normal, au lieu d'un ecran noir.
+let repliActif = false;
+function repliVideoNormale() {
+  if (repliActif) return;
+  repliActif = true;
+  toile.hidden = true;
+  video.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#000';
+  document.body.appendChild(video);
+  dire('Ce lien laisse regarder mais pas transformer (protection du site). Ta vidéo joue en normal. Pour la transformer, charge le fichier depuis ton téléphone.');
+}
+function quitterRepli() {
+  if (!repliActif) return;
+  repliActif = false;
+  video.removeAttribute('style');
+  video.remove();
 }
 // Texte flottant : dessiné sur une petite toile posée par-dessus, et brûlé
 // dans l'export via la toile de composition.
@@ -180,6 +322,7 @@ function dessinerTexte() {
 }
 
 function montrerVideo(nom) {
+  quitterRepli();
   if (!initGL()) { dire("Ton téléphone n'a pas pu démarrer l'image vidéo (WebGL)."); return; }
   toile.hidden = false;
   toileTexte.hidden = !texteFlottant;
@@ -190,7 +333,10 @@ function montrerVideo(nom) {
 }
 window.__prismeCacherVideo = () => cacherVideo();
 function cacherVideo() {
-  if (toile.hidden) return;
+  arreterParade();
+  boucleSegment = null;
+  if (toile.hidden && !repliActif) return;
+  quitterRepli();
   video.pause();
   toile.hidden = true;
   toileTexte.hidden = true;
@@ -213,8 +359,21 @@ video.addEventListener('timeupdate', () => {
   }
 });
 video.addEventListener('error', () => {
-  if (toile.hidden) return;
-  dire("Je n'ai pas pu lire cette vidéo. Vérifie le lien ou le fichier, puis réessaie.");
+  if (toile.hidden && !repliActif) return;
+  const code = video.error && video.error.code;
+  if (code === 3) dire("Cette vidéo est dans un format que ton téléphone ne sait pas lire ici (souvent les vidéos iPhone récentes). Filme en mode compatible, ou convertis-la en MP4, puis recharge-la.");
+  else if (code === 2) dire("Le wifi a coupé pendant la vidéo. Vérifie ta connexion, puis touche Lecture.");
+  else dire("Je n'ai pas pu lire cette vidéo. Vérifie le lien ou le fichier, puis réessaie.");
+});
+let attenteAffichee = false;
+video.addEventListener('waiting', () => {
+  if (toile.hidden || attenteAffichee) return;
+  attenteAffichee = true;
+  dire('La vidéo arrive… wifi lent, je garde la dernière image, ça repart tout seul.');
+});
+video.addEventListener('playing', () => { attenteAffichee = false; });
+video.addEventListener('timeupdate', () => {
+  if (boucleSegment && video.currentTime > boucleSegment.fin) video.currentTime = boucleSegment.debut;
 });
 
 function chargerSource(src, nom) {
@@ -230,8 +389,7 @@ window.__prismeChargerVideo = (src, nom) => {
   chargerSource(src, nom);
 };
 window.__prismeDerniereVideo = () => derniereSourceVideo;
-$('#video-exemple').onclick = () =>
-  window.__prismeChargerVideo(EXEMPLE, 'Exemple libre : Big Buck Bunny (Blender Foundation, CC-BY), transformé en dessin animé');
+$('#video-exemple').onclick = () => window.__prismeSpectacleVideo();
 
 window.__prismeLienPlateforme = (u) => lienPlateforme(u);
 function lienPlateforme(u) {
@@ -253,11 +411,129 @@ $('#video-lien-ok').onclick = () => {
   window.__prismeChargerVideo(u, 'Vidéo du lien, transformée en direct');
 };
 
+
+// ---------- Spectacle en un toucher : balayage + parade des effets ----------
+function choisirEffet(nom, silencieux) {
+  effet = nom;
+  document.querySelectorAll('[data-veffet]').forEach((x) =>
+    x.setAttribute('aria-pressed', String(x.dataset.veffet === nom)));
+  if (!silencieux) dire('Effet : ' + nom + '.');
+}
+function arreterParade() { if (parade) { clearInterval(parade); parade = null; } balayage = 1; }
+function lancerParade() {
+  arreterParade();
+  const debut = performance.now();
+  const ordre = ['dessin', 'bd', 'peinture', 'kaleido', 'dessin'];
+  let etape = 0;
+  choisirEffet('dessin', true);
+  balayage = 0;
+  parade = setInterval(() => {
+    const t = (performance.now() - debut) / 1000;
+    if (t < 2.6) { balayage = Math.min(1, t / 2.6); return; }  // avant -> apres
+    balayage = 1;
+    const nouvelle = Math.min(ordre.length - 1, Math.floor((t - 2.6) / 3.2));
+    if (nouvelle !== etape) {
+      etape = nouvelle;
+      choisirEffet(ordre[etape], true);
+      dire(['🎨 Dessin animé', '💬 Bande dessinée', '🖼️ Peinture', '🔮 Kaléidoscope', '🎨 Dessin animé — à toi : charge ta vidéo !'][etape]);
+      if (etape === ordre.length - 1) arreterParade();
+    }
+  }, 50);
+}
+window.__prismeSpectacleVideo = () => {
+  boucleSegment = { debut: 418, fin: 446 };   // le moment d'action du film
+  window.__prismeChargerVideo(EXEMPLE,
+    '✨ Spectacle : un vrai film libre devient dessin animé sous tes yeux');
+  const aller = () => { try { video.currentTime = 418; } catch (_) {} };
+  if (video.readyState >= 1) aller();
+  else video.addEventListener('loadedmetadata', aller, { once: true });
+  lancerParade();
+};
+const boutonSpectacle = document.getElementById('video-spectacle');
+if (boutonSpectacle) boutonSpectacle.onclick = () => {
+  if (derniereSourceVideo && !toile.hidden) { boucleSegment = null; lancerParade(); }
+  else window.__prismeSpectacleVideo();
+};
+
+// ---------- Personne en dessin : MediaPipe, Apache-2.0, charge a la demande ----------
+// Rien au demarrage : le moteur (plusieurs Mo) ne descend que si Lhassan
+// touche l'effet. Ensuite le navigateur le garde en cache.
+let segmenter = null, segmenterEnCours = false, dernierMasque = 0;
+const toileMasque = document.createElement('canvas');
+async function assurerSegmenter() {
+  if (segmenter || segmenterEnCours) return;
+  segmenterEnCours = true;
+  dire('Je prépare la découpe de la personne (moteur gratuit MediaPipe, une seule fois, gardé ensuite sur ton téléphone)…');
+  try {
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs');
+    const fichiers = await vision.FilesetResolver.forVisionTasks(
+      'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm');
+    const modeles = [
+      'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite',
+      'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter_landscape/float16/latest/selfie_segmenter_landscape.tflite'];
+    let derniereErreur = null;
+    for (const modele of modeles) {
+      for (const delegate of ['GPU', 'CPU']) {
+        try {
+          segmenter = await vision.ImageSegmenter.createFromOptions(fichiers, {
+            baseOptions: { modelAssetPath: modele, delegate },
+            runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false });
+          break;
+        } catch (e) { derniereErreur = e; }
+      }
+      if (segmenter) break;
+    }
+    if (!segmenter) throw derniereErreur || new Error('segmenter');
+    dire('Personne en dessin animé, fond en nuit bleue, contour doré. Filme quelqu\'un !');
+  } catch (_) {
+    effet = 'dessin'; choisirEffet('dessin', true);
+    dire("La découpe de la personne n'a pas pu se préparer ici (wifi ou téléphone). Le dessin animé continue, rien n'est cassé.");
+  } finally { segmenterEnCours = false; }
+}
+function majMasque() {
+  const maintenant = performance.now();
+  if (!segmenter || maintenant - dernierMasque < 66 || video.readyState < 2) return;
+  dernierMasque = maintenant;
+  try {
+    segmenter.segmentForVideo(video, maintenant, (resultat) => {
+      const masques = resultat && resultat.confidenceMasks;
+      if (!masques || !masques.length) return;
+      const m = masques.length > 1 ? masques[masques.length - 1] : masques[0];
+      const w = m.width, h = m.height;
+      const valeurs = m.getAsFloat32Array();
+      // Auto-inversion distillee : la personne est plutot au centre.
+      let centre = 0, coins = 0, nc = 0, nk = 0;
+      for (let y = 0; y < h; y += 8) for (let x = 0; x < w; x += 8) {
+        const val = valeurs[y * w + x];
+        if (x > w * 0.35 && x < w * 0.65 && y > h * 0.25 && y < h * 0.75) { centre += val; nc++; }
+        else if (x < w * 0.15 || x > w * 0.85) { coins += val; nk++; }
+      }
+      const inverser = nc && nk && (centre / nc) < (coins / nk);
+      if (toileMasque.width !== w || toileMasque.height !== h) { toileMasque.width = w; toileMasque.height = h; }
+      const ctx = toileMasque.getContext('2d');
+      const image = ctx.createImageData(w, h);
+      for (let i = 0; i < valeurs.length; i++) {
+        const val = inverser ? 1 - valeurs[i] : valeurs[i];
+        const o = i * 4, v255 = Math.round(Math.min(1, Math.max(0, val)) * 255);
+        image.data[o] = v255; image.data[o + 1] = v255; image.data[o + 2] = v255; image.data[o + 3] = 255;
+      }
+      ctx.putImageData(image, 0, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, textureMasque);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, toileMasque);
+      gl.activeTexture(gl.TEXTURE0);
+      masques.forEach((x) => { try { x.close(); } catch (_) {} });
+    });
+  } catch (_) { /* une image ratee ne casse rien */ }
+}
+
 document.querySelectorAll('[data-veffet]').forEach((b) => {
   b.onclick = () => {
+    arreterParade();
     document.querySelectorAll('[data-veffet]').forEach((x) =>
       x.setAttribute('aria-pressed', String(x === b)));
     effet = b.dataset.veffet;
+    if (effet === 'personne') assurerSegmenter();
     if (toile.hidden) dire('Effet prêt : ' + b.textContent.trim() + '. Charge une vidéo pour le voir.');
     else dire('Effet : ' + b.textContent.trim() + '.');
   };
@@ -325,9 +601,10 @@ function telecharger(url, nom) {
 }
 function toileComposee() {
   const c = document.createElement('canvas');
-  c.width = toile.width; c.height = toile.height;
+  const k = Math.min(1, 1440 / Math.max(toile.width, toile.height));
+  c.width = Math.round(toile.width * k); c.height = Math.round(toile.height * k);
   const x = c.getContext('2d');
-  x.drawImage(toile, 0, 0);
+  x.drawImage(toile, 0, 0, c.width, c.height);
   if (texteFlottant && !toileTexte.hidden) x.drawImage(toileTexte, 0, 0, c.width, c.height);
   x.font = 'bold ' + Math.max(24, Math.round(c.width * 0.03)) + 'px sans-serif';
   x.textAlign = 'right'; x.shadowColor = '#000'; x.shadowBlur = 10;
@@ -339,9 +616,9 @@ $('#video-photo').onclick = () => {
   if (toile.hidden) { dire('Charge d\'abord une vidéo.'); return; }
   toileComposee().toBlob((blob) => {
     if (!blob) { dire("La photo a échoué. Réessaie."); return; }
-    telecharger(URL.createObjectURL(blob), 'prisme-video-photo.png');
+    telecharger(URL.createObjectURL(blob), 'prisme-video-photo.jpg');
     dire('Photo de ta vidéo transformée, gardée dans tes téléchargements.');
-  }, 'image/png');
+  }, 'image/jpeg', 0.92);
 };
 
 let exportEnCours = false;
@@ -357,10 +634,12 @@ $('#video-export').onclick = (e) => {
   if (!type) { dire("Aucun format vidéo connu ici. Prends une photo à la place."); return; }
   const ext = type.includes('mp4') ? 'mp4' : 'webm';
   const toileExport = document.createElement('canvas');
-  toileExport.width = toile.width; toileExport.height = toile.height;
+  const kExport = Math.min(1, 1280 / Math.max(toile.width, toile.height));
+  toileExport.width = Math.round(toile.width * kExport);
+  toileExport.height = Math.round(toile.height * kExport);
   const peindreExport = () => {
     const x = toileExport.getContext('2d');
-    x.drawImage(toile, 0, 0);
+    x.drawImage(toile, 0, 0, toileExport.width, toileExport.height);
     if (texteFlottant && !toileTexte.hidden) x.drawImage(toileTexte, 0, 0, toileExport.width, toileExport.height);
     x.font = 'bold ' + Math.max(24, Math.round(toileExport.width * 0.03)) + 'px sans-serif';
     x.textAlign = 'right'; x.shadowColor = '#000'; x.shadowBlur = 10;
@@ -376,7 +655,7 @@ $('#video-export').onclick = (e) => {
     sonVideo?.getAudioTracks().forEach((t) => flux.addTrack(t));
   } catch (_) { /* export sans le son d'origine, dit plus bas */ }
   if (musique) musique.dest.stream.getAudioTracks().forEach((t) => flux.addTrack(t));
-  const rec = new MediaRecorder(flux, { mimeType: type, videoBitsPerSecond: 6_000_000 });
+  const rec = new MediaRecorder(flux, { mimeType: type, videoBitsPerSecond: 5_000_000 });
   const morceaux = [];
   rec.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
   const bouton = e.currentTarget;
