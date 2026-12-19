@@ -192,11 +192,12 @@
       </div>
       <details><summary>Si la file gratuite bloque : ton moteur à toi, gratuit</summary>
       <p>Deux voies préparées, zéro dépense, aucun compte créé sans ton oui : 1) ton propre espace gratuit Hugging Face ZeroGPU (5 minutes de calcul offertes par jour avec un compte gratuit) — le kit prêt est dans ton dépôt, dossier wan-space ; colle ensuite son adresse ici et PRISME l'utilisera en premier. 2) Google Colab gratuit avec ton compte Google : le cahier prêt est dans ton dépôt, dossier colab.</p>
-      <p>Preuve du 19 décembre : les espaces gratuits refusent les demandes sans compte (403). Ton compte Hugging Face gratuit suffit : huggingface.co, Réglages, Jetons d'accès, nouveau jeton en lecture seule, colle-le ici. Il reste sur ton téléphone et part seulement vers l'espace WAN choisi.</p>
+      <p>Preuve du 19 décembre : les espaces gratuits refusent les demandes sans compte (403). Ton compte Hugging Face gratuit suffit : huggingface.co, Réglages, Jetons d'accès, nouveau jeton en lecture seule, colle-le ici. Il reste sur ton téléphone et ne part que vers TON espace personnel ci-dessus, jamais vers les espaces publics des autres. Ta description et ton image partent vers l'espace gratuit qui accepte la demande.</p>
       <label class="texte-label"><span class="sr">Ton jeton Hugging Face gratuit</span>
         <input id="wan-jeton" type="password" maxlength="200" placeholder="Colle ton jeton gratuit…">
       </label>
       <button id="wan-jeton-ok" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2 2"/></svg> Garder mon jeton sur mon téléphone</button>
+      <button id="wan-jeton-oublier" class="plein">Oublier mon jeton</button>
       <label class="texte-label"><span class="sr">Adresse de ton espace WAN</span>
         <input id="wan-espace" maxlength="200" placeholder="Colle l'adresse de ton espace WAN…">
       </label>
@@ -339,8 +340,8 @@
 
   <section data-s="partager" hidden>
     <div class="tete"><span class="numero" aria-hidden="true">Outil 8 sur 8</span><h2><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager</h2>
-    <p class="consigne">Envoie ta scène vivante : la personne ouvre le lien, elle entre dedans.</p></div>
-    <button id="partager-lien" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager ma scène vivante</button>
+    <p class="consigne">Envoie l’ambiance de ta scène : ciel, effet, couleurs et formes de lumière. Ton lieu, ta photo et ta vidéo restent sur ton téléphone ; pour les envoyer, garde le fichier ci-dessous.</p></div>
+    <button id="partager-lien" class="gros"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg> Partager l’ambiance de ma scène</button>
     <button id="copier-lien" class="plein"><svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copier le lien</button>
     <p class="petit">Le lien garde tes couleurs, ton ciel, ton effet, ton mot et tes créations. Ton fichier 3D personnel reste sur ton téléphone : pour un client, on héberge sa scène avec son accord.</p>
     <div class="groupe"><h3>Garder une image</h3>

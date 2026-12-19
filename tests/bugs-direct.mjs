@@ -28,7 +28,7 @@ ok(html.includes('placeholder="Dis-moi…"'),'v19 placeholder entier sur 360px')
 ok(css.includes('#gardien button .libelle'),'v19 libellés du haut visibles, spécificité corrigée');
 ok(css.includes('#panel.peut-defiler::after'),'v19 indice défilement seulement si besoin');
 ok(main.includes('majIndiceDefilement'),'v19 indice défilement branché');
-ok(main.includes('4500'),'v19 bulle retour le temps de lire');
+ok(main.includes('texte.length * 45'),'v19 bulle retour le temps de lire');
 ok(main.includes('applyQuaternion(mesh.quaternion)'),'v19 papillon cadré sur centre monde');
 ok(main.includes('rotationBase'),'v19 rotation papillon composée, pas déformée');
 ok(main.includes('options.ouverture && creationUtilisateur'),'v19 papillon ne couvre jamais une création commencée');

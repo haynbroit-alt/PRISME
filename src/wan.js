@@ -36,10 +36,12 @@ export function construireDemande(parametres, demande) {
   return parametres.map((p) => {
     const nom = String(p.parameter_name || p.label || '').toLowerCase();
     const defaut = p.parameter_default;
-    if (/prompt|texte|description|scene/.test(nom) && !/negat/.test(nom)) return prompt;
     if (/negat/.test(nom)) return 'flou, déformé, texte, logo, filigrane, basse qualité';
+    if (/first_frame|last_frame/.test(nom)) return defaut ?? null;
+    if (/image|photo|depart|start_image/.test(nom) && !/prompt/.test(nom)) return image || null;
+    if (/prompt|texte|description|scene/.test(nom)) return prompt;
+    if (/randomize|aleatoire/.test(nom)) return defaut ?? false;
     if (/num_frames|frames|frame_count/.test(nom)) return defaut ?? 49;
-    if (/image|photo|depart|start_image/.test(nom)) return image || null;
     const choix = (p.type && p.type.enum) || null;
     if (choix) {
       const trouve = (motifs) => choix.find((c) => motifs.some((m) => String(c).toLowerCase().includes(m)));
@@ -48,7 +50,7 @@ export function construireDemande(parametres, demande) {
       if (/resolution/.test(nom))
         return trouve(vertical ? ['480x832'] : ['832x480']) ?? trouve(['480p']) ?? defaut;
       if (/duration|duree|length|second/.test(nom))
-        return trouve(['3']) ?? defaut;
+        return choix.find((c) => /^3(\s*s(ec|econdes?)?)?$/i.test(String(c).trim())) ?? defaut;
       return defaut ?? choix[0];
     }
     if (/aspect|aspect_ratio|format|orientation/.test(nom)) return vertical ? '9:16' : '16:9';
@@ -104,7 +106,10 @@ export async function genererSurEspace(espace, demande, direEtat, jeton) {
   const entree = choisirEntree(await rInfo.json());
   if (!entree) throw new Error(espace.nom + ' : pas d’entrée de génération lisible');
   let image = null;
-  if (demande.fichierImage) {
+  const veutImage = entree.parametres.some((p) =>
+    /image|photo|depart|start_image/i.test(String(p.parameter_name || p.label || '')) &&
+    !/prompt|first_frame|last_frame/i.test(String(p.parameter_name || p.label || '')));
+  if (demande.fichierImage && veutImage) {
     direEtat('J’envoie ton image de départ à ' + espace.nom + '…');
     image = await envoyerImage(hote, demande.fichierImage, entetes);
   }
@@ -192,6 +197,10 @@ if (typeof document !== 'undefined') {
     if ($('#wan-jeton')) $('#wan-jeton').value = '';
     etat('Jeton gardé sur ton téléphone seulement. Lance ta vidéo WAN.');
   });
+  $('#wan-jeton-oublier')?.addEventListener('click', () => {
+    try { localStorage.removeItem(CLE_JETON); } catch (_) {}
+    etat('Jeton oublié de ce téléphone. Si tu l\'avais déjà utilisé, révoque-le aussi sur huggingface.co, Réglages, Jetons d\'accès.');
+  });
   $('#wan-file')?.addEventListener('click', () => {
     const file = lireFile();
     if (!file.length) { etat('Ta file WAN est vide : écris ta vidéo et lance-la.'); return; }
@@ -226,7 +235,12 @@ if (typeof document !== 'undefined') {
     try {
       for (const espace of espaces) {
         try {
-          let jeton = null; try { jeton = localStorage.getItem(CLE_JETON); } catch (_) {}
+          // Ton jeton ne part JAMAIS vers les espaces publics des autres :
+          // seulement vers TON espace personnel, si tu en as gardé un.
+          let jeton = null;
+          if (espace.nom === 'ton espace WAN') {
+            try { jeton = localStorage.getItem(CLE_JETON); } catch (_) {}
+          }
           const url = await genererSurEspace(espace, demande, etat, jeton);
           travail.statut = 'terminée sur ' + espace.nom; ecrireFile(file);
           etat('Vidéo WAN reçue de ' + espace.nom + ' : je l’ouvre dans ton studio. Clip, scène 4D et voix ancrées sont prêts.');

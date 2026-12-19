@@ -346,11 +346,14 @@ function dessinerUneFois() {
   } catch (_) { /* image protegee : le repli a deja parle */ }
 }
 let lectureAvantPause = false;
+let videoDansScene = false; // fond | scène 3D : un seul endroit à la fois
 function signalerVideoVisible(nouvelle = false) {
   document.body.classList.add('creation-video');
   dispatchEvent(new CustomEvent('prisme-video-visible', { detail: { nouvelle } }));
 }
 function montrerVideo(nom) {
+  videoDansScene = false;
+  window.__prismeMatiereEnPauseDouce?.(); // un seul son à la fois
   quitterRepli();
   let glOk = false;
   try { glOk = initGL(); } catch (_) { glOk = false; }
@@ -380,7 +383,7 @@ window.__prismeEtatVideo = () => ({
 // Elle reste le fond de la création, les ajouts vivent dessus,
 // et revenir dans Vidéo retrouve temps, effet, clip et lecture.
 window.__prismeVideoReste = () => {
-  if (!derniereSourceVideo) return false;
+  if (!derniereSourceVideo || videoDansScene) return false;
   if (repliActif) { signalerVideoVisible(); return true; }
   toile.hidden = false;
   toileTexte.hidden = !texteFlottant;
@@ -464,8 +467,10 @@ video.addEventListener('timeupdate', () => {
 function chargerSource(src, nom) {
   boucleSegment = null; arreterParade();
   clipDebut = clipFin = null; majClip();
+  texteFlottant = ''; // nouvelle création claire : l'ancien texte est garé
   document.querySelector('#clip-boucle')?.setAttribute('aria-pressed', 'false');
-  const b = document.querySelector('#video-lecture'); if (b) b.textContent = 'Pause';
+  video.crossOrigin = 'anonymous'; // le repli sans CORS ne contamine pas la suite
+  repliEssayePour = null;
   video.src = src;
   video.load();
   montrerVideo(nom);
@@ -636,8 +641,8 @@ document.querySelectorAll('[data-veffet]').forEach((b) => {
 });
 $('#video-lecture').onclick = (e) => {
   if (!video.src) { dire('Charge d\'abord une vidéo.'); return; }
-  if (video.paused) { video.play().catch(() => dire('Touche encore Lecture.')); e.currentTarget.textContent = 'Pause'; }
-  else { video.pause(); e.currentTarget.textContent = 'Lecture'; }
+  if (video.paused) { lectureAvantPause = true; video.play().catch(() => dire('Touche encore Lecture.')); }
+  else { lectureAvantPause = false; video.pause(); }
 };
 $('#video-curseur').oninput = (e) => { if (video.src && isFinite(video.duration)) video.currentTime = Math.min(e.target.value / 10, video.duration); };
 $('#video-boucle').onclick = (e) => {
@@ -666,6 +671,7 @@ $('#video-dans-scene').onclick = () => {
   if (!video.src || video.readyState < 2) { dire('Charge d’abord une vidéo, puis mets-la dans la scène.'); return; }
   const pose = window.__prismeVideoDansScene(video);
   if (!pose) return;
+  videoDansScene = true;
   cacherVideo({ garderLecture: true, garderSegment: true });
   dire('Ta vidéo vit maintenant dans la scène 3D, comme un écran de cinéma. Tourne autour !');
 };
@@ -676,7 +682,7 @@ $('#video-musique').onclick = (e) => {
     const m = musique; musique = null;
     m.gain.gain.linearRampToValueAtTime(0, m.ctx.currentTime + 0.5);
     setTimeout(() => m.ctx.close(), 600);
-    e.currentTarget.textContent = 'Musique douce générée';
+    e.currentTarget.lastChild.textContent = ' Musique douce générée';
     return;
   }
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -695,7 +701,7 @@ $('#video-musique').onclick = (e) => {
   });
   ctx.resume().catch(() => {});
   musique = { ctx, gain, dest };
-  e.currentTarget.textContent = 'Arrêter la musique';
+  e.currentTarget.lastChild.textContent = ' Arrêter la musique';
   dire('Musique générée en direct, par-dessus ta vidéo.');
 };
 
@@ -737,7 +743,10 @@ function majClip() {
 }
 document.querySelector('#clip-debut').onclick = () => {
   clipDebut = video.currentTime;
-  if (clipFin !== null && clipFin <= clipDebut) clipFin = null;
+  if (clipFin !== null && clipFin <= clipDebut) {
+    clipFin = null; boucleSegment = null;
+    document.querySelector('#clip-boucle')?.setAttribute('aria-pressed', 'false');
+  }
   if (clipDebut !== null && clipFin !== null) boucleSegment = { debut: clipDebut, fin: clipFin };
   majClip(); dire('Début du clip à ' + fmtClip(clipDebut) + '. Avance jusqu’à la fin du meilleur moment, puis « Fin du clip ».');
 };
@@ -765,9 +774,14 @@ document.querySelector('#clip-tout').onclick = () => {
 };
 document.querySelector('#clip-export').onclick = () => {
   if (clipDebut === null) { dire('Choisis d’abord le début de ton clip.'); return; }
-  const lancer = () => document.querySelector('#video-export').click();
+  const sourceExport = video.src;
+  const lancer = () => {
+    if (video.src !== sourceExport) return; // source changée : pas d'export surprise
+    document.querySelector('#video-export').click();
+  };
   if (Math.abs(video.currentTime - clipDebut) < 0.05) { lancer(); return; }
   video.addEventListener('seeked', lancer, { once: true });
+  setTimeout(() => video.removeEventListener('seeked', lancer), 8000);
   video.currentTime = clipDebut;
 };
 window.__prismeDureeClip = () => {
@@ -846,8 +860,12 @@ $('#video-export').onclick = (e) => {
   exportEnCours = true;
   bouton.disabled = true;
   const vitesseAvant = video.playbackRate;
+  const pauseAvant = video.paused;
   video.playbackRate = 1;
-  const restaurerVitesse = () => { video.playbackRate = vitesseAvant; };
+  const restaurerVitesse = () => {
+    video.playbackRate = vitesseAvant;
+    if (pauseAvant) video.pause(); // ta pause manuelle est respectée
+  };
   rec.addEventListener('stop', restaurerVitesse, { once: true });
   rec.addEventListener('error', restaurerVitesse, { once: true });
   if (video.paused) video.play().catch(() => {});

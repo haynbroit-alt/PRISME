@@ -26,7 +26,7 @@ ok(html.includes('id="panel-fermer"') && html.includes('id="panel-retour"'), 'fi
 ok(main.includes("classList.contains('panneau-ouvert') && moduleActuel === b.dataset.m"), 're-toucher l outil ferme la fiche');
 ok(css.includes('top: calc(60px + env(safe-area-inset-top))'), 'toast en haut, jamais au milieu');
 ok(css.includes('text-overflow: clip'), 'toast jamais tronqué, fini Acc...');
-ok(main.includes("remove('visible'), 4500"), 'toast le temps de lire');
+ok(main.includes('texte.length * 45'), 'toast le temps de lire');
 const libre = Math.round((844 - 54 - 62) / 844 * 100);
 ok(libre >= 80, 'scène libre au repos : ' + libre + '% de 844px, centre 100% vide');
 console.log('MESURE chrome haut 54px bas 62px, scène libre ' + libre + '% de 844px au repos.');

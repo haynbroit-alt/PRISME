@@ -30,7 +30,7 @@ ok(main.includes("'webm'") && main.includes('0x1a'), 'webm reconnu même sans ex
 ok(!html.includes('id="menu-lateral"') && !html.includes('id="menu-ouvrir"'), 'menu latéral supprimé');
 ok(!html.includes('id="actions-rapides"'), 'rangée Charger/Spectacle/Photo/Partager supprimée');
 ok(!html.includes('id="modes"'), 'dock 8 icônes supprimé, Ambiance plus tronqué');
-ok((html.match(/Partager(?! ma)/g) || []).length === 2, 'Partager : tiroir + titre de sa fiche, aucun doublon de barre');
+ok((html.match(/Partager(?! ma)/g) || []).length === 3, 'Partager : tiroir + titre de sa fiche, aucun doublon de barre');
 ok(html.includes('id="tiroir-outils" hidden'), 'tiroir Outils caché au repos');
 ok((html.match(/data-m="/g) || []).length === 8, '8 outils dans le tiroir');
 ok(css.includes('grid-template-columns: repeat(4, minmax(0, 1fr))'), 'grille tiroir 2 rangées x 4');
@@ -45,7 +45,7 @@ ok(libre >= 80, 'scène libre au repos mesurée : ' + libre + '% de 844px');
 // 3. Débordements et contraste
 ok(!css.includes('text-overflow: ellipsis;\n  max-height: none') || css.includes('text-overflow: clip'), 'pilule Acc... : troncature supprimée');
 ok(css.includes('white-space: normal; overflow: visible; text-overflow: clip'), 'statut toast texte entier, jamais tronqué');
-ok(main.includes("remove('visible'), 4500"), 'toast lisible, le temps de lire');
+ok(main.includes('texte.length * 45'), 'toast lisible, le temps de lire');
 ok(css.includes('max-height: 56dvh') && css.includes('padding: 6px 14px 24px'), 'fiche Capturer : bouton jaune jamais coupé');
 ok(css.includes('#saisie-envoyer {\n  background: var(--or); color: #241a02'), 'flèche envoi : doré, flèche sombre, contraste fort');
 ok(css.includes('minmax(0, 1fr)'), 'grilles sans débordement sur 360/390');
@@ -77,5 +77,5 @@ ok(html.includes('id="panel-retour"'), 'Retour toujours visible dans la fiche');
 ok((html.match(/<button/g) || []).length > 100, 'aucune fonctionnalité supprimée : ' + (html.match(/<button/g) || []).length + ' boutons');
 const ids = [...html.matchAll(/ id="([\w-]+)"/g)].map(m => m[1]);
 ok(new Set(ids).size === ids.length, ids.length + ' identifiants sans doublon');
-ok(sw.includes('prisme-v20-video-claire'), 'nouvelle version forcée sur le téléphone');
+ok(sw.includes('prisme-v21-examen-complet'), 'nouvelle version forcée sur le téléphone');
 console.log('\nEXAMEN 5 CORRECTIFS : ' + n + ' vérifications réussies, 0 échec.');

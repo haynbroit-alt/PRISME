@@ -15,6 +15,13 @@ import { garderLocal } from './stockage-local.js';
 
 const $ = (s) => document.querySelector(s);
 const statusEl = $('#status');
+// Change le libellé sans effacer l'icône SVG du bouton.
+function texteBouton(b, texte) {
+  if (!b) return;
+  const noeuds = [...b.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+  if (noeuds.length) noeuds[noeuds.length - 1].textContent = ' ' + texte;
+  else b.append(' ' + texte);
+}
 const SAMPLE_URL = 'https://sparkjs.dev/assets/splats/butterfly.spz';
 const SAMPLE_NAME = "Papillon d'exemple";
 const EXTENSIONS = ['.spz', '.ply', '.splat', '.ksplat', '.sog', '.asog'];
@@ -25,7 +32,7 @@ function dire(texte) {
   statusEl.textContent = texte;
   statusEl.classList.toggle('visible', !!texte);
   clearTimeout(direTimer);
-  if (texte) direTimer = setTimeout(() => statusEl.classList.remove('visible'), 4500); // le temps de lire
+  if (texte) direTimer = setTimeout(() => statusEl.classList.remove('visible'), Math.min(12000, 3500 + texte.length * 45)); // le temps de lire
   statusEl.classList.remove('dire-pop');
   void statusEl.offsetWidth; // relance le petit pouls du message
   statusEl.classList.add('dire-pop');
@@ -35,6 +42,8 @@ function toucherLeger() { try { navigator.vibrate?.(8); } catch (_) {} }
 // ---------- Erreurs claires ----------
 let derniereAction = null;
 function montrerErreur(message, reessayer) {
+  $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
+  $('#chargement').hidden = true;
   $('#erreur-texte').textContent = message;
   derniereAction = reessayer || null;
   $('#erreur-reessayer').hidden = !reessayer;
@@ -62,8 +71,11 @@ function majOuJeSuis() {
   const el = document.querySelector('#ou-je-suis');
   if (!el) return;
   const ici = NOMS_MODULES[document.body.dataset.module] || 'Ta scène';
-  el.innerHTML = 'Tu es ici : <strong>' + ici + '</strong> · ' +
-    creationEnCours.nom + ' reste là, rien n\'est perdu.';
+  // Jamais innerHTML avec un nom de fichier/lien : injection possible.
+  el.textContent = '';
+  el.append('Tu es ici : ');
+  const fort = document.createElement('strong'); fort.textContent = ici;
+  el.append(fort, ' · ' + creationEnCours.nom + ' reste là, rien n\'est perdu.');
 }
 function noterCreation(type, nom, moduleMaison, ouverture = false) {
   if (!ouverture) creationUtilisateur = true;
@@ -94,7 +106,7 @@ function synchroniserNavigation() {
   document.querySelectorAll('#tiroir-outils button[data-m]').forEach((x) =>
     x.setAttribute('aria-pressed', String(ouvert && x.dataset.m === actif)));
 }
-$('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; document.body.classList.add('aide-ouverte'); synchroniserNavigation(); };
+$('#aide-ouvrir').onclick = () => { $('#erreur').hidden = true; $('#chargement').hidden = true; ouvrirTiroir(false); $('#aide').hidden = false; document.body.classList.add('aide-ouverte'); synchroniserNavigation(); };
 $('#aide-ok').onclick = () => $('#aide-fermer').click();
 $('#aide-fermer').onclick = () => {
   $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
@@ -110,6 +122,7 @@ function fermerPanneau() {
   synchroniserNavigation();
 }
 function ouvrirTiroir(oui) {
+  if (oui) fermerPanneau(); // jamais panneau + tiroir empilés hors écran
   $('#tiroir-outils').hidden = !oui;
   $('#saisie-outils').setAttribute('aria-expanded', String(oui));
   document.body.classList.toggle('tiroir-ouvert', oui);
@@ -171,6 +184,9 @@ const boiteDemarrage = document.getElementById('demarrage');
 if (boiteDemarrage) boiteDemarrage.hidden = true;
 
 const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xffffff, 0x334466, 1.6));
+const soleilScene = new THREE.DirectionalLight(0xffffff, 2.2);
+soleilScene.position.set(3, 5, 4); scene.add(soleilScene);
 scene.background = new THREE.Color(0x050914);
 // La vidéo devient le fond, les créations 3D vivent dessus, transparentes.
 // UNE CRÉATION CLAIRE À LA FOIS (capture Lhassan : vidéo plein écran +
@@ -252,14 +268,19 @@ function veillerSurLaScene() {
   }
 }
 let SplatMesh = null;
+let promesseMoteurLieu = null;
 async function assurerMoteurLieu() {
   if (SplatMesh) return;
+  if (promesseMoteurLieu) return promesseMoteurLieu;
+  promesseMoteurLieu = (async () => {
   const m = await Promise.race([
     import('@sparkjsdev/spark'),
     new Promise((_, rejeter) => setTimeout(() => rejeter(new Error('trop long')), 30000)),
   ]);
   SplatMesh = m.SplatMesh;
   scene.add(new m.SparkRenderer({ renderer, focalAdjustment: 1.7, blurAmount: 0.08 }));
+  })();
+  try { await promesseMoteurLieu; } catch (e) { promesseMoteurLieu = null; throw e; }
 }
 
 const creations = new THREE.Group();
@@ -357,7 +378,7 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
   const numero = ++chargementEnCours;
   if (!options.ouverture) montrerChargement(nom);
   try { await assurerMoteurLieu(); } catch (_) {
-    cacherChargement();
+    if (numero === chargementEnCours) cacherChargement();
     if (options.ouverture) { dire('Le papillon 3D n\'est pas arrivé, sûrement ton wifi. Touche + pour charger ta photo, ou Outils puis Explorer.'); return; }
     montrerErreur("Le moteur de lieu 3D n'est pas arrivé, c'est sûrement ton wifi. Réessaie, ou charge une photo : elle marche tout de suite.",
       () => charger(url, nom, estFichierUtilisateur));
@@ -379,10 +400,12 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
   // Beaucoup de captures 3D sont à l'envers : on retourne par défaut.
   nouveau.quaternion.set(1, 0, 0, 0);
   nouveau.userData.rotationBase = nouveau.quaternion.clone();
+  aLEnvers = true;
   try {
-    await nouveau.initialized;
+    await Promise.race([nouveau.initialized,
+      new Promise((_, rejeter) => setTimeout(() => rejeter(new Error('trop long')), 90000))]);
   } catch (err) {
-    cacherChargement();
+    if (numero === chargementEnCours) cacherChargement();
     nouveau.dispose?.();
     if (numero !== chargementEnCours) return;
     if (options.ouverture) { dire('Le papillon 3D n\'est pas arrivé, sûrement ton wifi. Touche + pour charger ta photo, ou Outils puis Explorer.'); return; }
@@ -427,7 +450,7 @@ document.querySelector('#export-3d').onclick = async () => {
   const positions = [], colors = [];
   scene.updateMatrixWorld(true);
   scene.traverse((o) => {
-    if (!o.isPoints || !o.visible) return;
+    if (!o.isPoints || !o.visible || o === constellation) return;
     let p = o; while (p) { if (!p.visible) return; p = p.parent; }
     const pa = o.geometry.attributes.position, ca = o.geometry.attributes.color;
     const v = new THREE.Vector3(), c = new THREE.Color();
@@ -449,7 +472,8 @@ document.querySelector('#export-3d').onclick = async () => {
     { count: positions.length / 3, positions: new Float32Array(positions), colors: new Float32Array(colors) });
   validerGlb(bytes);
   const nom = 'prisme-scene.glb';
-  const ou = await garderLocal(nom, bytes).catch(() => null);
+  const ou = await Promise.race([garderLocal(nom, bytes).catch(() => null),
+    new Promise((r) => setTimeout(() => r(null), 3000))]);
   const url = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
   const a = document.createElement('a'); a.href = url; a.download = nom; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
@@ -553,7 +577,7 @@ $('#tour').onclick = (e) => {
   if (voyage) voyageAngle = Math.atan2(
     camera.position.x - controls.target.x, camera.position.z - controls.target.z);
   controls.enabled = !voyage;
-  e.currentTarget.textContent = voyage ? 'Arrêter le voyage' : 'Voyage tout seul';
+  texteBouton(e.currentTarget, voyage ? 'Arrêter le voyage' : 'Voyage tout seul');
   dire(voyage ? 'La caméra tourne toute seule. Touche « Arrêter le voyage » pour reprendre la main.'
               : 'À toi de tourner avec ton doigt.');
 };
@@ -633,6 +657,7 @@ function ajouterObjet(objet, message) {
   objet.userData.creeA = performance.now() / 1000;
   objet.userData.positionDepart = objet.position.clone();
   objet.userData.echelleBase = objet.scale.clone();
+  creationUtilisateur = true;
   creations.add(objet);
   if (window.__prismeCoupeActive) appliquerCoupe();
   if (message) dire(message);
@@ -691,6 +716,8 @@ function liberer(o) {
   });
 }
 $('#clearobj').onclick = () => {
+  window.__prismeEffacerMatiere?.();
+  window.__prismeRetirerEcranVideo?.();
   creations.children.slice().forEach((o) => { liberer(o); creations.remove(o); });
   empreintes.splice(0).forEach((e) => { groupeEmpreintes.remove(e.anneau); liberer(e.anneau); });
   creationsNoms = [];
@@ -852,7 +879,7 @@ function appliquerTemps() {
     // revenir en arrière dans le temps cachait la photo et les créations).
     // L'âge tourne en boucle, l'échelle de naissance est respectée.
     const age = ((t - (o.userData.naissance || 0)) % DUREE_TEMPS + DUREE_TEMPS) % DUREE_TEMPS;
-    o.visible = true;
+    o.visible = !o.userData.parqueVideo;
     if (o.userData.positionDepart) {
       o.position.copy(o.userData.positionDepart);
       o.position.y += Math.sin(age * 1.2) * 0.05;
@@ -877,7 +904,7 @@ $('#temps').oninput = (e) => {
 };
 $('#temps-lecture').onclick = (e) => {
   tempsLecture = !tempsLecture;
-  e.currentTarget.textContent = tempsLecture ? 'Pause du temps' : 'Lecture du temps';
+  texteBouton(e.currentTarget, tempsLecture ? 'Pause du temps' : 'Lecture du temps');
   dire(tempsLecture ? 'Le temps passe : la scène naît, vit, puis s\'efface.'
                     : 'Temps en pause à ' + tempsActuel.toFixed(1).replace('.', ',') + ' secondes.');
 };
@@ -891,7 +918,7 @@ $('#vitesse').oninput = (e) => {
 $('#temps-video').onclick = () => {
   tempsActuel = 0;
   tempsLecture = true;
-  $('#temps-lecture').textContent = 'Pause du temps';
+  texteBouton($('#temps-lecture'), 'Pause du temps');
   appliquerTemps();
   dire('Je filme le temps qui passe, 6 secondes.');
   $('#record').click();
@@ -957,10 +984,12 @@ $('#repere').onclick = () => {
 $('#annuler').onclick = () => {
   const dernier = creations.children[creations.children.length - 1];
   if (!dernier) { dire('Rien à annuler.'); return; }
+  if (dernier.userData.matiere) window.__prismeEffacerMatiere?.();
+  if (dernier === ecranVideoScene) window.__prismeRetirerEcranVideo?.();
   creations.remove(dernier);
   liberer(dernier);
   if (dernier === photoVivante) photoVivante = null;
-  creationsNoms.pop();
+  if (dernier.userData.nomCreation) creationsNoms.pop();
   dire('Dernière création enlevée.');
 };
 
@@ -984,7 +1013,7 @@ function comprendre(phraseBrute) {
   si(['jour', 'midi', 'soleil'], () => choisirCiel('midi'), 'ciel de jour');
   si(['soir', 'crepuscule'], () => choisirCiel('crepuscule'), 'ciel du soir');
   if (!p.includes('nuit doree')) si(['nuit'], () => choisirCiel('nuit'), 'ciel de nuit');
-  si(['etoile'], faireEtoiles, 'pluie d\'étoiles');
+  si(['etoile','etoiles'], faireEtoiles, 'pluie d\'étoiles');
   si(['anneau'], faireAnneau, 'anneau de lumière');
   si(['boule', 'sphere'], faireSphere, 'boule magique');
   si(['porte'], () => $('#porte').click(), 'porte de lumière');
@@ -998,7 +1027,7 @@ function comprendre(phraseBrute) {
   si(['temps', '4d', 'lecture'], () => { if (!tempsLecture) $('#temps-lecture').click(); }, 'le temps 4D');
   si(['photo'], () => $('#photo').click(), 'photo gardée');
   si(['tout remettre', 'recommence'], () => $('#reset').click(), 'tout remis comme avant');
-  const mot = phraseBrute.match(/ecris?\s+(.+)/i) || phraseBrute.match(/mot\s+(.+)/i);
+  const mot = phraseBrute.match(/(?:ecris?|écris|ecrire|écrire)\s+(.+)/i) || phraseBrute.match(/mot\s+(.+)/i);
   if (mot) { poserMot(mot[1].trim()); faites.push('ton mot'); }
   if (faites.length) dire('Fait : ' + faites.join(', ') + '.');
   else dire('Je n\'ai pas compris. Essaie : « nuit dorée et étoiles », « plus grand », « ciel du soir », « écris Montpellier ».');
@@ -1049,6 +1078,7 @@ const croquis = $('#croquis');
 const cx = croquis.getContext('2d');
 cx.lineWidth = 7; cx.lineCap = 'round'; cx.strokeStyle = '#ffc766';
 let pointsDessin = [];
+let traitsDessin = [];
 let dessine = false;
 function pointCroquis(e) {
   const r = croquis.getBoundingClientRect();
@@ -1057,13 +1087,14 @@ function pointCroquis(e) {
 }
 function debutDessin(e) {
   e.preventDefault(); dessine = true;
-  const p = pointCroquis(e); pointsDessin.push(p);
+  const p = pointCroquis(e); pointsDessin.push(p); traitsDessin.push([p]);
   cx.beginPath(); cx.moveTo(p.x * croquis.width, p.y * croquis.height);
 }
 function bougeDessin(e) {
   if (!dessine) return;
   e.preventDefault();
   const p = pointCroquis(e); pointsDessin.push(p);
+  traitsDessin[traitsDessin.length - 1]?.push(p);
   cx.lineTo(p.x * croquis.width, p.y * croquis.height); cx.stroke();
 }
 croquis.addEventListener('pointerdown', debutDessin);
@@ -1071,17 +1102,24 @@ croquis.addEventListener('pointermove', bougeDessin);
 addEventListener('pointerup', () => { dessine = false; });
 $('#croquis-effacer').onclick = () => {
   cx.clearRect(0, 0, croquis.width, croquis.height);
-  pointsDessin = [];
+  pointsDessin = []; traitsDessin = [];
   dire('Dessin effacé.');
 };
 $('#croquis-3d').onclick = () => {
   if (pointsDessin.length < 3) { dire('Dessine d\'abord quelque chose dans le cadre, avec ton doigt.'); return; }
   const points3d = pointsDessin.map((p) => new THREE.Vector3(
     (p.x - 0.5) * 3.2, (0.5 - p.y) * 1.8, Math.sin(p.x * 6) * 0.25));
-  const courbe = new THREE.CatmullRomCurve3(points3d);
-  const tube = new THREE.Mesh(
-    new THREE.TubeGeometry(courbe, Math.min(points3d.length * 2, 300), 0.025, 8),
-    new THREE.MeshBasicMaterial({ color: 0xffc766 }));
+  const tube = new THREE.Group();
+  for (const trait of traitsDessin.filter((t) => t.length > 1)) {
+    const pts = trait.map((p) => new THREE.Vector3(
+      (p.x - 0.5) * 3.2, (0.5 - p.y) * 1.8, Math.sin(p.x * 6) * 0.25));
+    tube.add(new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),
+        Math.min(pts.length * 2, 300), 0.025, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffc766 })));
+  }
+  cx.clearRect(0, 0, croquis.width, croquis.height);
+  pointsDessin = []; traitsDessin = [];
   tube.position.copy(controls.target);
   poserCreation('dessin', tube, 'Ton dessin est en lumière dans la scène. Tourne autour !');
 };
@@ -1115,9 +1153,10 @@ document.querySelectorAll('[data-modele]').forEach((b) => {
     dire(m.dit);
   };
 });
+let spectacleFait = false;
 function spectacle() {
   choisirCiel('crepuscule');
-  faireEtoiles(); faireAnneau();
+  if (!spectacleFait) { faireEtoiles(); faireAnneau(); spectacleFait = true; }
   if (!voyage) $('#tour').click();
   if (!tempsLecture) $('#temps-lecture').click();
   if (!audio) $('#sound').click();
@@ -1126,7 +1165,7 @@ function spectacle() {
 $('#presentation').onclick = () => {
   document.body.classList.add('presentation');
   if (!voyage) $('#tour').click();
-  dire('');
+  dire('Présentation : touche l\'écran pour faire revenir les boutons.');
 };
 let ignorerToucherJusqua = 0;
 renderer.domElement.addEventListener('pointerdown', () => {
@@ -1144,7 +1183,7 @@ function etatScene() {
     effet: Object.keys(EFFETS).find((k) => EFFETS[k] === effetActuel) || 'none',
     hue: +$('#hue').value, sat: +$('#sat').value, bright: +$('#bright').value,
     scale: +$('#scale').value, mot: ($('#text').value || '').slice(0, 40),
-    creations: creationsNoms.slice(-12),
+    creations: creationsNoms.filter((n) => ['anneau','etoiles','sphere','porte','repere','mot'].includes(n)).slice(-12),
   };
 }
 function lienScene() {
@@ -1255,16 +1294,7 @@ function extension(nom) {
 }
 async function typeDuFichier(f) {
   const ext = extension(f.name);
-  for (const [type, liste] of Object.entries(EXT)) if (liste.includes(ext)) return type;
-  if (ext === 'pdf') return 'pdf';
-  if (['docx', 'xlsx', 'pptx', 'zip'].includes(ext)) return 'archive';
-  const mime = f.type || '';
-  if (mime.startsWith('image/')) return 'photo';
-  if (mime.startsWith('video/')) return 'video';
-  if (mime.startsWith('audio/')) return 'musique';
-  if (mime === 'application/pdf') return 'pdf';
-  if (mime.startsWith('text/')) return 'texte';
-  // Android donne souvent « inconnu » : on regarde les premiers octets.
+  // Le contenu d'abord : un MP4 renommé .png reste une vidéo.
   try {
     const tete = new Uint8Array(await f.slice(0, 16).arrayBuffer());
     const txt = String.fromCharCode(...tete);
@@ -1280,6 +1310,15 @@ async function typeDuFichier(f) {
     if (tete[0] === 0x1a && tete[1] === 0x45) return 'video';
     if (txt.startsWith('PK')) return 'archive';
   } catch (_) { /* on continue, en douceur */ }
+  for (const [type, liste] of Object.entries(EXT)) if (liste.includes(ext)) return type;
+  if (ext === 'pdf') return 'pdf';
+  if (['docx', 'xlsx', 'pptx', 'zip'].includes(ext)) return 'archive';
+  const mime = f.type || '';
+  if (mime.startsWith('image/')) return 'photo';
+  if (mime.startsWith('video/')) return 'video';
+  if (mime.startsWith('audio/')) return 'musique';
+  if (mime === 'application/pdf') return 'pdf';
+  if (mime.startsWith('text/')) return 'texte';
   return 'inconnu';
 }
 
@@ -1328,15 +1367,22 @@ function photoEnRelief(img, nom) {
     pointsFaits = true;
   } catch (_) { /* photo protégée par son site : on la pose en image */ }
   // La vraie photo derrière le relief, pour la reconnaître tout de suite.
-  const texture = new THREE.Texture(img);
-  texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.needsUpdate = true;
-  const fond = new THREE.Mesh(
-    new THREE.PlaneGeometry(largeur, hauteur),
-    new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: pointsFaits ? 0.22 : 1 }));
-  fond.position.z = -0.42;
-  groupe.add(fond);
+  if (img.dataset && img.dataset.sansCors) {
+    // Image sans autorisation CORS : interdite en texture WebGL, on garde
+    // les points si lisibles, sinon on le dit honnêtement.
+    if (!pointsFaits) { fichierInconnu(nom, 'Cette photo en ligne est protégée : charge le fichier depuis ton téléphone, elle deviendra relief 3D.'); return; }
+  }
+  const texture = (img.dataset && img.dataset.sansCors) ? null : new THREE.Texture(img);
+  if (texture) {
+    texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    const fond = new THREE.Mesh(
+      new THREE.PlaneGeometry(largeur, hauteur),
+      new THREE.MeshBasicMaterial({ map: texture, transparent: true, opacity: pointsFaits ? 0.22 : 1 }));
+    fond.position.z = -0.42;
+    groupe.add(fond);
+  }
   if (photoVivante) {
     creations.remove(photoVivante);
     photoVivante.children.forEach((o) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); });
@@ -1357,6 +1403,7 @@ function chargerPhoto(src, nom) {
   img.onload = () => photoEnRelief(img, nom);
   img.onerror = () => {
     const img2 = new Image();
+    img2.dataset.sansCors = '1';
     img2.onload = () => photoEnRelief(img2, nom);
     img2.onerror = () => fichierInconnu(nom,
       'Je n\'ai pas pu ouvrir cette photo ici (format rare sur ce téléphone).');
@@ -1399,7 +1446,18 @@ function poserTexteLong(texte, nom) {
 async function decompresser(octets, format) {
   const flux = new Blob([octets]).stream()
     .pipeThrough(new DecompressionStream(format));
-  return new Uint8Array(await new Response(flux).arrayBuffer());
+  const lecteur = flux.getReader();
+  const morceaux = []; let total = 0;
+  for (;;) {
+    const { done, value } = await lecteur.read();
+    if (done) break;
+    total += value.length;
+    if (total > 30 * 1024 * 1024) { await lecteur.cancel().catch(() => {}); throw new Error('trop gros une fois ouvert'); }
+    morceaux.push(value);
+  }
+  const sortie = new Uint8Array(total); let pos = 0;
+  for (const m of morceaux) { sortie.set(m, pos); pos += m.length; }
+  return sortie;
 }
 async function texteDuPdf(f) {
   const octets = new Uint8Array(await f.arrayBuffer());
@@ -1495,9 +1553,10 @@ function arreterMusiqueChargee() {
 }
 function chargerMusique(src, nom) {
   arreterMusiqueChargee();
-  const element = new Audio(src);
+  const element = new Audio();
   element.loop = true;
   element.crossOrigin = 'anonymous';
+  element.src = src;
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
   try {
     const source = ctx.createMediaElementSource(element);
@@ -1515,9 +1574,12 @@ function chargerMusique(src, nom) {
     if (musiqueChargee && musiqueChargee.element === element) arreterMusiqueChargee();
     dire('Je n\'ai pas pu lire cette musique ici (format rare sur ce téléphone). Essaie un MP3 ou un WAV : tout est accepté.');
   };
+  ctx.resume?.().catch(() => {});
   element.play().catch(() => {
-    if (element.crossOrigin) { element.removeAttribute('crossorigin'); element.load(); return element.play(); }
-    throw new Error('lecture refusée');
+    // Sans CORS, WebAudio rendrait silence : nouvel élément direct, sans analyseur.
+    const direct = new Audio(src); direct.loop = true;
+    musiqueChargee = { element: direct, ctx: null, analyseur: null };
+    return direct.play();
   }).then(() => {
     $('#musique-stop').hidden = false;
     ajouterSansChangerDePage('musique', 'Ta musique « ' + nom + ' »', 'ambiance',
@@ -1590,7 +1652,16 @@ async function routerFichier(f) {
     fichierInconnu(f.name, 'Ce fichier est vide, il n\'y a rien dedans.');
     return;
   }
+  if (extension(f.name) === '4dgs') {
+    fichierInconnu(f.name, 'Format .4dgs reconnu, lecteur pas encore prêt ici : je ne simule pas. Charge la vidéo ou le lieu .ply/.splat en attendant.');
+    return;
+  }
   const type = await typeDuFichier(f);
+  const limiteType = ['pdf','archive','texte'].includes(type) ? 50 * 1024 * 1024 : TAILLE_MAX;
+  if (f.size > limiteType && type !== 'video') {
+    fichierInconnu(f.name, 'Ce fichier est très gros (' + Math.round(f.size / 1024 / 1024) + ' Mo) pour ton téléphone. Une version plus légère marchera.');
+    return;
+  }
   dire('Je regarde « ' + f.name + ' »…');
   if (type === 'photo') {
     chargerPhoto(URL.createObjectURL(f), f.name);
@@ -1651,7 +1722,8 @@ async function routerLien(u) {
   }
   const chemin = u.split(/[?#]/)[0];
   const ext = extension(chemin);
-  const nom = decodeURIComponent(chemin.split('/').pop() || 'lien');
+  let nom = chemin.split('/').pop() || 'lien';
+  try { nom = decodeURIComponent(nom); } catch (_) { /* nom brut gardé */ }
   for (const [type, liste] of Object.entries(EXT)) {
     if (!liste.includes(ext)) continue;
     if (type === 'photo') return chargerPhoto(u, nom);
@@ -1708,7 +1780,7 @@ entreeTout.onchange = async (e) => {
   e.target.value = '';
   for (const f of fichiers) await routerFichier(f);
   if (fichiers.length > 1) {
-    dire(fichiers.length + ' fichiers chargés ensemble. Photo + musique, vidéo + texte : tout vit dans la même scène.');
+    dire(fichiers.length + ' fichiers traités un par un. Deux du même type : le dernier remplace l\'ancien.');
   }
 };
 $('#tout-lien-ok').onclick = () => {
@@ -1723,6 +1795,7 @@ $('#video-matiere').onclick = () => {
   // Retour ou Vidéo en bas retrouve la vidéo exactement.
   window.__prismeVideoPauseDouce?.();
   noterCreation('matière', 'Ta vidéo en matière du temps', 'temps');
+  pileRetour.push({ module: 'video' }); // Retour revient vraiment à Vidéo
   ouvrirModule('temps');
   window.__prismeChargerMatiere?.(derniere.src, derniere.nom);
 };

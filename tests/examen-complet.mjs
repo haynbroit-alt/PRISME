@@ -1,0 +1,30 @@
+import assert from "node:assert";
+import { readFileSync } from "node:fs";
+const main=readFileSync("src/main.js","utf8"), video=readFileSync("src/video.js","utf8"),
+ mat=readFileSync("src/matiere4d.js","utf8"), wan=readFileSync("src/wan.js","utf8"),
+ css=readFileSync("src/style.css","utf8"), html=readFileSync("index.html","utf8");
+let n=0; const ok=(c,m)=>{assert.ok(c,m);n++;console.log("OK",m);};
+ok(!main.includes("creationEnCours.nom + ' reste là") || main.includes("el.append(fort"), "XSS nom création échappé");
+ok(wan.includes("espace.nom === 'ton espace WAN'"), "jeton WAN seulement espace personnel");
+ok(html.includes("wan-jeton-oublier"), "bouton oublier jeton");
+ok(css.includes("#gardien button { pointer-events: auto; }"), "boutons du haut touchables");
+ok(main.includes("if (oui) fermerPanneau();"), "tiroir ferme panneau");
+ok(main.includes("o.visible = !o.userData.parqueVideo;"), "temps ne ressuscite pas les garées");
+ok(video.includes("videoDansScene"), "vidéo fond ou scène, un seul endroit");
+ok(video.includes("__prismeMatiereEnPauseDouce"), "vidéo met matière en pause douce");
+ok(mat.includes("__prismeVideoPauseDouce"), "matière met vidéo en pause douce");
+ok(video.includes("lectureAvantPause = false; video.pause()"), "pause manuelle vidéo respectée");
+ok(mat.includes("lectureVoulueMatiere = false"), "pause manuelle matière respectée");
+ok(mat.includes("__prismeEffacerMatiere"), "effacer matière proprement");
+ok(video.includes("video.crossOrigin = 'anonymous'; // le repli"), "CORS restauré par source");
+ok(main.includes("HemisphereLight"), "objets 3D éclairés");
+ok(main.includes("creationUtilisateur = true;\n  creations.add"), "papillon tardif ne couvre pas une création");
+ok(main.includes("promesseMoteurLieu"), "moteur Spark unique");
+ok(html.includes("Partager l’ambiance"), "partage honnête");
+ok(main.includes("o === constellation"), "export sans constellation");
+ok(main.includes("Le contenu d'abord"), "type fichier par contenu");
+ok(main.includes("trop gros une fois ouvert"), "décompression bornée");
+ok(wan.includes("veutImage"), "image WAN seulement si paramètre réel");
+ok(mat.includes("wifi inconnu = léger"), "matière wifi inconnu léger");
+ok(main.includes("pileRetour.push({ module: 'video' })"), "retour matière vers vidéo");
+console.log(`EXAMEN COMPLET : ${n} vérifications, 0 échec`);

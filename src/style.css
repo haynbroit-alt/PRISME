@@ -870,3 +870,13 @@ body.mode-video #gardien { display: flex; }
 body.creation-video #consigne-repos, body.mode-video #consigne-repos { display: none; }
 body.mode-video header { pointer-events: none; }
 body.mode-video header button { pointer-events: auto; }
+
+/* Examen complet 2026-12-19 : boutons du haut touchables, feuilles nettes */
+#gardien button { pointer-events: auto; }
+#saisie-texte { font-size: 16px; }
+#aide .surtitre { padding-right: 96px; }
+body.presentation #status.visible {
+  display: block; position: fixed; left: 50%; bottom: 28px;
+  transform: translateX(-50%); z-index: 60; max-width: 92vw;
+}
+[data-veffet] { overflow-wrap: anywhere; }

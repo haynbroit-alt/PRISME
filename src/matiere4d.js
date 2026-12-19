@@ -21,7 +21,7 @@ const dire = (t) => { const s = $('#status'); s.textContent = t;
   s.classList.toggle('visible', !!t); clearTimeout(direMinuteur);
   if (t) direMinuteur = setTimeout(() => s.classList.remove('visible'), 3500); };
 const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.';
-const EXEMPLE = EXEMPLE_BASE + ((navigator.connection && navigator.connection.downlink < 2.5) ? '240p.vp9.webm' : '480p.vp9.webm');
+const EXEMPLE = EXEMPLE_BASE + (((navigator.connection?.downlink ?? 0) < 2.5) ? '240p.vp9.webm' : '480p.vp9.webm'); // wifi inconnu = léger
 
 const LARGEUR = 192, HAUTEUR = 108, PAS = 2;          // échantillonnage
 const COUCHES_MAX = 32; // 32 x 130 ms = 4,16 s, couvre tout le curseur                               // images passées gardées
@@ -50,6 +50,7 @@ let sonDeforme = false;
 let analyseur = null, niveauSon = 0, ctxSon = null;
 let urlObjet = null;
 let matiereActive = false; // seulement sur action explicite, jamais ressuscitee
+let lectureVoulueMatiere = false;
 
 function scene() { return window.__prismeScene; }
 
@@ -66,6 +67,7 @@ function assurerGroupe() {
   if (!s) return false;
   if (!groupe) {
     groupe = new THREE.Group();
+    groupe.userData.matiere = true;
     groupe.position.copy(s.controls.target);
   }
   if (!groupe.parent) s.creations.add(groupe);
@@ -170,6 +172,8 @@ function boucleSon() {
 
 function demarrer(nom) {
   matiereActive = true;
+  lectureVoulueMatiere = true;
+  window.__prismeVideoPauseDouce?.(); // un seul son à la fois
   if (!assurerGroupe()) { dire("La scène 3D n'est pas prête."); return; }
   if (pauseDepuis) { // reprise : décaler les naissances, rien ne s'efface
     const decalage = performance.now() - pauseDepuis;
@@ -195,15 +199,32 @@ window.__prismeCacherMatiere = arreter;
 // Les couches restent dans la scène ; pause douce seulement quand
 // un autre son prend le devant, reprise exacte au retour.
 window.__prismeMatiereReste = () => matiereActive && couches.length > 0;
-window.__prismeMatiereEnPauseDouce = () => { if (matiereActive && !video.paused) arreter(); };
+window.__prismeMatiereEnPauseDouce = () => {
+  if (matiereActive && !video.paused) { const v = lectureVoulueMatiere; arreter(); lectureVoulueMatiere = v; }
+};
 window.__prismeMatiereReprendre = () => {
-  if (matiereActive && video.paused && couches.length) demarrer('La matière');
+  if (matiereActive && lectureVoulueMatiere && video.paused && couches.length) demarrer('La matière');
+};
+window.__prismeEffacerMatiere = () => {
+  matiereActive = false; lectureVoulueMatiere = false;
+  arreter(); viderCouches();
+  if (groupe && groupe.parent) groupe.parent.remove(groupe);
 };
 video.addEventListener('error', () => {
   arreter();
   dire('Je n’ai pas pu lire cette vidéo en matière du temps. Charge le fichier depuis ton téléphone, ou vérifie ton wifi.');
 });
-video.addEventListener('waiting', () => { if (minuteur) dire('La vidéo arrive… wifi lent, la matière garde ses couches.'); });
+video.addEventListener('waiting', () => {
+  if (!pauseDepuis) pauseDepuis = performance.now(); // couches vraiment gardées
+  if (minuteur) dire('La vidéo arrive… wifi lent, la matière garde ses couches.');
+});
+video.addEventListener('playing', () => {
+  if (pauseDepuis && lectureVoulueMatiere) {
+    const decalage = performance.now() - pauseDepuis;
+    couches.forEach((c) => { c.naissance += decalage; });
+    pauseDepuis = null;
+  }
+});
 
 // Le bouton « Charger » unique (main.js) envoie ici les vidéos en matière du temps.
 window.__prismeChargerMatiere = (src, nom) => {
@@ -214,6 +235,7 @@ window.__prismeChargerMatiere = (src, nom) => {
 };
 $('#matiere-exemple').onclick = () => {
   viderCouches(); pauseDepuis = null;
+  if (groupe) { const sc = scene(); if (sc) groupe.position.copy(sc.controls.target); }
   video.src = EXEMPLE; video.load();
   const sourceExemple = video.src;
   const aller = () => { if (video.src === sourceExemple) { try { video.currentTime = 418; } catch (_) {} } };
@@ -223,8 +245,8 @@ $('#matiere-exemple').onclick = () => {
 };
 $('#matiere-lecture').onclick = (e) => {
   if (!video.src) { dire('Charge d’abord une vidéo en matière du temps, ou touche Film d’exemple.'); return; }
-  if (video.paused) { demarrer('La matière'); e.currentTarget.textContent = 'Pause'; }
-  else { arreter(); e.currentTarget.textContent = 'Lecture'; dire('Matière en pause : tourne autour du temps figé.'); }
+  if (video.paused) { demarrer('La matière'); }
+  else { arreter(); lectureVoulueMatiere = false; dire('Matière en pause : tourne autour du temps figé.'); }
 };
 $('#matiere-etalement').oninput = (e) => {
   etalement = e.target.value / 100;
