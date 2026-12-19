@@ -12,7 +12,7 @@ import './matiere4d.js';
 const $ = (s) => document.querySelector(s);
 const statusEl = $('#status');
 const SAMPLE_URL = 'https://sparkjs.dev/assets/splats/butterfly.spz';
-const SAMPLE_NAME = "le papillon d'exemple (vraie scène 3D publique Spark)";
+const SAMPLE_NAME = "le papillon d'exemple, une vraie scène 3D";
 const EXTENSIONS = ['.spz', '.ply', '.splat', '.ksplat', '.sog'];
 const TAILLE_MAX = 400 * 1024 * 1024; // 400 Mo : au-delà, le téléphone souffre.
 
@@ -33,14 +33,23 @@ $('#erreur-reessayer').onclick = () => {
 };
 
 // ---------- Aide du premier écran ----------
-$('#aide-ok').onclick = () => { $('#aide').hidden = true; };
+function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
+$('#aide-ok').onclick = () => { $('#aide').hidden = true; ouvrirModule('capturer'); };
+$('#aide-exemple').onclick = () => { $('#aide').hidden = true; ouvrirModule('explorer'); };
+$('#aide-video').onclick = () => { $('#aide').hidden = true; ouvrirModule('video'); };
+$('#capturer-fichier').onclick = () => $('#file').click();
+$('#animer-voyage').onclick = () => $('#tour').click();
+$('#animer-presentation').onclick = () => $('#presentation').click();
+// Local d'abord : garder l'application sur le téléphone, mode avion après la 1re ouverture.
+navigator.storage?.persist?.().catch(()=>{});
+addEventListener('offline',()=>dire('Sans Internet : PRISME continue sur ton téléphone.'));
 
 // ---------- Moteur 3D ----------
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true });
 } catch (e) {
-  montrerErreur("Ton téléphone n'a pas pu démarrer la 3D (WebGL). Essaie de fermer les autres applications, puis recharge la page.");
+  montrerErreur("Ton téléphone n'a pas pu démarrer la 3D. Essaie de fermer les autres applications, puis recharge la page.");
   throw e;
 }
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
@@ -122,7 +131,7 @@ async function charger(url, nom, estFichierUtilisateur) {
     if (numero !== chargementEnCours) return;
     montrerErreur(
       estFichierUtilisateur
-        ? "Je n'ai pas pu lire ton fichier. Vérifie que c'est bien un fichier 3D (.ply, .spz, .splat, .ksplat ou .sog) exporté par KIRI Engine, puis réessaie."
+        ? "Je n'ai pas pu lire ton fichier. Vérifie que c'est bien un fichier 3D créé par KIRI Engine, puis réessaie."
         : "Je n'ai pas pu charger la scène d'exemple. C'est sûrement ton wifi : vérifie ta connexion, puis réessaie.",
       () => charger(url, nom, estFichierUtilisateur));
     dire("Le chargement a échoué. Rien n'est cassé, tu peux réessayer.");
@@ -160,16 +169,16 @@ $('#file').onchange = (e) => {
   if (!f) return;
   const nomBas = f.name.toLowerCase();
   if (!EXTENSIONS.some((ext) => nomBas.endsWith(ext))) {
-    montrerErreur('« ' + f.name + ' » n\'est pas un fichier 3D que je sais ouvrir. Il faut un fichier .ply, .spz, .splat, .ksplat ou .sog, par exemple exporté par KIRI Engine.');
+    montrerErreur('« ' + f.name + ' » n\'est pas un fichier 3D que je sais ouvrir. Il faut un fichier 3D, par exemple créé par KIRI Engine.');
     return;
   }
   if (f.size === 0) {
-    montrerErreur('Ce fichier est vide. Réexporte-le depuis KIRI Engine, puis réessaie.');
+    montrerErreur('Ce fichier est vide. Recrée-le depuis KIRI Engine, puis réessaie.');
     return;
   }
   if (f.size > TAILLE_MAX) {
     montrerErreur('Ce fichier est trop gros pour ton téléphone (' +
-      Math.round(f.size / 1024 / 1024) + ' Mo). Exporte une version plus légère depuis KIRI Engine.');
+      Math.round(f.size / 1024 / 1024) + ' Mo). Crée une version plus légère depuis KIRI Engine.');
     return;
   }
   if (urlObjet) URL.revokeObjectURL(urlObjet);
