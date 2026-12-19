@@ -803,3 +803,61 @@ body.plein-cadre #consigne-repos, body.presentation #consigne-repos { display: n
   .tiroir-grille button { min-height: 78px; font-size: 12.5px; }
 }
 @media (max-height: 640px) { #panel { max-height: 52dvh; } }
+
+/* ---------- v19 : derniers bugs vus en direct + papillon propre ----------
+   Capture Seeker de Lhassan : placeholder coupé, Outils écrasé et
+   surdimensionné, libellés du haut invisibles (spécificité CSS),
+   indice de défilement superposé, bulle retour pâle et trop rapide. */
+/* Libellés du haut : #gardien button span{display:none} gagnait. */
+#gardien button .libelle, #aide-ouvrir .libelle {
+  display: block; font-size: 9px; font-weight: 800; line-height: 1.1; color: #fff;
+}
+#gardien { flex: 0 0 auto; gap: 6px; }
+#gardien button, #aide-ouvrir {
+  width: 52px; min-width: 52px; max-width: 52px; min-height: 50px;
+  flex: 0 0 52px; padding: 4px 2px;
+}
+/* Barre du bas : tout tient sur 360px, placeholder entier, Outils normal.
+   #saisie button (colonne) gagnait sur #saisie-outils (ligne) : on vise
+   avec deux identifiants pour que la ligne gagne pour de vrai. */
+#saisie { gap: 4px; padding: 5px; }
+#saisie button { min-width: 44px; min-height: 50px; padding: 4px 2px; }
+#saisie button .libelle { font-size: 9px; }
+#saisie #saisie-outils {
+  flex-direction: row; flex: 0 0 auto; width: auto;
+  min-width: 78px; padding: 0 10px; gap: 5px;
+  font-size: 14px; font-weight: 800; line-height: 1;
+}
+#saisie #saisie-outils span { font-size: 14px; font-weight: 800; line-height: 1; }
+#saisie #saisie-outils .icone { width: 18px; height: 18px; }
+#saisie-texte { flex: 1 1 0; min-width: 0; padding: 0 4px; font-size: 15px; }
+#saisie-texte::placeholder { color: rgba(215,222,233,.85); }
+/* Bulle retour : lisible, contrastée, elle reste le temps de lire. */
+#status {
+  background: rgba(8,15,32,.96); border: 1px solid rgba(255,199,102,.65);
+  color: #fff; font-size: 14.5px; font-weight: 650;
+  box-shadow: 0 18px 44px rgba(0,0,0,.6);
+}
+/* Indice de défilement : seulement quand la fiche défile vraiment et
+   qu'on n'est pas déjà en bas (classe posée par le code), jamais
+   superposé au contenu quand tout tient. */
+#panel::after { content: none; }
+#panel.peut-defiler::after {
+  content: "↓ Fais défiler pour la suite";
+  position: sticky; bottom: 0; display: block; text-align: center;
+  padding: 10px 8px 2px; margin-top: 10px; pointer-events: none;
+  font-size: 13px; font-weight: 800; color: var(--or);
+  background: linear-gradient(180deg, rgba(8,15,32,0), rgba(8,15,32,.97) 55%);
+}
+/* Descriptions d'outils plus parlantes, jamais tronquées. */
+.tiroir-grille button { min-height: 88px; }
+.tiroir-grille button small {
+  font-size: 10.5px; line-height: 1.2; text-align: center;
+  overflow-wrap: anywhere; hyphens: auto;
+}
+@media (max-width: 390px) {
+  header h1 { font-size: 13px; letter-spacing: .14em; }
+  #gardien button, #aide-ouvrir { width: 48px; min-width: 48px; max-width: 48px; flex-basis: 48px; }
+  #saisie #saisie-outils { min-width: 74px; padding: 0 8px; }
+  .tiroir-grille button { min-height: 84px; }
+}

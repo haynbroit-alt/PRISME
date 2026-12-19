@@ -25,7 +25,7 @@ function dire(texte) {
   statusEl.textContent = texte;
   statusEl.classList.toggle('visible', !!texte);
   clearTimeout(direTimer);
-  if (texte) direTimer = setTimeout(() => statusEl.classList.remove('visible'), 2200);
+  if (texte) direTimer = setTimeout(() => statusEl.classList.remove('visible'), 4500); // le temps de lire
   statusEl.classList.remove('dire-pop');
   void statusEl.offsetWidth; // relance le petit pouls du message
   statusEl.classList.add('dire-pop');
@@ -55,6 +55,7 @@ $('#erreur-reessayer').onclick = () => {
 const NOMS_MODULES = { capturer: 'Capturer', explorer: 'Explorer', sculpter: 'Sculpter',
   animer: 'Animer', video: 'Vidéo', temps: 'Temps', ambiance: 'Ambiance', partager: 'Partager' };
 let creationEnCours = { type: 'scène', nom: 'Ta scène', module: 'explorer' };
+let creationUtilisateur = false; // le papillon d'ouverture ne couvre jamais une création commencée
 const pileRetour = [];
 let navigationSansHistorique = false;
 function majOuJeSuis() {
@@ -64,13 +65,14 @@ function majOuJeSuis() {
   el.innerHTML = 'Tu es ici : <strong>' + ici + '</strong> · ' +
     creationEnCours.nom + ' reste là, rien n\'est perdu.';
 }
-function noterCreation(type, nom, moduleMaison) {
+function noterCreation(type, nom, moduleMaison, ouverture = false) {
+  if (!ouverture) creationUtilisateur = true;
   creationEnCours = { type, nom, module: moduleMaison };
   document.body.dataset.creation = type;
   majOuJeSuis();
 }
-function ajouterSansChangerDePage(type, nom, moduleMaison, message) {
-  noterCreation(type, nom, moduleMaison);
+function ajouterSansChangerDePage(type, nom, moduleMaison, message, ouverture = false) {
+  noterCreation(type, nom, moduleMaison, ouverture);
   fermerPanneau();
   dire(message + ' Pour ses réglages : touche Outils, puis ' +
     (NOMS_MODULES[moduleMaison] || moduleMaison) + '.');
@@ -130,6 +132,15 @@ $('#panel-retour').onclick = () => {
       ' est toujours là, choisis ce que tu veux faire.');
   }
 };
+function majIndiceDefilement() {
+  const panneau = $('#panel');
+  if (!panneau) return;
+  const reste = panneau.scrollHeight - panneau.clientHeight - panneau.scrollTop;
+  panneau.classList.toggle('peut-defiler',
+    document.body.classList.contains('panneau-ouvert') && reste > 24);
+}
+$('#panel').addEventListener('scroll', majIndiceDefilement, { passive: true });
+addEventListener('resize', majIndiceDefilement);
 $('#saisie-outils').onclick = () => ouvrirTiroir($('#tiroir-outils').hidden);
 $('#tiroir-fermer').onclick = () => ouvrirTiroir(false);
 $('#animer-voyage').onclick = () => $('#tour').click();
@@ -296,7 +307,10 @@ function cadrer(mesh) {
   // On centre la caméra sur la vraie taille de la scène, quand elle est connue.
   try {
     const boite = mesh.getBoundingBox();
-    const centre = boite.getCenter(new THREE.Vector3());
+    // Centre MONDE : le fichier est retourné (quaternion), le centre local
+    // brut mettait la caméra à côté du sujet, papillon écrasé et décalé.
+    const centre = boite.getCenter(new THREE.Vector3())
+      .applyQuaternion(mesh.quaternion).add(mesh.position);
     const dims = boite.getSize(new THREE.Vector3());
     const taille = dims.length();
     if (isFinite(taille) && taille > 0) {
@@ -344,6 +358,7 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
   });
   // Beaucoup de captures 3D sont à l'envers : on retourne par défaut.
   nouveau.quaternion.set(1, 0, 0, 0);
+  nouveau.userData.rotationBase = nouveau.quaternion.clone();
   try {
     await nouveau.initialized;
   } catch (err) {
@@ -360,6 +375,17 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
     return;
   }
   if (numero !== chargementEnCours) { nouveau.dispose?.(); return; }
+  // Papillon d'ouverture arrivé en retard : si Lhassan a déjà chargé sa
+  // photo ou sa vidéo, le papillon ne se pose pas par-dessus sa création.
+  if (options.ouverture && creationUtilisateur) { nouveau.dispose?.(); return; }
+  if (options.ouverture) {
+    // Ouverture propre : aucun filtre, aucune échelle héritée ne déforme
+    // le papillon (mémoire de couleurs gardée pour ses propres scènes).
+    $('#scale').value = 100; $('#hue').value = 0;
+    $('#sat').value = 100; $('#bright').value = 100;
+    effetActuel = ''; tempsActuel = 5;
+    appliquerFiltre();
+  }
   if (splat) { scene.remove(splat); splat.dispose?.(); }
   splat = nouveau;
   constellation.visible = false;
@@ -370,7 +396,8 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
   cadrer(splat);
   cacherChargement();
   ajouterSansChangerDePage('lieu 3D', nom, 'explorer',
-    'Prêt : ' + nom + ', ajouté à ta création. Glisse pour tourner, pince pour zoomer.');
+    'Prêt : ' + nom + ', ajouté à ta création. Glisse pour tourner, pince pour zoomer.',
+    !!options.ouverture);
 }
 
 
@@ -448,6 +475,7 @@ document.querySelectorAll('#tiroir-outils button[data-m]').forEach((b) => {
       s.hidden = s.dataset.s !== b.dataset.m;
     });
     $('#panel').scrollTop = 0; // chaque module s'ouvre proprement, en haut
+    requestAnimationFrame(majIndiceDefilement);
   };
 });
 
@@ -494,6 +522,7 @@ $('#flip').onclick = () => {
   if (!splat || !splat.visible) { dire("Charge d'abord un lieu en 3D : ce bouton retourne ce lieu-là."); return; }
   aLEnvers = !aLEnvers;
   splat.quaternion.set(aLEnvers ? 1 : 0, 0, 0, aLEnvers ? 0 : 1);
+  splat.userData.rotationBase = splat.quaternion.clone();
   dire(aLEnvers ? 'Scène retournée.' : 'Scène à l\'endroit.');
   cadrer(splat);
 };
@@ -790,7 +819,12 @@ function appliquerTemps() {
     const respiration = 1 + 0.035 * Math.sin(t * 1.4);
     const v = facteurTaille * facteurMusique * (0.82 + 0.18 * courbeNaissance(t)) * respiration;
     splat.scale.set(v, v, v);
-    splat.rotation.y = Math.sin(t / 3) * 0.12;
+    // Rotation composée sur la base retournée : écrire rotation.y en
+    // Euler déformait le papillon (retournement + lacet mélangés).
+    const base = splat.userData.rotationBase || new THREE.Quaternion(1, 0, 0, 0);
+    splat.quaternion.copy(base).multiply(
+      new THREE.Quaternion().setFromAxisAngle(
+        new THREE.Vector3(0, 1, 0), Math.sin(t / 3) * 0.12));
   }
   creations.children.forEach((o) => {
     // Une création ne disparaît JAMAIS à cause du temps (bug corrigé :
@@ -1786,7 +1820,7 @@ restaurerMemoire();
 // Scène d'ouverture : le vrai papillon 3D (fichier d'exemple officiel
 // Spark, World Labs), chargé tout seul. Un lien partagé garde la priorité.
 if (!location.hash.includes('#scene=')) {
-  setTimeout(() => { if (!splat) charger(SAMPLE_URL, SAMPLE_NAME, false, { ouverture: true }); }, 500);
+  setTimeout(() => { if (!splat && !creationUtilisateur) charger(SAMPLE_URL, SAMPLE_NAME, false, { ouverture: true }); }, 500);
 }
 if (!location.hash.includes('#scene=')) {
   dire('Prêt. Touche + Charger pour ta photo ou ta vidéo, ou Outils pour créer.');
