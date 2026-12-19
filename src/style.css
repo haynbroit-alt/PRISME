@@ -123,7 +123,7 @@ header h1 {
   position: fixed; z-index: 8;
   left: max(12px, env(safe-area-inset-left));
   right: max(12px, env(safe-area-inset-right));
-  bottom: calc(158px + env(safe-area-inset-bottom));
+  bottom: calc(196px + env(safe-area-inset-bottom));
   max-width: 560px; margin: 0 auto; padding: 18px 18px 20px;
   background: var(--carte); backdrop-filter: blur(22px) saturate(1.6);
   border: 1px solid rgba(255, 199, 102, .4); border-radius: 28px;
@@ -383,11 +383,7 @@ body.mode-video #gardien { display: none; }
 body.mode-video #lumiere { opacity: .22; }
 
 /* ---------- Gardien : retrouver sa scène, plein cadre ---------- */
-#gardien {
-  position: fixed; z-index: 6; right: max(10px, env(safe-area-inset-right));
-  top: calc(176px + env(safe-area-inset-top));
-  display: flex; flex-direction: column; gap: 10px;
-}
+#gardien { display: flex; flex-direction: row; gap: 8px; }
 #gardien button {
   width: 66px; min-height: 66px; padding: 6px 2px; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -407,7 +403,6 @@ body.plein-cadre #panel, body.plein-cadre #modes, body.plein-cadre header { disp
   #aide { padding: 14px; gap: 8px; }
   #aide h2 { font-size: 28px; }
   .aide-texte { font-size: 14.5px; }
-  #gardien { top: calc(156px + env(safe-area-inset-top)); }
   header h1 { font-size: 19px; }
   #modes button { min-height: 54px; }
 }
@@ -427,27 +422,82 @@ body.plein-cadre #panel, body.plein-cadre #modes, body.plein-cadre header { disp
   #lumiere { animation: none; }
 }
 
-/* Premier écran corrigé : matière présente en haut, fermer visible,
-   gardien Ma scène visible, aucun vide noir. */
-#accueil-hero { display: none; }
-body.aide-ouverte #accueil-hero {
-  display: block; position: fixed; z-index: 4; pointer-events: none;
-  top: calc(150px + env(safe-area-inset-top)); left: 20px; right: 96px;
-  animation: entree-feuille .5s var(--entree);
-}
-#accueil-hero span {
-  font-size: clamp(38px, 11vw, 58px); line-height: 1.02; font-weight: 850;
-  letter-spacing: -.025em; color: rgba(255,255,255,.92);
-  text-shadow: 0 6px 34px rgba(0,0,0,.65), 0 0 44px rgba(110,168,255,.45);
-}
-body.aide-ouverte #lumiere { opacity: .88; }
-#aide-fermer {
-  position: absolute; top: 12px; right: 12px; z-index: 2;
-  width: 48px; min-height: 48px; padding: 0; border-radius: 50%;
-  font-size: 19px; font-weight: 800;
-  background: rgba(255,255,255,.1); border: 1px solid var(--bord);
-}
-#aide { position: fixed; }
-body.presentation #accueil-hero, body.mode-video #accueil-hero { display: none; }
 #wan-groupe { border-color: rgba(110,168,255,.4); }
 #wan-etat { color: var(--texte); font-weight: 650; }
+
+/* ---------- Interface comme une conversation : rien au milieu ----------
+   Barre du haut légère, scène plein cadre libre au centre,
+   saisie et actions en bas, zone du pouce. Feuilles basses propres. */
+header {
+  flex-wrap: nowrap; gap: 10px; align-items: center;
+  padding: calc(10px + env(safe-area-inset-top)) 14px 6px;
+}
+header h1 { font-size: 19px; letter-spacing: .26em; }
+.marque { width: 18px; height: 18px; }
+#status {
+  flex: 1 1 auto; order: 0; min-width: 0;
+  padding: 8px 12px 8px 26px; font-size: 13.5px; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-height: none; border-radius: 999px;
+}
+#status::before { left: 12px; top: 50%; margin-top: -4px; }
+#aide-ouvrir { width: 44px; min-height: 44px; margin-left: 0; font-size: 18px; }
+#gardien {
+  position: static; flex-direction: row; gap: 8px; flex: 0 0 auto;
+}
+#gardien button {
+  width: 44px; min-height: 44px; font-size: 19px; border-radius: 50%;
+  border: 1px solid var(--bord);
+}
+#gardien button span { display: none; }
+#lumiere { opacity: .34; }
+body.aide-ouverte #lumiere { opacity: .42; }
+
+/* Feuilles basses : juste au-dessus de la saisie et des modules. */
+#aide, #chargement, #erreur {
+  bottom: calc(196px + env(safe-area-inset-bottom));
+  padding: 16px; gap: 10px; border-radius: 24px;
+  max-height: min(52dvh, calc(100dvh - 280px - env(safe-area-inset-bottom)));
+}
+#aide h2 { font-size: clamp(24px, 7vw, 32px); }
+.aide-texte { font-size: 15px; }
+
+/* Bas : panneau court, saisie, modules — le centre reste libre. */
+#bas { gap: 8px; padding: 0 10px calc(8px + env(safe-area-inset-bottom)); }
+#panel { max-height: 24dvh; border-radius: 24px; }
+#panel.grand { max-height: 56dvh; }
+#saisie {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; border-radius: 999px;
+  background: var(--verre); backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid var(--bord);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 24px 56px rgba(0,0,0,.52);
+}
+#saisie button {
+  flex: 0 0 auto; width: 48px; min-height: 48px; padding: 0;
+  border-radius: 50%; font-size: 20px; font-weight: 800;
+  background: rgba(255,255,255,.07); border-color: transparent; box-shadow: none;
+}
+#saisie-envoyer { background: var(--spectre); color: #10131f; }
+#saisie-texte {
+  flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 10px 6px;
+  background: transparent; color: var(--texte); font-size: 17px;
+  border: none; outline: none;
+}
+#saisie-texte::placeholder { color: rgba(207,230,255,.55); }
+#modes { padding: 6px; border-radius: 24px; gap: 4px; }
+#modes button { min-height: 52px; font-size: 12.5px; border-radius: 16px; }
+#modes .ico { font-size: 19px; }
+body.plein-cadre #saisie, body.presentation #saisie { display: none; }
+body.mode-video #gardien { display: none; }
+@media (max-height: 640px) {
+  #panel { max-height: 20dvh; }
+  #panel.grand { max-height: 52dvh; }
+  #aide { bottom: calc(184px + env(safe-area-inset-bottom)); }
+  #modes button { min-height: 48px; }
+}
+@media (min-width: 900px) {
+  #panel { max-height: 28dvh; }
+  #panel.grand { max-height: 60dvh; }
+}

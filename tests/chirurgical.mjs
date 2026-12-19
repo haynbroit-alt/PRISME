@@ -25,7 +25,7 @@ const sections = [...html.matchAll(/<section data-s="(\w+)"( hidden)?>/g)];
 ok(sections.filter((s) => !s[2]).length === 1, 'un seul module visible au départ');
 
 // Gardien : ne recouvre plus le panneau du bas, caché en présentation
-ok(/#gardien \{[^}]*top: calc\(176px/.test(css), 'gardien en haut, panneau libre');
+ok(css.includes('#gardien { display: flex; flex-direction: row'), 'gardien dans la barre du haut, rien au milieu');
 ok(css.includes('body.presentation #gardien'), 'présentation vraiment sans boutons');
 ok(css.includes('body.plein-cadre #modes'), 'plein cadre vraiment plein cadre');
 ok(css.includes('flex: 1 1 100%'), 'message du haut pleine largeur, texte entier');
@@ -67,7 +67,7 @@ ok(/prisme-v1\d/.test(sw), 'hors ligne : cache versionné ' + (sw.match(/prisme-
 
 ok(html.includes('class="aide-ouverte" data-module="capturer"'), 'premier écran propre même avant le JS');
 ok(!html.includes('aide-ok'), 'aide sans bouton double');
-ok(css.includes('bottom: calc(158px'), 'chargement et erreur au-dessus des modules');
+ok(css.includes('bottom: calc(196px'), 'chargement et erreur au-dessus de la saisie et des modules');
 ok(css.includes('height: 48px'), 'curseurs tactiles 48 px');
 ok(sw.includes("k.startsWith('prisme-')"), 'hors ligne : seuls les caches PRISME sont effacés');
 ok(sw.includes("cache: 'no-store'"), 'liste hors ligne toujours fraîche');

@@ -838,6 +838,20 @@ $('#commande-ok').onclick = () => {
 $('#commande').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') $('#commande-ok').click();
 });
+// ----- Barre de saisie du bas, comme une conversation : rien au milieu -----
+function envoyerSaisie() {
+  const v = $('#saisie-texte').value.trim();
+  if (!v) { dire('Écris ta demande, par exemple « nuit dorée et étoiles ».'); return; }
+  $('#commande').value = v;
+  $('#saisie-texte').value = '';
+  comprendre(v);
+}
+$('#saisie-envoyer').onclick = envoyerSaisie;
+$('#saisie-texte').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') envoyerSaisie();
+});
+$('#saisie-plus').onclick = () => $('#capturer-fichier').click();
+$('#saisie-voix').onclick = () => $('#voix').click();
 $('#voix').onclick = () => {
   const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Reco) {

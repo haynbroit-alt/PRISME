@@ -21,17 +21,20 @@
 <!-- Barre du haut : marque, message, aide. Rien d'autre, la scène respire. -->
 <header>
   <h1><span class="marque" aria-hidden="true"></span>PRISME</h1>
-  <p id="status" aria-live="polite">Prêt : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté.</p>
+  <p id="status" aria-live="polite">Prêt. Tout est accepté.</p>
+  <div id="gardien" role="group" aria-label="Retrouver ma scène">
+    <button id="maison" title="Retrouver ma scène" aria-label="Retrouver ma scène">⌂</button>
+    <button id="reduire" title="Voir la scène en plein cadre" aria-label="Plein cadre" aria-pressed="false">⛶</button>
+  </div>
   <button id="aide-ouvrir" aria-label="Comment ça marche">?</button>
 </header>
 
 <!-- Accueil : feuille du bas, une action principale, deux choix secondaires. -->
-<div id="accueil-hero" aria-hidden="true"><span>Touche<br>la matière.</span></div>
 <div id="aide" role="dialog" aria-label="Comment ça marche">
   <button id="aide-fermer" aria-label="Fermer l'accueil">✕</button>
   <div class="poignee" aria-hidden="true"></div>
   <p class="surtitre">Studio spatial 4D · sur ton téléphone</p>
-  <h2>Tout devient<br>vivant.</h2>
+  <h2>Tout devient vivant.</h2>
   <p class="aide-texte">Photo, vidéo, musique, lieu en 3D, PDF : tout est accepté, tout reste sur ton téléphone.</p>
   <div class="preuves" aria-hidden="true"><span class="preuve">✦ Tout accepté</span><span class="preuve">⌂ Rien n'est envoyé</span><span class="preuve">◐ Hors ligne</span></div>
   <button id="aide-charger" class="gros">📂 Charger — tout est accepté</button>
@@ -51,11 +54,6 @@
   <p id="erreur-texte"></p>
   <button id="erreur-reessayer" class="gros">Réessayer</button>
   <button id="erreur-fermer" class="discret">Fermer</button>
-</div>
-
-<div id="gardien" role="group" aria-label="Retrouver ma scène">
-  <button id="maison" title="Retrouver ma scène">⌂<span>Ma scène</span></button>
-  <button id="reduire" title="Voir la scène en plein cadre" aria-pressed="false">⛶<span>Plein cadre</span></button>
 </div>
 
 <!-- Bas de l'écran, zone du pouce : le panneau rangé, puis les 8 modules. -->
@@ -363,6 +361,14 @@
     <p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
   </section>
 
+</div>
+
+<div id="saisie" role="group" aria-label="Parler à PRISME">
+  <button id="saisie-plus" aria-label="Charger un fichier, tout est accepté">＋</button>
+  <label class="sr" for="saisie-texte">Dis à PRISME</label>
+  <input id="saisie-texte" maxlength="120" placeholder="Dis à PRISME…" autocomplete="off">
+  <button id="saisie-voix" aria-label="Parler à PRISME">🎤</button>
+  <button id="saisie-envoyer" aria-label="Envoyer ma demande">↑</button>
 </div>
 
 <nav id="modes" aria-label="Que veux-tu faire ?">

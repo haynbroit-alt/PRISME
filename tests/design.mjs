@@ -19,7 +19,7 @@ ok(css.includes('prefers-reduced-motion'), 'mouvement coupé si le téléphone l
 // Premier écran : héros lisible en une seconde
 ok(html.includes('class="surtitre"'), 'premier écran : surtitre');
 ok((html.match(/class="preuve"/g) || []).length === 3, 'premier écran : 3 preuves courtes');
-ok(css.includes('font-size: clamp(30px'), 'premier écran : grand titre fluide');
+ok(css.includes('font-size: clamp(24px'), 'premier écran : titre compact, rien au milieu');
 
 // Chaque module a sa couleur, son numéro, son entrée
 for (const m of ['capturer','explorer','sculpter','animer','video','temps','ambiance','partager'])
@@ -55,8 +55,9 @@ ok(sections.every((s) => (s.split('</section>')[0].match(/class="gros"/g) || [])
 // Premier écran corrigé après contrôle visuel indépendant
 ok(html.includes('id="aide-fermer"'), 'feuille accueil : bouton fermer visible');
 ok(main.includes("$('#aide-fermer').onclick"), 'bouton fermer branché');
-ok(html.includes('id="accueil-hero"'), 'premier écran : matière présente dans le tiers supérieur');
-ok(css.includes('body.aide-ouverte #accueil-hero'), 'héros visible seulement à l\'accueil');
+ok(!html.includes('accueil-hero'), 'rien au milieu : aucun héros au centre');
+ok(html.includes('id="saisie"'), 'saisie conversation en bas');
+ok(html.includes('Dis à PRISME'), 'saisie : dis à PRISME');
 ok(!css.includes('body.aide-ouverte #gardien'), 'gardien Ma scène visible au premier écran');
 ok(html.includes('data-m="capturer" aria-pressed="false"'), 'Capturer pas surligné tant que son panneau est fermé');
 ok(main.includes('synchroniserNavigation'), 'navigation synchronisée à la fermeture de l\'accueil');
