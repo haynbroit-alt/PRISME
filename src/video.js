@@ -346,7 +346,7 @@ $('#video-export').onclick = (e) => {
   if (exportEnCours) return;
   if (toile.hidden) { dire('Charge d\'abord une vidéo.'); return; }
   if (!window.MediaRecorder || !toile.captureStream) {
-    dire("Ton navigateur ne sait pas exporter la vidéo. Prends une photo, ou essaie avec Chrome.");
+    dire("Ton navigateur ne sait pas enregistrer la vidéo. Prends une photo, ou essaie avec Chrome.");
     return;
   }
   const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
@@ -367,7 +367,7 @@ $('#video-export').onclick = (e) => {
   rec.onstop = async () => {
     exportEnCours = false;
     bouton.disabled = false;
-    bouton.textContent = '🎥 Exporter ma vidéo transformée (6 s)';
+    bouton.textContent = '🎥 Enregistrer ma vidéo transformée (6 s)';
     const blob = new Blob(morceaux, { type });
     const fichier = new File([blob], 'prisme-video.' + ext, { type });
     if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
@@ -379,7 +379,7 @@ $('#video-export').onclick = (e) => {
     }
     telecharger(URL.createObjectURL(blob), fichier.name);
     dire('Vidéo transformée gardée dans tes téléchargements (' + ext.toUpperCase() +
-      (ext === 'webm' ? ' : ton navigateur ne fait pas de MP4 ici, le WebM se lit partout sur Android' : '') + ').');
+      (ext === 'webm' ? ' : ton navigateur ne fait pas de vidéo ici, le vidéo se lit partout sur Android' : '') + ').');
   };
   exportEnCours = true;
   bouton.disabled = true;
