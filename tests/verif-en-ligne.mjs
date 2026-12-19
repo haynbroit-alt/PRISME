@@ -46,7 +46,7 @@ ok(new Set(ids).size === ids.length, ids.length + ' identifiants sans doublon en
 // Corrections chirurgicales presentes dans le code servi
 for (const marque of ['enablePan','prisme-memoire-v1','URLSearchParams','clip-etat',
   'createPanner','HRTF','localClippingEnabled','__prismeCoupeActive',
-  'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus','creationEnCours','pileRetour','ajouterSansChangerDePage','__prismeVideoReste','Tu es ici',
+  'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus','__prismeVideoReste','Tu es ici','reste là','ajouté à ta création','← Retour',
   'Ton lieu 3D est déjà un fichier 3D','pas compris'])
   ok(js.includes(marque), 'correction servie : ' + marque);
 for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','166px','saisie','menu-lateral','actions-rapides',
