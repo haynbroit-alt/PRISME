@@ -12,14 +12,15 @@
 <title>PRISME — Ton lieu devient 3D</title>
 <link rel="stylesheet" href="/src/style.css">
 </head>
-<body class="aide-ouverte">
+<body class="aide-ouverte" data-module="capturer">
 <div id="demarrage" role="status" style="position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:99;background:#0b1530;color:#fff;border:2px solid #ffc766;border-radius:18px;padding:16px;font:600 17px/1.45 system-ui,sans-serif;text-align:center">
   <span id="demarrage-texte">⏳ PRISME charge… quelques secondes, même avec un wifi lent.</span>
   <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif">🔄 Recharger la nouvelle version</button>
 </div>
+<div id="lumiere" aria-hidden="true"></div>
 <!-- Barre du haut : marque, message, aide. Rien d'autre, la scène respire. -->
 <header>
-  <h1>PRISME</h1>
+  <h1><span class="marque" aria-hidden="true"></span>PRISME</h1>
   <p id="status" aria-live="polite">Prêt : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté.</p>
   <button id="aide-ouvrir" aria-label="Comment ça marche">?</button>
 </header>
@@ -27,8 +28,10 @@
 <!-- Accueil : feuille du bas, une action principale, deux choix secondaires. -->
 <div id="aide" role="dialog" aria-label="Comment ça marche">
   <div class="poignee" aria-hidden="true"></div>
-  <h2>Tout devient vivant</h2>
+  <p class="surtitre">Studio spatial 4D · sur ton téléphone</p>
+  <h2>Tout devient<br>vivant.</h2>
   <p class="aide-texte">Photo, vidéo, musique, lieu en 3D, PDF : tout est accepté, tout reste sur ton téléphone.</p>
+  <div class="preuves" aria-hidden="true"><span class="preuve">✦ Tout accepté</span><span class="preuve">⌂ Rien n'est envoyé</span><span class="preuve">◐ Hors ligne</span></div>
   <button id="aide-charger" class="gros">📂 Charger — tout est accepté</button>
   <div class="grille">
     <button id="aide-video">🎬 Spectacle vidéo</button>
@@ -56,9 +59,10 @@
 <!-- Bas de l'écran, zone du pouce : le panneau rangé, puis les 8 modules. -->
 <div id="bas">
 <div id="panel">
+<button id="panel-poignee" aria-label="Agrandir ou réduire le panneau" aria-expanded="false"><span aria-hidden="true"></span></button>
 
   <section data-s="capturer">
-    <div class="tete"><h2>📷 Capturer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">01 / 08</span><h2>📷 Capturer</h2>
     <p class="consigne">Charge ce que tu veux, PRISME ouvre le bon endroit tout seul. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p></div>
     <button id="capturer-fichier" class="gros">📂 Charger — tout est accepté</button>
     <button id="capturer-camera" class="plein">📸 Photographier ou filmer</button>
@@ -76,7 +80,7 @@
   </section>
 
   <section data-s="explorer" hidden>
-    <div class="tete"><h2>👀 Explorer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">02 / 08</span><h2>👀 Explorer</h2>
     <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p></div>
     <button id="explorer-charger" class="gros">📂 Charger — tout est accepté</button>
     <div class="grille">
@@ -98,7 +102,7 @@
   </section>
 
   <section data-s="sculpter" hidden>
-    <div class="tete"><h2>🎨 Sculpter</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">03 / 08</span><h2>🎨 Sculpter</h2>
     <p class="consigne">Bouge, regarde le résultat tout de suite.</p></div>
     <button id="surprise" class="gros">🎲 Surprends-moi</button>
     <div class="groupe"><h3>Régler</h3>
@@ -154,14 +158,14 @@
   </section>
 
   <section data-s="animer" hidden>
-    <div class="tete"><h2>🌀 Animer</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">04 / 08</span><h2>🌀 Animer</h2>
     <p class="consigne">Donne vie à ta scène : elle tourne toute seule, doucement.</p></div>
     <button id="animer-spectacle" class="gros">✨ Spectacle en un toucher</button>
     <button id="animer-voyage" class="plein">🌀 Donner vie</button>
   </section>
 
   <section data-s="video" hidden>
-    <div class="tete"><h2>🎬 Vidéo</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">05 / 08</span><h2>🎬 Vidéo</h2>
     <p class="consigne">Ta vidéo devient dessin animé, bande dessinée, peinture, cinéma… en direct.</p></div>
     <button id="video-spectacle" class="gros">✨ Spectacle : avant → dessin animé</button>
     <div class="grille">
@@ -230,7 +234,7 @@
   </section>
 
   <section data-s="temps" hidden>
-    <div class="tete"><h2>⏳ Temps</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">06 / 08</span><h2>⏳ Temps</h2>
     <p class="consigne">La scène naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p></div>
     <button id="temps-lecture" class="gros">▶️ Lecture du temps</button>
     <div class="groupe"><h3>Voyager</h3>
@@ -273,7 +277,7 @@
   </section>
 
   <section data-s="ambiance" hidden>
-    <div class="tete"><h2>🌙 Ambiance</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">07 / 08</span><h2>🌙 Ambiance</h2>
     <p class="consigne">Change le ciel, mets une musique, prépare un métier.</p></div>
     <div class="groupe"><h3>Ciel</h3>
       <div class="grille grille-4">
@@ -303,7 +307,7 @@
   </section>
 
   <section data-s="partager" hidden>
-    <div class="tete"><h2>🔗 Partager</h2>
+    <div class="tete"><span class="numero" aria-hidden="true">08 / 08</span><h2>🔗 Partager</h2>
     <p class="consigne">Envoie ta scène vivante : la personne ouvre le lien, elle entre dedans.</p></div>
     <button id="partager-lien" class="gros">🔗 Partager ma scène vivante</button>
     <button id="copier-lien" class="plein">📋 Copier le lien</button>

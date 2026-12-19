@@ -65,7 +65,7 @@ ok(main.includes('scene.updateMatrixWorld(true)'), 'export : positions à jour')
 // Hors ligne : version neuve à chaque livraison chirurgicale
 ok(/prisme-v1\d/.test(sw), 'hors ligne : cache versionné ' + (sw.match(/prisme-v\d+/) || [])[0]);
 
-ok(html.includes('<body class="aide-ouverte">'), 'premier écran propre même avant le JS');
+ok(html.includes('class="aide-ouverte" data-module="capturer"'), 'premier écran propre même avant le JS');
 ok(!html.includes('aide-ok'), 'aide sans bouton double');
 ok(css.includes('bottom: calc(158px'), 'chargement et erreur au-dessus des modules');
 ok(css.includes('height: 48px'), 'curseurs tactiles 48 px');

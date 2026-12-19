@@ -19,7 +19,13 @@ const SAMPLE_NAME = "le papillon d'exemple, une vraie scène 3D";
 const EXTENSIONS = ['.spz', '.ply', '.splat', '.ksplat', '.sog', '.asog'];
 const TAILLE_MAX = 400 * 1024 * 1024; // 400 Mo : au-delà, le téléphone souffre.
 
-function dire(texte) { statusEl.textContent = texte; }
+function dire(texte) {
+  statusEl.textContent = texte;
+  statusEl.classList.remove('dire-pop');
+  void statusEl.offsetWidth; // relance le petit pouls du message
+  statusEl.classList.add('dire-pop');
+}
+function toucherLeger() { try { navigator.vibrate?.(8); } catch (_) {} }
 
 // ---------- Erreurs claires ----------
 let derniereAction = null;
@@ -305,6 +311,8 @@ let moduleActuel = 'capturer';
 document.querySelectorAll('#modes button').forEach((b) => {
   b.onclick = () => {
     moduleActuel = b.dataset.m;
+    document.body.dataset.module = moduleActuel;
+    toucherLeger();
     $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
     if (moduleActuel !== 'video') window.__prismeCacherVideo?.();
     else window.__prismeRemontrerVideo?.();
@@ -317,6 +325,39 @@ document.querySelectorAll('#modes button').forEach((b) => {
     $('#panel').scrollTop = 0; // chaque module s'ouvre proprement, en haut
   };
 });
+
+// ---------- Feuille du bas : poignée du pouce, deux hauteurs ----------
+// Distillé des feuilles basses des meilleurs éditeurs mobiles : glisser
+// la poignée agrandit le panneau, les 8 modules restent toujours visibles.
+(function brancherPoignee() {
+  const poignee = $('#panel-poignee');
+  const panneau = $('#panel');
+  if (!poignee || !panneau) return;
+  let departY = null, bouge = false;
+  const basculer = () => {
+    const grand = panneau.classList.toggle('grand');
+    poignee.setAttribute('aria-expanded', String(grand));
+    toucherLeger();
+    dire(grand ? 'Panneau agrandi : tout est là, les 8 modules restent en bas.'
+               : 'Panneau réduit : la scène respire, les 8 modules restent en bas.');
+  };
+  poignee.addEventListener('pointerdown', (e) => {
+    departY = e.clientY; bouge = false;
+    poignee.setPointerCapture?.(e.pointerId);
+  });
+  poignee.addEventListener('pointermove', (e) => {
+    if (departY === null) return;
+    const dy = e.clientY - departY;
+    if (Math.abs(dy) > 14) bouge = true;
+    if (dy < -42 && !panneau.classList.contains('grand')) { basculer(); departY = e.clientY; }
+    else if (dy > 42 && panneau.classList.contains('grand')) { basculer(); departY = e.clientY; }
+  });
+  poignee.addEventListener('pointerup', () => {
+    if (!bouge) basculer();
+    departY = null;
+  });
+  poignee.addEventListener('pointercancel', () => { departY = null; });
+})();
 
 // ---------- Regarder ----------
 $('#sample').onclick = () => charger(SAMPLE_URL, SAMPLE_NAME, false);
