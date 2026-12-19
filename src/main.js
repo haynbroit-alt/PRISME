@@ -1,0 +1,42 @@
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {SparkRenderer,SplatMesh} from '@sparkjsdev/spark';
+const $=s=>document.querySelector(s), status=$('#status');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);document.body.appendChild(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050914);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.01,1000);camera.position.set(0,.4,3.2);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;
+scene.add(new SparkRenderer({renderer}));
+const created=new THREE.Group();scene.add(created);
+let splat=null,tour=false,audio=null;
+const SAMPLE='https://sparkjs.dev/assets/splats/butterfly.spz';
+function load(url,name){if(splat){scene.remove(splat);splat.dispose?.();}status.textContent='Chargement réel : '+name;splat=new SplatMesh({url});splat.quaternion.set(1,0,0,0);scene.add(splat);applyScale();status.textContent='Scène réelle : '+name+' — glisse pour tourner, pince pour zoomer.';}
+function applyScale(){if(splat){const v=$('#scale').value/100;splat.scale.set(v,v,v);}}
+function applyFilter(){renderer.domElement.style.filter=`hue-rotate(${$('#hue').value}deg) saturate(${$('#sat').value}%) brightness(${$('#bright').value}%)`;}
+load(SAMPLE,'butterfly.spz (Spark, World Labs)');
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#panel section').forEach(s=>s.hidden=s.dataset.s!==b.dataset.m);});
+$('#sample').onclick=()=>load(SAMPLE,'butterfly.spz (Spark, World Labs)');
+$('#file').onchange=e=>{const f=e.target.files[0];if(f)load(URL.createObjectURL(f),f.name);};
+$('#flip').onclick=()=>{if(splat)splat.rotation.x+=Math.PI;};
+$('#tour').onclick=()=>{tour=!tour;status.textContent=tour?'Voyage cinéma en cours':'Voyage arrêté';};
+$('#full').onclick=()=>document.documentElement.requestFullscreen?.();
+['scale'].forEach(id=>$('#'+id).oninput=applyScale);
+['hue','sat','bright'].forEach(id=>$('#'+id).oninput=applyFilter);
+$('#surprise').onclick=()=>{$('#hue').value=Math.random()*360;$('#sat').value=80+Math.random()*180;$('#bright').value=80+Math.random()*60;applyFilter();status.textContent='Nouvelle lumière tirée au hasard.';};
+$('#reset').onclick=()=>{$('#scale').value=100;$('#hue').value=0;$('#sat').value=100;$('#bright').value=100;applyScale();applyFilter();renderer.domElement.style.filter='';};
+const FX={none:'',grain:'contrast(1.15) sepia(.35)',invert:'invert(1)',thermal:'hue-rotate(180deg) saturate(3) contrast(1.4)',gold:'sepia(.7) saturate(1.6) brightness(1.05)',mono:'grayscale(1) contrast(1.2)'};
+document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{renderer.domElement.style.filter=FX[b.dataset.fx];status.textContent='Effet : '+b.textContent;});
+$('#ring').onclick=()=>{const m=new THREE.Mesh(new THREE.TorusGeometry(1.1,.03,16,120),new THREE.MeshBasicMaterial({color:0xffc766}));m.rotation.x=Math.PI/2.4;created.add(m);};
+$('#sphere').onclick=()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.35,32,32),new THREE.MeshBasicMaterial({color:0x2ee6c8,wireframe:true}));m.position.set(.8,.5,0);created.add(m);};
+$('#stars').onclick=()=>{const n=600,pos=new Float32Array(n*3);for(let i=0;i<n*3;i++)pos[i]=(Math.random()-.5)*14;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));created.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.035})));};
+$('#clearobj').onclick=()=>{created.clear();status.textContent='Créations effacées, la vraie scène reste.';};
+$('#addtext').onclick=()=>{const t=$('#text').value.trim()||'PRISME';const c=document.createElement('canvas');c.width=1024;c.height=256;const x=c.getContext('2d');x.font='bold 120px sans-serif';x.textAlign='center';x.fillStyle='#ffc766';x.fillText(t,512,160);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true}));sp.scale.set(2.4,.6,1);sp.position.set(0,1,0);created.add(sp);};
+const SKY={aube:0x2a1a3a,midi:0x87b5d9,crepuscule:0x3a1630,nuit:0x050914};
+document.querySelectorAll('[data-sky]').forEach(b=>b.onclick=()=>{scene.background=new THREE.Color(SKY[b.dataset.sky]);status.textContent='Ciel : '+b.textContent;});
+$('#sound').onclick=()=>{if(audio){audio.close();audio=null;status.textContent='Musique arrêtée';return;}audio=new AudioContext();const g=audio.createGain();g.gain.value=.06;g.connect(audio.destination);[220,277,330,440].forEach((f,i)=>{const o=audio.createOscillator();o.type='sine';o.frequency.value=f;const p=audio.createStereoPanner();p.pan.value=-.6+i*.4;o.connect(p).connect(g);o.start();});status.textContent='Musique générée en direct, casque conseillé.';};
+$('#photo').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.href=renderer.domElement.toDataURL('image/png');a.download='prisme.png';a.click();status.textContent='Photo exportée.';};
+$('#record').onclick=()=>{const rec=new MediaRecorder(renderer.domElement.captureStream(30),{mimeType:'video/webm'});const ch=[];rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(ch,{type:'video/webm'}));a.download='prisme.webm';a.click();};rec.start();status.textContent='Enregistrement 6 secondes…';setTimeout(()=>rec.stop(),6000);};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+renderer.setAnimationLoop(t=>{if(tour){const a=t/2500;camera.position.set(Math.sin(a)*3.2,.6+Math.sin(t/900)*.3,Math.cos(a)*3.2);camera.lookAt(0,0,0);}created.rotation.y=t/20000;controls.update();renderer.render(scene,camera);});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
