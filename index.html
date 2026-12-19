@@ -57,6 +57,7 @@
   <button data-m="parler" aria-pressed="false">🗣️ Parler + Dessiner</button>
   <button data-m="modeles" aria-pressed="false">🏪 Modèles métier</button>
   <button data-m="partager" aria-pressed="false">🔗 Partager + Vendre</button>
+  <button data-m="video" aria-pressed="false">🎬 Vidéo → Dessin animé</button>
   <button data-m="exporter" aria-pressed="false">📸 Garder</button>
 </nav>
 
@@ -170,6 +171,45 @@
       <p>Prix proposé, à valider par Lhassan avant toute vente : <b>250 à 450 €</b> selon la taille du lieu. Les prestataires classiques de visite virtuelle facturent souvent 349 à 490 € pour 150 à 300 m², plus un hébergement mensuel (sources du rapport RELIEF).</p>
       <button id="copier-offre">📋 Copier le message client</button>
     </details>
+  </section>
+
+  <section data-s="video" hidden>
+    <p class="consigne">Prends une vidéo, PRISME la transforme en direct : dessin animé, bande dessinée, peinture, cinéma…</p>
+    <label class="btn gros">📂 Charger ma vidéo
+      <input id="video-fichier" type="file" accept="video/*">
+    </label>
+    <button id="video-exemple" class="gros">🐰 Exemple libre : un film en dessin animé</button>
+    <label class="texte-label">Ou colle un lien vidéo direct (.mp4 / .webm)
+      <input id="video-lien" maxlength="500" placeholder="https://…/ma-video.mp4">
+    </label>
+    <button id="video-lien-ok">🔗 Ouvrir ce lien</button>
+    <p class="petit">YouTube, TikTok, Instagram : ils bloquent la transformation directe, et PRISME ne contourne pas leurs règles. Solution légale et gratuite : si c'est TA vidéo, télécharge-la depuis l'application (bouton Télécharger), puis « Charger ma vidéo ». Ton fichier reste sur ton téléphone, rien n'est envoyé.</p>
+    <button data-veffet="dessin" aria-pressed="true">🎨 Dessin animé</button>
+    <button data-veffet="bd" aria-pressed="false">💬 Bande dessinée</button>
+    <button data-veffet="peinture" aria-pressed="false">🖼️ Peinture</button>
+    <button data-veffet="cinema" aria-pressed="false">🎞️ Noir et blanc cinéma</button>
+    <button data-veffet="doree" aria-pressed="false">🌇 Nuit dorée</button>
+    <button data-veffet="thermique" aria-pressed="false">🌡️ Thermique</button>
+    <button data-veffet="pixel" aria-pressed="false">👾 Pixel</button>
+    <button data-veffet="miroir" aria-pressed="false">🪞 Miroir</button>
+    <button data-veffet="kaleido" aria-pressed="false">🔮 Kaléidoscope</button>
+    <button data-veffet="normal" aria-pressed="false">Aucun effet</button>
+    <button id="video-lecture" class="gros">⏸️ Pause</button>
+    <label>Avancer dans la vidéo <span id="video-temps"></span>
+      <input id="video-curseur" type="range" min="0" max="100" value="0"></label>
+    <label>Vitesse <span id="video-vitesse-v">normale</span>
+      <input id="video-vitesse" type="range" min="25" max="300" value="100"></label>
+    <button id="video-boucle" aria-pressed="true">🔁 Boucle</button>
+    <label class="texte-label">Texte qui flotte sur la vidéo
+      <input id="video-texte-input" maxlength="40" placeholder="Exemple : Montpellier en dessin animé">
+    </label>
+    <button id="video-texte-ok">✍️ Poser mon texte</button>
+    <button id="video-musique">🎵 Musique générée</button>
+    <button id="video-dans-scene" class="gros">🌌 Mettre ma vidéo dans la scène 3D</button>
+    <button id="video-photo" class="gros">📸 Photo de l'image transformée</button>
+    <button id="video-export" class="gros">🎥 Exporter ma vidéo transformée (6 s)</button>
+    <button id="video-retour">↩️ Retour à la scène 3D</button>
+    <p class="petit">Export : MP4 si ton navigateur le permet, sinon WebM (lu partout sur Android) — PRISME te dit lequel. Exemple : Big Buck Bunny, Blender Foundation, licence CC-BY, via Wikimedia.</p>
   </section>
 
   <section data-s="exporter" hidden>
