@@ -1,0 +1,15 @@
+[package]
+name = "prisme-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Cœur partagé PRISME : scène, temps, export. Aucune dépense, local d'abord."
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+# Versions du document, vérifiées le 2026-12-19 : wgpu 31.0.1 existe
+# (docs.rs, 2026-12-05). UniFFI à confirmer au premier build natif.
+wgpu = "31.0.1"
+uniffi = { version = "0.32", features = ["cli"] }

@@ -4,13 +4,16 @@
 // et prend la main proprement. Les fichiers numérotés (moteur, styles) sont
 // gardés et réutilisés. Les vidéos en flux et les fichiers de l'utilisateur
 // ne sont jamais gardés.
-const CACHE = 'prisme-v6';
+const CACHE = 'prisme-v7';
 const COQUILLE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE)
-      .then((c) => Promise.allSettled(COQUILLE.map((u) => c.add(u))))
+    caches.open(CACHE).then(async (c) => {
+        let liste = COQUILLE;
+        try { liste = [...new Set([...COQUILLE, ...(await (await fetch('./precache.json')).json())])]; } catch (_) {}
+        await Promise.allSettled(liste.map((u) => c.add(u)));
+      })
       .then(() => self.skipWaiting()));
 });
 

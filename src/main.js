@@ -9,6 +9,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // premier besoin : démarrage léger même avec un wifi lent.
 import './video.js';
 import './matiere4d.js';
+import { exportGaussianSplattingGlb, validerGlb } from './export/glbGaussianExporter.js';
+import { garderLocal } from './stockage-local.js';
 
 const $ = (s) => document.querySelector(s);
 const statusEl = $('#status');
@@ -206,6 +208,36 @@ async function charger(url, nom, estFichierUtilisateur) {
   cacherChargement();
   dire('Prêt : ' + nom + '. Glisse pour tourner, pince pour zoomer.');
 }
+
+
+// Export fichier 3D universel (.glb) : points réels de la scène visible.
+document.querySelector('#export-3d').onclick = async () => {
+  const positions = [], colors = [];
+  scene.traverse((o) => {
+    if (!o.isPoints || !o.visible) return;
+    let p = o; while (p) { if (!p.visible) return; p = p.parent; }
+    const pa = o.geometry.attributes.position, ca = o.geometry.attributes.color;
+    const v = new THREE.Vector3(), c = new THREE.Color();
+    for (let i = 0; i < pa.count; i++) {
+      v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      positions.push(v.x, v.y, v.z);
+      if (ca) { c.fromBufferAttribute(ca, i); colors.push(c.r, c.g, c.b); }
+      else colors.push(1, 0.85, 0.5);
+    }
+  });
+  if (!positions.length) { dire('Charge une photo ou une scène, puis enregistre ton fichier 3D.'); return; }
+  const { bytes, stats } = exportGaussianSplattingGlb(
+    { count: positions.length / 3, positions: new Float32Array(positions), colors: new Float32Array(colors) });
+  validerGlb(bytes);
+  const nom = 'prisme-scene.glb';
+  const ou = await garderLocal(nom, bytes).catch(() => null);
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'model/gltf-binary' }));
+  const a = document.createElement('a'); a.href = url; a.download = nom; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  dire('Fichier 3D universel enregistré : ' + stats.splatCount.toLocaleString('fr') +
+    ' points de lumière, ' + Math.round(stats.byteLength / 1024) + ' Ko' +
+    (ou ? ', copie gardée sur ton téléphone.' : '.'));
+};
 
 // ---------- Onglets ----------
 let moduleActuel = 'capturer';
