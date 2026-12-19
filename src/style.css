@@ -131,3 +131,13 @@ body.presentation #panel { display: none; }
 #video-texte { z-index: 2; pointer-events: none; }
 #video-toile[hidden], #video-texte[hidden] { display: none; }
 body.mode-video header { display: none; }
+
+/* Dossier PRISME UX : action principale ≥64 dans les 40 % inférieurs, secondaires ≥48, écart ≥12 */
+#panel { height: 40dvh; }
+#modes { bottom: calc(40dvh + 16px + env(safe-area-inset-bottom)); gap: 12px; }
+#modes button { min-height: 64px; }
+#panel section { gap: 12px; }
+button, .btn { min-height: 48px; }
+button.gros, .btn.gros { min-height: 64px; }
+#aide button { width: 100%; margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
