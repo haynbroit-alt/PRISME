@@ -5,10 +5,8 @@
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { SparkRenderer, SplatMesh } from '@sparkjsdev/spark';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+// Le moteur de lieu 3D et les lecteurs d'objets ne se chargent qu'au
+// premier besoin : démarrage léger même avec un wifi lent.
 import './video.js';
 import './matiere4d.js';
 
@@ -38,11 +36,11 @@ $('#erreur-reessayer').onclick = () => {
 // ---------- Aide du premier écran ----------
 function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
 $('#aide-ok').onclick = () => { $('#aide').hidden = true; ouvrirModule('capturer'); };
-$('#aide-exemple').onclick = () => { $('#aide').hidden = true; ouvrirModule('explorer'); };
+$('#aide-exemple').onclick = () => { $('#aide').hidden = true; ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
 $('#aide-video').onclick = () => { $('#aide').hidden = true; ouvrirModule('video'); };
 // Le bouton « Charger » unique est branché plus bas : il accepte tout.
 $('#animer-voyage').onclick = () => $('#tour').click();
-$('#animer-presentation').onclick = () => $('#presentation').click();
+$('#animer-spectacle').onclick = () => spectacle();
 // Local d'abord : garder l'application sur le téléphone, mode avion après la 1re ouverture.
 navigator.storage?.persist?.().catch(()=>{});
 addEventListener('offline',()=>dire('Sans Internet : PRISME continue sur ton téléphone.'));
@@ -55,7 +53,9 @@ try {
   montrerErreur("Ton téléphone n'a pas pu démarrer la 3D. Essaie de fermer les autres applications, puis recharge la page.");
   throw e;
 }
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+const telephoneFaible = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+let ratioPixels = Math.min(window.devicePixelRatio || 1, telephoneFaible ? 1.25 : 1.5);
+renderer.setPixelRatio(ratioPixels);
 renderer.setSize(innerWidth, innerHeight);
 renderer.domElement.className = 'scene';
 document.body.appendChild(renderer.domElement);
@@ -68,10 +68,46 @@ camera.position.set(0, 0.4, 3.2);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-scene.add(new SparkRenderer({ renderer }));
+let SplatMesh = null;
+async function assurerMoteurLieu() {
+  if (SplatMesh) return;
+  const m = await import('@sparkjsdev/spark');
+  SplatMesh = m.SplatMesh;
+  scene.add(new m.SparkRenderer({ renderer }));
+}
 
 const creations = new THREE.Group();
 scene.add(creations);
+// Constellation de naissance : un spectacle immédiat, zéro téléchargement.
+// La scène d'exemple (4 Mo) ne se charge plus toute seule : wifi lent et
+// batterie respectés, première création possible tout de suite.
+const constellation = (() => {
+  const n = 4200, pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  const or = new THREE.Color(0xffc766), turquoise = new THREE.Color(0x2ee6c8), rose = new THREE.Color(0xff5d8f);
+  for (let i = 0; i < n; i++) {
+    const bras = i % 3, rayon = Math.pow(Math.random(), 0.65) * 2.6;
+    const angle = bras * (Math.PI * 2 / 3) + rayon * 1.9 + (Math.random() - 0.5) * 0.35;
+    pos[i * 3] = Math.cos(angle) * rayon;
+    pos[i * 3 + 1] = (Math.random() - 0.5) * 0.55 * (1 - rayon / 3.2);
+    pos[i * 3 + 2] = Math.sin(angle) * rayon;
+    const c = rayon < 0.8 ? or : (Math.random() < 0.72 ? turquoise : rose);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const groupe = new THREE.Group();
+  groupe.add(new THREE.Points(geo, new THREE.PointsMaterial({
+    size: 0.03, vertexColors: true, transparent: true, opacity: 0.95, depthWrite: false })));
+  const anneau = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.012, 10, 160),
+    new THREE.MeshBasicMaterial({ color: 0xffc766, transparent: true, opacity: 0.8 }));
+  anneau.rotation.x = Math.PI / 2.35;
+  groupe.add(anneau);
+  groupe.rotation.x = 0.42;
+  scene.add(groupe);
+  return groupe;
+})();
+const mouvementReduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 window.__prismeScene = { scene, camera, controls, creations, renderer };
 
 renderer.domElement.addEventListener('webglcontextlost', (e) => {
@@ -115,6 +151,13 @@ function cadrer(mesh) {
 async function charger(url, nom, estFichierUtilisateur) {
   const numero = ++chargementEnCours;
   montrerChargement(nom);
+  try { await assurerMoteurLieu(); } catch (_) {
+    cacherChargement();
+    montrerErreur("Le moteur de lieu 3D n'est pas arrivé, c'est sûrement ton wifi. Réessaie, ou charge une photo : elle marche tout de suite.",
+      () => charger(url, nom, estFichierUtilisateur));
+    return;
+  }
+  if (numero !== chargementEnCours) return;
   dire('Chargement de ' + nom + '…');
   const nouveau = new SplatMesh({
     url,
@@ -148,6 +191,7 @@ async function charger(url, nom, estFichierUtilisateur) {
   if (modeleCharge) modeleCharge.visible = false;
   if (photoVivante) photoVivante.visible = false;
   splat = nouveau;
+  constellation.visible = false;
   scene.add(splat);
   appliquerTaille();
   appliquerTemps();
@@ -171,7 +215,6 @@ document.querySelectorAll('#modes button').forEach((b) => {
 
 // ---------- Regarder ----------
 $('#sample').onclick = () => charger(SAMPLE_URL, SAMPLE_NAME, false);
-lireLienScene();
 
 // Chargement de fichier : voir « Charger — tout est accepté » plus bas.
 
@@ -255,12 +298,13 @@ $('#reset').onclick = () => {
 function ajouterObjet(objet, message) {
   if (creations.children.length >= 30) {
     dire("Tu as déjà beaucoup de créations. Efface-les pour recommencer.");
-    return;
+    return false;
   }
   objet.userData.naissance = tempsActuel;
   objet.userData.positionDepart = objet.position.clone();
   creations.add(objet);
-  dire(message);
+  if (message) dire(message);
+  return true;
 }
 $('#ring').onclick = () => {
   const m = new THREE.Mesh(
@@ -268,14 +312,14 @@ $('#ring').onclick = () => {
     new THREE.MeshBasicMaterial({ color: 0xffc766 }));
   m.rotation.x = Math.PI / 2.4;
   m.position.copy(controls.target);
-  creationsNoms.push('anneau'); ajouterObjet(m, 'Anneau de lumière posé. Tourne autour !');
+  if (ajouterObjet(m, 'Anneau de lumière posé. Tourne autour !')) creationsNoms.push('anneau');
 };
 $('#sphere').onclick = () => {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(0.35, 32, 32),
     new THREE.MeshBasicMaterial({ color: 0x2ee6c8, wireframe: true }));
   m.position.copy(controls.target).add(new THREE.Vector3(0.8, 0.5, 0));
-  creationsNoms.push('sphere'); ajouterObjet(m, 'Boule magique posée.');
+  if (ajouterObjet(m, 'Boule magique posée.')) creationsNoms.push('sphere');
 };
 $('#stars').onclick = () => {
   const n = 600;
@@ -285,7 +329,7 @@ $('#stars').onclick = () => {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.035 }));
   p.position.copy(controls.target);
-  creationsNoms.push('etoiles'); ajouterObjet(p, "Pluie d'étoiles posée.");
+  if (ajouterObjet(p, "Pluie d'étoiles posée.")) creationsNoms.push('etoiles');
 };
 $('#addtext').onclick = () => {
   const texte = ($('#text').value || '').trim() || 'PRISME';
@@ -308,12 +352,16 @@ $('#addtext').onclick = () => {
   sp.position.copy(controls.target).add(new THREE.Vector3(0, 1, 0));
   ajouterObjet(sp, 'Ton mot « ' + texte + ' » est dans la scène.');
 };
-$('#clearobj').onclick = () => {
-  creations.children.slice().forEach((o) => {
-    o.geometry?.dispose?.();
-    if (o.material) { o.material.map?.dispose?.(); o.material.dispose?.(); }
-    creations.remove(o);
+function liberer(o) {
+  o.traverse?.((x) => {
+    x.geometry?.dispose?.();
+    if (x.material) { x.material.map?.dispose?.(); x.material.dispose?.(); }
   });
+}
+$('#clearobj').onclick = () => {
+  creations.children.slice().forEach((o) => { liberer(o); creations.remove(o); });
+  creationsNoms = [];
+  if (photoVivante && !photoVivante.parent) photoVivante = null;
   dire('Tes créations sont effacées. La vraie scène reste.');
 };
 
@@ -508,8 +556,7 @@ let creationsNoms = [];
 
 function poserCreation(nom, objet, message) {
   objet.userData.nomCreation = nom;
-  creationsNoms.push(nom);
-  ajouterObjet(objet, message);
+  if (ajouterObjet(objet, message)) creationsNoms.push(nom);
 }
 function faireAnneau() { $('#ring').click(); }
 function faireEtoiles() { $('#stars').click(); }
@@ -559,6 +606,8 @@ $('#annuler').onclick = () => {
   const dernier = creations.children[creations.children.length - 1];
   if (!dernier) { dire('Rien à annuler.'); return; }
   creations.remove(dernier);
+  liberer(dernier);
+  if (dernier === photoVivante) photoVivante = null;
   creationsNoms.pop();
   dire('Dernière création enlevée.');
 };
@@ -698,6 +747,14 @@ document.querySelectorAll('[data-modele]').forEach((b) => {
     dire(m.dit);
   };
 });
+function spectacle() {
+  choisirCiel('crepuscule');
+  faireEtoiles(); faireAnneau();
+  if (!voyage) $('#tour').click();
+  if (!tempsLecture) $('#temps-lecture').click();
+  if (!audio) $('#sound').click();
+  dire('✨ Spectacle : ciel du soir, étoiles, anneau de lumière, le temps qui passe et la musique douce. Tourne autour, filme 6 secondes dans Partager.');
+}
 $('#presentation').onclick = () => {
   document.body.classList.add('presentation');
   if (!voyage) $('#tour').click();
@@ -798,8 +855,7 @@ window.__prismeVideoDansScene = (videoEl) => {
     new THREE.PlaneGeometry(2.4, 2.4 / ratio),
     new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }));
   ecran.position.copy(controls.target).add(new THREE.Vector3(0, 0.4, 0));
-  creationsNoms.push('video');
-  ajouterObjet(ecran, 'Ta vidéo est dans la scène 3D.');
+  if (ajouterObjet(ecran, 'Ta vidéo est dans la scène 3D.')) creationsNoms.push('video');
   videoEl.play().catch(() => {});
 };
 
@@ -914,6 +970,7 @@ function photoEnRelief(img, nom) {
   }
   if (splat) splat.visible = false;
   if (modeleCharge) modeleCharge.visible = false;
+  constellation.visible = false;
   groupe.position.copy(controls.target);
   photoVivante = groupe;
   poserCreation('photo', groupe, '');
@@ -1104,6 +1161,7 @@ function montrerObjet3d(objet, nom, animations) {
   groupe.position.copy(controls.target);
   scene.add(groupe);
   modeleCharge = groupe;
+  constellation.visible = false;
   if (splat) splat.visible = false;
   if (photoVivante) photoVivante.visible = false;
   melangeurAnim = null;
@@ -1115,21 +1173,26 @@ function montrerObjet3d(objet, nom, animations) {
   ouvrirModule('explorer');
   dire('Ton objet 3D « ' + nom + ' » est là. Glisse pour tourner, pince pour zoomer.');
 }
-function chargerObjet3d(src, nom) {
+async function chargerObjet3d(src, nom) {
   const ext = extension(nom);
   const echec = () => fichierInconnu(nom, 'Je n\'ai pas pu ouvrir cet objet 3D ici.');
-  if (ext === 'obj') {
-    new OBJLoader().load(src, (o) => montrerObjet3d(o, nom), undefined, echec);
-  } else if (ext === 'stl') {
-    new STLLoader().load(src, (geo) => {
-      geo.computeVertexNormals();
-      montrerObjet3d(new THREE.Mesh(geo,
-        new THREE.MeshNormalMaterial()), nom);
-    }, undefined, echec);
-  } else {
-    new GLTFLoader().load(src,
-      (g) => montrerObjet3d(g.scene, nom, g.animations), undefined, echec);
-  }
+  try {
+    if (ext === 'obj') {
+      const { OBJLoader } = await import('three/addons/loaders/OBJLoader.js');
+      new OBJLoader().load(src, (o) => montrerObjet3d(o, nom), undefined, echec);
+    } else if (ext === 'stl') {
+      const { STLLoader } = await import('three/addons/loaders/STLLoader.js');
+      new STLLoader().load(src, (geo) => {
+        geo.computeVertexNormals();
+        montrerObjet3d(new THREE.Mesh(geo,
+          new THREE.MeshNormalMaterial()), nom);
+      }, undefined, echec);
+    } else {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+      new GLTFLoader().load(src,
+        (g) => montrerObjet3d(g.scene, nom, g.animations), undefined, echec);
+    }
+  } catch (_) { echec(); }
 }
 
 // ----- Fichier inconnu : jamais un refus sec, toujours quelque chose -----
@@ -1240,6 +1303,12 @@ function ouvrirChargeur() { $('#aide').hidden = true; entreeTout.click(); }
   const b = document.getElementById(id);
   if (b) b.onclick = ouvrirChargeur;
 });
+$('#capturer-camera').onclick = () => { $('#aide').hidden = true; $('#camera-fichier').click(); };
+$('#camera-fichier').onchange = async (e) => {
+  const f = e.target.files?.[0];
+  e.target.value = '';
+  if (f) await routerFichier(f);
+};
 entreeTout.onchange = async (e) => {
   const fichiers = [...(e.target.files || [])];
   e.target.value = '';
@@ -1287,6 +1356,7 @@ addEventListener('resize', () => {
 });
 const horloge = new THREE.Clock();
 let dernierInstant = 0;
+let lenteur = 0;
 renderer.setAnimationLoop(() => {
   const t = horloge.getElapsedTime();
   const delta = Math.min(t - dernierInstant, 0.1);
@@ -1308,6 +1378,17 @@ renderer.setAnimationLoop(() => {
     controls.update();
   }
   creations.rotation.y = Math.sin(t / 6) * 0.04;
+  if (constellation.visible && !mouvementReduit) constellation.rotation.y = t * 0.07;
+  // Batterie : si le téléphone rame, on baisse la finesse tout seul.
+  if (delta > 0.045 && ratioPixels > 1) {
+    lenteur += delta;
+    if (lenteur > 2.5) {
+      lenteur = 0;
+      ratioPixels = Math.max(1, ratioPixels - 0.25);
+      renderer.setPixelRatio(ratioPixels);
+      dire('Je baisse un peu la finesse pour garder ton téléphone fluide et ta batterie.');
+    }
+  } else lenteur = Math.max(0, lenteur - delta);
   if (melangeurAnim) melangeurAnim.update(delta);
   if (photoVivante && photoVivante.visible) {
     photoVivante.rotation.y = Math.sin(t / 3) * (0.16 + niveauMusique * 0.5);
@@ -1332,5 +1413,7 @@ if ('serviceWorker' in navigator) {
 }
 
 appliquerFiltre();
-charger(SAMPLE_URL, SAMPLE_NAME, false);
 lireLienScene();
+if (!location.hash.includes('#scene=')) {
+  dire('Prêt tout de suite, sans attendre le wifi : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté. Ou touche « Essayer un lieu prêt à explorer ».');
+}

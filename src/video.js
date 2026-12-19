@@ -136,8 +136,9 @@ function initGL() {
 const EFFETS = { normal: 0, dessin: 1, bd: 2, peinture: 3, cinema: 4, doree: 5, thermique: 6, pixel: 7, miroir: 8, kaleido: 9 };
 let ratioFilm = 16 / 9;
 
+let boucleDessin = false;
 function dessiner() {
-  if (toile.hidden) return;
+  if (toile.hidden) { boucleDessin = false; return; }
   requestAnimationFrame(dessiner);
   if (!gl || video.readyState < 2) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -184,11 +185,12 @@ function montrerVideo(nom) {
   toileTexte.hidden = !texteFlottant;
   document.body.classList.add('mode-video');
   video.play().catch(() => dire('Touche ▶️ Lecture pour démarrer la vidéo.'));
-  dessiner();
+  if (!boucleDessin) { boucleDessin = true; dessiner(); }
   dire(nom + ' — choisis un effet : dessin animé, bande dessinée, peinture…');
 }
 window.__prismeCacherVideo = () => cacherVideo();
 function cacherVideo() {
+  if (toile.hidden) return;
   video.pause();
   toile.hidden = true;
   toileTexte.hidden = true;
@@ -354,7 +356,20 @@ $('#video-export').onclick = (e) => {
   const type = types.find((t) => MediaRecorder.isTypeSupported(t));
   if (!type) { dire("Aucun format vidéo connu ici. Prends une photo à la place."); return; }
   const ext = type.includes('mp4') ? 'mp4' : 'webm';
-  const flux = toile.captureStream(30);
+  const toileExport = document.createElement('canvas');
+  toileExport.width = toile.width; toileExport.height = toile.height;
+  const peindreExport = () => {
+    const x = toileExport.getContext('2d');
+    x.drawImage(toile, 0, 0);
+    if (texteFlottant && !toileTexte.hidden) x.drawImage(toileTexte, 0, 0, toileExport.width, toileExport.height);
+    x.font = 'bold ' + Math.max(24, Math.round(toileExport.width * 0.03)) + 'px sans-serif';
+    x.textAlign = 'right'; x.shadowColor = '#000'; x.shadowBlur = 10;
+    x.fillStyle = '#ffc766';
+    x.fillText('PRISME', toileExport.width - 24, toileExport.height - 24);
+  };
+  peindreExport();
+  const minuteurExport = setInterval(peindreExport, 33);
+  const flux = toileExport.captureStream(30);
   // Le son : celui de la vidéo si le navigateur le donne, plus la musique générée.
   try {
     const sonVideo = video.captureStream ? video.captureStream() : null;
@@ -366,6 +381,7 @@ $('#video-export').onclick = (e) => {
   rec.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
   const bouton = e.currentTarget;
   rec.onstop = async () => {
+    clearInterval(minuteurExport);
     exportEnCours = false;
     bouton.disabled = false;
     bouton.textContent = '🎥 Enregistrer ma vidéo transformée (6 s)';

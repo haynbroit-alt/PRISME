@@ -133,9 +133,11 @@ body.presentation #panel { display: none; }
 body.mode-video header { display: none; }
 
 /* Dossier PRISME UX : action principale ≥64 dans les 40 % inférieurs, secondaires ≥48, écart ≥12 */
-#panel { height: 40dvh; }
-#modes { bottom: calc(40dvh + 16px + env(safe-area-inset-bottom)); gap: 12px; }
-#modes button { min-height: 64px; }
+#panel { height: 34dvh; }
+#modes { bottom: calc(34dvh + 16px + env(safe-area-inset-bottom)); gap: 12px; }
+#modes button { min-height: 56px; }
+#aide { top: 10%; max-height: 82dvh; overflow-y: auto; }
+@media (max-height: 640px) { header p { display: none; } header h1 { font-size: 22px; } }
 #panel section { gap: 12px; }
 button, .btn { min-height: 48px; }
 button.gros, .btn.gros { min-height: 64px; }

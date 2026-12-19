@@ -54,8 +54,8 @@ function assurerGroupe() {
   if (!groupe) {
     groupe = new THREE.Group();
     groupe.position.copy(s.controls.target);
-    s.creations.add(groupe);
   }
+  if (!groupe.parent) s.creations.add(groupe);
   return true;
 }
 
@@ -73,8 +73,11 @@ function capturerCouche() {
   }
   const cols = Math.floor(LARGEUR / PAS), lignes = Math.floor(HAUTEUR / PAS);
   const n = cols * lignes;
-  const positions = new Float32Array(n * 3);
-  const couleurs = new Float32Array(n * 3);
+  // Réserve de couches : on réécrit dans les mêmes tampons, zéro déchet
+  // mémoire toutes les 130 ms, le téléphone respire.
+  let couche = couches.length >= COUCHES_MAX ? couches.shift() : null;
+  const positions = couche ? couche.points.geometry.attributes.position.array : new Float32Array(n * 3);
+  const couleurs = couche ? couche.points.geometry.attributes.color.array : new Float32Array(n * 3);
   const luminance = new Float32Array(n);
   let i = 0;
   for (let y = 0; y < lignes; y++) {
@@ -97,21 +100,22 @@ function capturerCouche() {
     }
   }
   imagePrecedente = luminance;
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
-  const mat = new THREE.PointsMaterial({
-    size: taillePoints, vertexColors: true, transparent: true, opacity: 1,
-    depthWrite: false,
-  });
-  const points = new THREE.Points(geo, mat);
-  groupe.add(points);
-  couches.push({ points, naissance: performance.now() });
-  while (couches.length > COUCHES_MAX) {
-    const vieille = couches.shift();
-    groupe.remove(vieille.points);
-    vieille.points.geometry.dispose();
-    vieille.points.material.dispose();
+  if (couche) {
+    couche.points.geometry.attributes.position.needsUpdate = true;
+    couche.points.geometry.attributes.color.needsUpdate = true;
+    couche.naissance = performance.now();
+    couches.push(couche);
+  } else {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(couleurs, 3));
+    const mat = new THREE.PointsMaterial({
+      size: taillePoints, vertexColors: true, transparent: true, opacity: 1,
+      depthWrite: false,
+    });
+    const points = new THREE.Points(geo, mat);
+    groupe.add(points);
+    couches.push({ points, naissance: performance.now() });
   }
   placerCouches();
 }

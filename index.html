@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#050914">
 <meta name="description" content="PRISME : filme un lieu avec ton téléphone, il devient une vraie scène 3D où tu peux tourner, créer et partager.">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
 <title>PRISME — Ton lieu devient 3D</title>
@@ -59,6 +61,7 @@
   <section data-s="capturer">
     <p class="consigne">Charge tout ce que tu veux : photo, vidéo, musique, lieu en 3D, PDF, texte. PRISME ouvre le bon endroit tout seul. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p>
     <button id="capturer-fichier" class="gros">📂 Charger — tout est accepté</button>
+    <button id="capturer-camera" class="gros">📸 Photographier ou filmer avec mon téléphone</button>
     <label class="texte-label">Ou colle un lien
       <input id="tout-lien" maxlength="600" placeholder="Colle le lien d'une photo, d'une vidéo, d'une musique…">
     </label>
@@ -71,8 +74,8 @@
   </section>
   <section data-s="animer" hidden>
     <p class="consigne">Donne vie à ta scène : elle tourne toute seule, doucement.</p>
-    <button id="animer-voyage" class="gros">🌀 Donner vie</button>
-    <button id="animer-presentation">🎬 Montrer sans boutons</button>
+    <button id="animer-spectacle" class="gros">✨ Spectacle en un toucher</button>
+    <button id="animer-voyage">🌀 Donner vie</button>
   </section>
   <section data-s="temps" hidden>
     <p class="consigne">Le temps fait vivre la scène. Elle naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p>
@@ -179,7 +182,7 @@
     <div id="galerie" aria-label="Tes photos gardées"></div>
     <details>
       <summary>💼 Montrer à un client</summary>
-      <p><b>Vitrine 3D vivante de votre lieu</b> : je filme votre boutique, votre hôtel ou votre restaurant avec un téléphone, je le transforme en scène 3D navigable au doigt, avec une vidéo verticale pour vos réseaux. Lien à mettre sur votre site, votre fiche Google et vos réseaux. Sans caméra à 4 000 €, sans abonnement forcé.</p>
+      <p><b>Vitrine 3D vivante de votre lieu</b> : je filme votre boutique, votre hôtel ou votre restaurant avec un téléphone, je le transforme en scène 3D navigable au doigt, avec une vidéo verticale pour vos réseaux. Lien à mettre sur votre site, votre fiche Google et vos réseaux. Sans abonnement forcé.</p>
       <p>Aucun prix n'est activé : le prix sera décidé par le fondateur avant toute vente.</p>
       <button id="copier-offre">📋 Copier le message</button>
     </details>
@@ -247,23 +250,14 @@
     <p class="consigne">Garde une image de ce que tu vois.</p>
     <button id="photo" class="gros">📸 Prendre une photo</button>
     <button id="record" class="gros">🎥 Filmer 6 secondes</button>
-    <details>
-      <summary>Comment filmer mon vrai lieu ? (gratuit)</summary>
-      <ol>
-        <li>Installe <b>KIRI Engine</b>, c'est gratuit.</li>
-        <li>Choisis un lieu avec beaucoup de lumière.</li>
-        <li>Marche lentement autour, en arc, pendant 2 à 4 minutes. Filme tout, sans trou.</li>
-        <li>Dans KIRI, crée le modèle 3D et enregistre le fichier 3D.</li>
-        <li>Reviens ici, touche « Charger — tout est accepté », choisis ton fichier. Il reste sur ton téléphone, rien n'est envoyé.</li>
-      </ol>
-      <p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
-    </details>
+<p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
   </section>
 
-  <p id="status" aria-live="polite">Je prépare la scène…</p>
+  <p id="status" aria-live="polite">Prêt tout de suite : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté.</p>
 </div>
 
 <input id="tout-fichier" type="file" multiple hidden>
+<input id="camera-fichier" type="file" accept="image/*,video/*" capture="environment" hidden>
 <noscript><p class="noscript">PRISME a besoin de JavaScript pour afficher la 3D. Active-le dans ton navigateur, puis recharge la page.</p></noscript>
 <script>
   window.__prismePret = false;
