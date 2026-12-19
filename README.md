@@ -1,1 +1,60 @@
-# PRISME
+# PRISME — Studio spatial vivant 4D
+
+Application smartphone créative d'avant-garde, au-delà de RELIEF : capturer un lieu réel, le sculpter, l'animer, l'habiller de lumière et de son, l'exporter. Liberté totale, simplicité totale : gros boutons, français simple, une action par écran.
+
+## État réel (prouvé)
+
+- **PWA compagnon fonctionnelle** (ce dépôt, racine) : vraie scène Gaussian Splatting chargée au démarrage (`butterfly.spz`, asset officiel Spark/World Labs), chargement de ton propre fichier `.spz/.ply/.splat/.ksplat/.sog` depuis le téléphone (jamais envoyé), navigation au doigt.
+- **Explorer** : voyage cinéma, plein écran, retournement vertical.
+- **Sculpter** : taille, teinte, saturation, lumière, Surprends-moi, tout remettre.
+- **Effets** : grain cinéma, inversion, thermique, nuit dorée, noir et blanc.
+- **Créer** : anneau de lumière, sphère, étoiles, texte flottant — signalés comme créations ajoutées, jamais comme le lieu réel.
+- **Ambiance** : ciels aube/midi/crépuscule/nuit, musique générée en direct dans le navigateur.
+- **Exporter** : photo PNG, vidéo WebM 6 secondes, guide capture Seeker/KIRI intégré.
+- Moteur : Spark 2.4.0 (MIT, World Labs) + Three.js 0.180 (MIT) + Vite 6 (MIT), chargés en CDN épinglé jsDelivr.
+
+## Lancer
+
+```bash
+npm install
+npm run dev     # développement
+npm run build   # production -> dist/
+```
+
+Déploiement : GitHub Pages via `.github/workflows/deploy.yml` (push `main`), ou Cloudflare Pages (`npm run build`, dossier `dist`).
+
+## Architecture cible PRISME (documentée, à construire par étapes)
+
+- **Natif** : React Native + Expo Development Build, `react-native-webgpu` (Dawn), `react-native-skia` — non compilable dans l'environnement actuel, structure préparée dans `apps/mobile/` ; EAS Build/Submit permet de compiler sans Mac (compte Expo requis, étape ultérieure avec validation).
+- **IA local-first** : modèles embarqués du téléphone quand disponibles (Apple Foundation Models, Gemini Nano/ML Kit), cloud seulement en option plafonnée par crédits, jamais de dépense sans validation.
+- **Formats** : `.ply .spz .sog .splat .ksplat` aujourd'hui ; `.4dgs` (Apache-2.0) et `.glb` KHR_gaussian_splatting en feuille de route.
+- **Interface** : Speak-while-Sketch (parler en dessinant), Blocs Narratifs, Perform tactile — feuille de route, non prétendus présents.
+
+## Modèle économique (proposition à valider, rien n'est vendu)
+
+- Gratuit : capture, visionneuse, outils de base.
+- Pro 12,99 €/mois, Studio 29,99 €/mois, crédits cloud anti-déficit : le coût cloud ne dépasse jamais les crédits achetés.
+- Aucun prix n'est actif ; décision séparée du fondateur requise.
+
+## Licences
+
+Permissives uniquement dans le produit : Spark MIT, Three.js MIT, Vite MIT.
+Exclus du commercial : Strudel (AGPL-3.0), nvdiffrast/nvdiffrec (non commercial), INRIA 3DGS (recherche), Apple SHARP (non commercial), captures Scaniverse gratuit (droits commerciaux = plan payant).
+
+## Conformité France/UE (à appliquer avant toute vente)
+
+- DSA : statut Trader si vente aux consommateurs UE, informations vendeur.
+- AI Act art. 50 : signaler les contenus générés/modifiés par IA.
+- C2PA : provenance des médias exportés quand l'outillage le permet.
+- RGPD : fichiers utilisateur traités sur l'appareil par défaut, aucun envoi sans consentement explicite.
+
+## Feuille de route 24 semaines (solo, depuis smartphone)
+
+Voir `docs/ROADMAP.md`.
+
+## Construit cette nuit — preuves, pas discours
+
+- **RELIEF** : atelier 3D libre pour smartphone, espace privé, vraie scène Gaussian Splatting de 154 045 gaussiens (CC BY 4.0), 10 outils : explorer, sculpter, effets, animer, créer, ambiance, points d'intérêt, parcours, exporter, guide capture.
+- **TRACE.4D** : en ligne sur https://trace4d.pages.dev/ (Cloudflare Pages, déploiement production vérifié).
+- **PRISME** : ce dépôt, PWA compilée et déployée sur https://prisme-98v.pages.dev/ (5 fichiers, déploiement production `success` le 2026-12-19), build Vite prouvé : HTML 3,51 kB, JS 5,91 kB, CSS 1,27 kB.
+- Zéro dépense, licences MIT uniquement dans le produit, aucun secret publié.
