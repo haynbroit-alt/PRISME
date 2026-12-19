@@ -73,6 +73,12 @@ Chaque correction est verrouillée dans `tests/chirurgical.mjs`.
 - `node tests/chirurgical.mjs` : 43 vérifications, 0 échec.
 - Anti-jargon OK, audit licences OK.
 - Compilation Vite réussie, page servie en local 200.
+- Poussé sur GitHub (commit 7e9f644), déploiement vérifié en ligne :
+  `node tests/verif-en-ligne.mjs` compte **171 points vérifiés sur les
+  fichiers réellement servis** par https://prisme-98v.pages.dev/
+  (8 modules, 76 boutons branchés, corrections présentes dans le code
+  servi, hors ligne v10, manifeste, icônes, 10 boucles de réponse),
+  0 échec, répété 3 fois de suite : 513 vérifications en ligne comptées.
 
 ## Non prouvé, dit honnêtement
 
