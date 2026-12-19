@@ -49,8 +49,8 @@ ok(main.includes('ageReel'), 'créations : naissance réelle, pas de rétréciss
 ok(main.includes('creations.scale.setScalar(facteurTaille'), 'curseur taille : photo et créations suivent');
 ok(main.includes("if (coupeActive) $('#coupe-tout').click()"), 'tout remettre enlève aussi la coupe');
 ok(main.includes('window.__prismeCoupeActive'), 'clipping appliqué aux créations nouvelles');
-ok(main.includes("moduleActuel !== 'video'"), 'quitter Vidéo cache le studio vidéo');
-ok(main.includes("$('#aide').hidden = true; document.body.classList.remove('aide-ouverte');\n    if (moduleActuel"),
+ok(!main.includes("moduleActuel !== 'video'") && main.includes('__prismeVideoReste'), 'ordre intérieur : quitter Vidéo garde la vidéo en fond');
+ok(main.includes("$('#aide').hidden = true; document.body.classList.remove('aide-ouverte');"),
   'toucher un module ferme la feuille d\u2019accueil');
 ok(main.includes('URLSearchParams'), 'partage vers PRISME lu et ouvert');
 ok(main.includes('memoirePrete = true; // seulement après restauration'),
@@ -78,7 +78,8 @@ ok(video.indexOf('boucleSegment = { debut: 418') > video.indexOf('__prismeCharge
 ok(video.includes('rec.onerror'), 'export vidéo en échec : bouton libéré');
 ok(matiere.includes("if (!couches.length)"), 'matière : photo et film seulement si matière présente');
 ok(css.includes('body.mode-video #gardien'), 'vidéo : gardien 3D caché, message visible');
-ok(main.includes('__prismeCacherMatiere'), 'quitter Temps arrête la matière');
+ok(main.includes('__prismeMatiereEnPauseDouce'), 'ordre intérieur : quitter Temps garde la matière, pause douce un seul son');
+ok(!main.includes('__prismeCacherVideo'), 'ordre intérieur : changer de module ne cache plus la vidéo');
 ok(main.includes('__prismeRemontrerVideo'), 'revenir Vidéo remontre la toile');
 ok(video.includes('dessinerUneFois'), 'pause vidéo : effet et texte redessinés');
 ok(video.includes('repliEssayePour'), 'lien protégé : repli lecture simple essayé');

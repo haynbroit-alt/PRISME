@@ -12,7 +12,7 @@ ok(html.includes('class="panneau-ferme" data-module="capturer"') && html.include
 ok(!html.includes('aide-ok'), 'aide sans bouton double');
 ok(!html.includes('cdn.jsdelivr'), 'aucun CDN dans la page');
 ok(html.includes('lang="fr"'), 'francais declare');
-for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient','id="aide-fermer"','id="saisie"','id="saisie-texte"','Dis à PRISME','id="wan-lancer"','WAN 2.2','id="wan-jeton"','id="menu-ouvrir"','id="menu-lateral"','id="actions-rapides"','id="panel-fermer"'])
+for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient','id="aide-fermer"','id="saisie"','id="saisie-texte"','Dis à PRISME','id="wan-lancer"','WAN 2.2','id="wan-jeton"','id="menu-ouvrir"','id="menu-lateral"','id="actions-rapides"','id="panel-fermer"','id="panel-retour"','id="ou-je-suis"'])
   ok(html.includes(marque), 'design en ligne : ' + marque);
 ok((html.match(/class="numero"/g) || []).length === 8, '8 modules numerotes en ligne');
 ok((html.match(/class="preuve"/g) || []).length === 3, '3 preuves premier ecran en ligne');
@@ -46,7 +46,7 @@ ok(new Set(ids).size === ids.length, ids.length + ' identifiants sans doublon en
 // Corrections chirurgicales presentes dans le code servi
 for (const marque of ['enablePan','prisme-memoire-v1','URLSearchParams','clip-etat',
   'createPanner','HRTF','localClippingEnabled','__prismeCoupeActive',
-  'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus',
+  'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus','creationEnCours','pileRetour','ajouterSansChangerDePage','__prismeVideoReste','Tu es ici',
   'Ton lieu 3D est déjà un fichier 3D','pas compris'])
   ok(js.includes(marque), 'correction servie : ' + marque);
 for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','166px','saisie','menu-lateral','actions-rapides',
@@ -56,7 +56,7 @@ for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','
 // Hors ligne servi
 const { r: rSw, t: sw } = await get(BASE + 'sw.js');
 ok(rSw.status === 200, 'hors ligne servi');
-ok(sw.includes('prisme-v14-centre-vide'), 'cache v14 centre vide en ligne');
+ok(sw.includes('prisme-v15-ordre-interieur'), 'cache v15 ordre intérieur en ligne');
 ok(sw.includes("startsWith('prisme-')") || sw.includes('startsWith("prisme-")'), 'seuls caches PRISME effaces');
 ok(sw.includes('no-store'), 'liste hors ligne fraiche');
 const { r: rPre, t: preTxt } = await get(BASE + 'precache.json');

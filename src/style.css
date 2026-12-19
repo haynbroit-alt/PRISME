@@ -47,7 +47,7 @@ body {
     radial-gradient(120% 90% at 8% 0%, rgba(46, 230, 200, .18) 0%, transparent 50%),
     radial-gradient(120% 90% at 50% 0%, #10224d 0%, var(--fond) 62%);
 }
-canvas.scene { position: fixed; inset: 0; display: block; touch-action: none; }
+canvas.scene { position: fixed; inset: 0; z-index: 2; display: block; touch-action: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* ---------- Signature : la lumière du prisme ---------- */
@@ -377,7 +377,7 @@ body.presentation #lumiere { display: none; }
   display: block; background: #000;
 }
 #video-toile { z-index: 1; }
-#video-texte { z-index: 2; pointer-events: none; }
+#video-texte { z-index: 3; pointer-events: none; }
 body.mode-video header h1, body.mode-video #aide-ouvrir { display: none; }
 body.mode-video #gardien { display: none; }
 body.mode-video #lumiere { opacity: .22; }
@@ -618,3 +618,25 @@ body.presentation #menu-lateral, body.presentation #menu-voile { display: none; 
   #panel { max-height: 32dvh; }
   #aide, #chargement, #erreur { bottom: calc(158px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- v15 : ordre intérieur, une seule création ----------
+   Le panneau dit toujours où on est, avec un retour évident.
+   La vidéo reste le fond, les créations 3D vivent dessus. */
+#panel-tete {
+  position: sticky; top: 0; z-index: 4;
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 0 8px;
+  background: linear-gradient(180deg, rgba(8,15,32,.96), rgba(8,15,32,.82));
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+#panel-retour {
+  flex: 0 0 auto; min-height: 42px; padding: 6px 12px;
+  border-radius: 999px; font-size: 14px; font-weight: 800;
+}
+#ou-je-suis {
+  flex: 1 1 auto; margin: 0; font-size: 13.5px; line-height: 1.35;
+  color: var(--texte-doux);
+}
+#ou-je-suis strong { color: #fff; }
+#panel-tete #panel-fermer { position: static; float: none; flex: 0 0 auto; }
+body.creation-video #gardien { display: flex; }

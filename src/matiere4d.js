@@ -188,6 +188,14 @@ function arreter() {
   if (b) b.textContent = '▶️ Lecture';
 }
 window.__prismeCacherMatiere = arreter;
+// ORDRE INTÉRIEUR : quitter Temps n'arrête plus la matière.
+// Les couches restent dans la scène ; pause douce seulement quand
+// un autre son prend le devant, reprise exacte au retour.
+window.__prismeMatiereReste = () => matiereActive && couches.length > 0;
+window.__prismeMatiereEnPauseDouce = () => { if (matiereActive && !video.paused) arreter(); };
+window.__prismeMatiereReprendre = () => {
+  if (matiereActive && video.paused && couches.length) demarrer('La matière');
+};
 video.addEventListener('error', () => {
   arreter();
   dire('Je n’ai pas pu lire cette vidéo en matière du temps. Charge le fichier depuis ton téléphone, ou vérifie ton wifi.');

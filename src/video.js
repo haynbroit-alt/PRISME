@@ -292,7 +292,7 @@ function repliVideoNormale() {
   repliActif = true;
   toile.hidden = true;
   toileTexte.hidden = true;
-  video.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;background:#000';
+  video.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#000';
   document.body.appendChild(video);
   dire('Ce lien laisse regarder mais pas transformer (protection du site). Ta vidéo joue en normal. Pour la transformer, charge le fichier depuis ton téléphone.');
 }
@@ -340,6 +340,11 @@ function dessinerUneFois() {
     if (texteFlottant) dessinerTexte();
   } catch (_) { /* image protegee : le repli a deja parle */ }
 }
+let lectureAvantPause = false;
+function signalerVideoVisible() {
+  document.body.classList.add('creation-video');
+  dispatchEvent(new CustomEvent('prisme-video-visible'));
+}
 function montrerVideo(nom) {
   quitterRepli();
   let glOk = false;
@@ -348,29 +353,55 @@ function montrerVideo(nom) {
   toile.hidden = false;
   toileTexte.hidden = !texteFlottant;
   document.body.classList.add('mode-video');
+  signalerVideoVisible();
+  lectureAvantPause = true;
   video.play().catch(() => dire('Touche ▶️ Lecture pour démarrer la vidéo.'));
   if (!boucleDessin) { boucleDessin = true; dessiner(); }
   dire(nom + ' — choisis un effet : dessin animé, bande dessinée, peinture…');
 }
 window.__prismeCacherVideo = () => cacherVideo();
-window.__prismeRemontrerVideo = () => {
-  if (!derniereSourceVideo || !toile.hidden) return;
+// Un seul son à la fois : pause douce, image gardée en fond,
+// reprise exacte au retour dans Vidéo.
+window.__prismeVideoPauseDouce = () => {
+  if (!video.paused) lectureAvantPause = true;
+  video.pause();
+};
+window.__prismeEtatVideo = () => ({
+  active: !!derniereSourceVideo, visible: !toile.hidden || repliActif,
+  lecture: !video.paused, temps: video.currentTime, effet,
+  nom: derniereSourceVideo?.nom || null,
+});
+// ORDRE INTÉRIEUR : changer d'outil ne cache jamais la vidéo.
+// Elle reste le fond de la création, les ajouts vivent dessus,
+// et revenir dans Vidéo retrouve temps, effet, clip et lecture.
+window.__prismeVideoReste = () => {
+  if (!derniereSourceVideo) return false;
+  if (repliActif) { signalerVideoVisible(); return true; }
   toile.hidden = false;
   toileTexte.hidden = !texteFlottant;
   document.body.classList.add('mode-video');
+  signalerVideoVisible();
   if (!boucleDessin) { boucleDessin = true; dessiner(); }
   dessinerUneFois();
+  return true;
+};
+window.__prismeRemontrerVideo = () => {
+  if (!window.__prismeVideoReste()) return;
+  if (lectureAvantPause && video.paused) video.play().catch(() => {});
 };
 function cacherVideo(options = {}) {
+  // Seulement sur action explicite (vidéo posée dans la scène 3D).
+  // Jamais parce qu'on change de module ou qu'on ajoute quelque chose.
   arreterParade();
-  boucleSegment = null;
+  if (!options.garderSegment) boucleSegment = null;
   if (toile.hidden && !repliActif) return;
+  lectureAvantPause = options.garderLecture ? true : !video.paused;
   quitterRepli();
   if (!options.garderLecture) video.pause();
   toile.hidden = true;
   toileTexte.hidden = true;
-  document.body.classList.remove('mode-video');
-  dire('Retour à la scène 3D.');
+  document.body.classList.remove('mode-video', 'creation-video');
+  dispatchEvent(new CustomEvent('prisme-video-cachee'));
 }
 
 video.addEventListener('loadedmetadata', () => {
@@ -615,13 +646,17 @@ $('#video-texte-ok').onclick = () => {
   if (video.paused) dessinerUneFois();
   dire(texteFlottant ? 'Ton texte flotte sur la vidéo : « ' + texteFlottant + ' ».' : 'Texte enlevé.');
 };
-$('#video-retour').onclick = () => cacherVideo();
+$('#video-retour').onclick = () => {
+  // Retour = fermer le panneau, pas faire disparaître la vidéo :
+  // elle reste le fond, la scène 3D vit dessus, rien n'est perdu.
+  dispatchEvent(new CustomEvent('prisme-retour-creation'));
+};
 $('#video-dans-scene').onclick = () => {
   if (!window.__prismeVideoDansScene) { dire("La scène 3D n'est pas prête."); return; }
   if (!video.src || video.readyState < 2) { dire('Charge d’abord une vidéo, puis mets-la dans la scène.'); return; }
   const pose = window.__prismeVideoDansScene(video);
   if (!pose) return;
-  cacherVideo({ garderLecture: true });
+  cacherVideo({ garderLecture: true, garderSegment: true });
   dire('Ta vidéo vit maintenant dans la scène 3D, comme un écran de cinéma. Tourne autour !');
 };
 

@@ -46,8 +46,47 @@ $('#erreur-reessayer').onclick = () => {
   if (derniereAction) derniereAction();
 };
 
-// ---------- Aide du premier écran ----------
-function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
+// ---------- ORDRE INTÉRIEUR : une seule création, jamais perdue ----------
+// Bug Lhassan (2026-12-19) : vidéo chargée, bouton pour rajouter quelque
+// chose, la vidéo disparaissait et une autre page s'ouvrait. Règles neuves :
+// 1) charger = AJOUTER à l'atelier, jamais changer de page ;
+// 2) changer d'outil ne cache rien, la création reste le fond ;
+// 3) on sait toujours où on est, et Retour retrouve tout exactement.
+const NOMS_MODULES = { capturer: 'Capturer', explorer: 'Explorer', sculpter: 'Sculpter',
+  animer: 'Animer', video: 'Vidéo', temps: 'Temps', ambiance: 'Ambiance', partager: 'Partager' };
+let creationEnCours = { type: 'scène', nom: 'Ta scène', module: 'explorer' };
+const pileRetour = [];
+let navigationSansHistorique = false;
+function majOuJeSuis() {
+  const el = document.querySelector('#ou-je-suis');
+  if (!el) return;
+  const ici = NOMS_MODULES[document.body.dataset.module] || 'Ta scène';
+  el.innerHTML = 'Tu es ici : <strong>' + ici + '</strong> · ' +
+    creationEnCours.nom + ' reste là, rien n\'est perdu.';
+}
+function noterCreation(type, nom, moduleMaison) {
+  creationEnCours = { type, nom, module: moduleMaison };
+  document.body.dataset.creation = type;
+  majOuJeSuis();
+}
+function ajouterSansChangerDePage(type, nom, moduleMaison, message) {
+  noterCreation(type, nom, moduleMaison);
+  fermerPanneau();
+  dire(message + ' Tu es toujours au même endroit : touche ' +
+    (NOMS_MODULES[moduleMaison] || moduleMaison) + ' en bas pour ses réglages, ' +
+    'ou ← Retour dans un panneau pour revenir en arrière.');
+}
+function ouvrirModule(nom) {
+  navigationSansHistorique = true;
+  document.querySelector('#modes button[data-m="' + nom + '"]')?.click();
+  navigationSansHistorique = false;
+}
+addEventListener('prisme-retour-creation', () => {
+  fermerPanneau();
+  dire('Panneau fermé. ' + creationEnCours.nom +
+    ' est toujours là, au centre. Touche ' +
+    (NOMS_MODULES[creationEnCours.module] || 'un module') + ' en bas pour y revenir.');
+});
 function synchroniserNavigation() {
   const actif = document.body.dataset.module || 'capturer';
   const ouvert = document.body.classList.contains('panneau-ouvert');
@@ -80,7 +119,23 @@ function ouvrirMenu(oui) {
 $('#menu-ouvrir').onclick = () => ouvrirMenu(true);
 $('#menu-fermer').onclick = () => ouvrirMenu(false);
 $('#menu-voile').onclick = () => ouvrirMenu(false);
-$('#panel-fermer').onclick = () => { fermerPanneau(); dire('Panneau fermé : le centre est libre.'); };
+$('#panel-fermer').onclick = () => {
+  fermerPanneau();
+  dire('Panneau fermé, centre libre. ' + creationEnCours.nom + ' est toujours là.');
+};
+$('#panel-retour').onclick = () => {
+  const avant = pileRetour.pop();
+  if (avant) {
+    ouvrirModule(avant.module);
+    dire('← Retour : tu es revenu dans ' + (NOMS_MODULES[avant.module] || avant.module) +
+      '. ' + creationEnCours.nom + ' est exactement comme tu l\'avais laissée.');
+  } else {
+    fermerPanneau();
+    dire('← Retour : centre libre. ' + creationEnCours.nom +
+      ' est toujours là, touche ' + (NOMS_MODULES[creationEnCours.module] || 'un module') +
+      ' en bas pour ses réglages.');
+  }
+};
 document.querySelectorAll('[data-menu-m]').forEach((b) => {
   b.onclick = () => { ouvrirMenu(false); ouvrirModule(b.dataset.menuM); };
 });
@@ -101,7 +156,8 @@ addEventListener('offline',()=>dire('Sans Internet : PRISME continue sur ton té
 // ---------- Moteur 3D ----------
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ antialias: false, stencil: false, alpha: true, powerPreference: 'high-performance' });
+  renderer.setClearColor(0x000000, 0);
 } catch (e) {
   montrerErreur("Ton téléphone n'a pas pu démarrer la 3D. Essaie de fermer les autres applications, puis recharge la page.");
   throw e;
@@ -120,6 +176,16 @@ if (boiteDemarrage) boiteDemarrage.hidden = true;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050914);
+// La vidéo devient le fond, les créations 3D vivent dessus, transparentes.
+addEventListener('prisme-video-visible', () => {
+  scene.background = null;
+  constellation.visible = false;
+});
+addEventListener('prisme-video-cachee', () => {
+  if (typeof CIELS !== 'undefined' && CIELS[cielActuel]) {
+    scene.background = new THREE.Color(CIELS[cielActuel]);
+  } else scene.background = new THREE.Color(0x050914);
+});
 const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.01, 1000);
 camera.position.set(0, 0.4, 3.2);
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -301,8 +367,6 @@ async function charger(url, nom, estFichierUtilisateur) {
   }
   if (numero !== chargementEnCours) { nouveau.dispose?.(); return; }
   if (splat) { scene.remove(splat); splat.dispose?.(); }
-  if (modeleCharge) modeleCharge.visible = false;
-  if (photoVivante) photoVivante.visible = false;
   splat = nouveau;
   constellation.visible = false;
   scene.add(splat);
@@ -311,7 +375,8 @@ async function charger(url, nom, estFichierUtilisateur) {
   appliquerTemps();
   cadrer(splat);
   cacherChargement();
-  dire('Prêt : ' + nom + '. Glisse pour tourner, pince pour zoomer.');
+  ajouterSansChangerDePage('lieu 3D', nom, 'explorer',
+    'Prêt : ' + nom + ', ajouté à ta création. Glisse pour tourner, pince pour zoomer.');
 }
 
 
@@ -356,7 +421,14 @@ let moduleActuel = 'capturer';
 document.querySelectorAll('#modes button').forEach((b) => {
   b.onclick = () => {
     if (document.body.classList.contains('panneau-ouvert') && moduleActuel === b.dataset.m) {
-      fermerPanneau(); dire('Panneau fermé : le centre est libre.'); return;
+      fermerPanneau();
+      dire('Panneau fermé, centre libre. ' + creationEnCours.nom + ' est toujours là.');
+      return;
+    }
+    // Retour évident : on se souvient d'où on vient, seulement au doigt.
+    if (!navigationSansHistorique && moduleActuel !== b.dataset.m) {
+      pileRetour.push({ module: moduleActuel });
+      if (pileRetour.length > 24) pileRetour.shift();
     }
     moduleActuel = b.dataset.m;
     document.body.classList.add('panneau-ouvert');
@@ -364,9 +436,17 @@ document.querySelectorAll('#modes button').forEach((b) => {
     document.body.dataset.module = moduleActuel;
     toucherLeger();
     $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
-    if (moduleActuel !== 'video') window.__prismeCacherVideo?.();
-    else window.__prismeRemontrerVideo?.();
-    if (moduleActuel !== 'temps') window.__prismeCacherMatiere?.();
+    // ORDRE INTÉRIEUR : changer d'outil ne cache RIEN. La vidéo reste le
+    // fond, la matière garde ses couches, un seul son à la fois.
+    window.__prismeVideoReste?.();
+    if (moduleActuel === 'video') {
+      window.__prismeMatiereEnPauseDouce?.();
+      window.__prismeRemontrerVideo?.();
+    }
+    if (moduleActuel === 'temps' && creationEnCours.type === 'matière') {
+      window.__prismeMatiereReprendre?.();
+    }
+    majOuJeSuis();
     document.querySelectorAll('#modes button').forEach((x) =>
       x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('#panel section').forEach((s) => {
@@ -578,7 +658,8 @@ document.querySelectorAll('[data-sky]').forEach((b) => {
   b.onclick = () => {
     document.querySelectorAll('[data-sky]').forEach((x) =>
       x.setAttribute('aria-pressed', String(x === b)));
-    scene.background = new THREE.Color(CIELS[b.dataset.sky]);
+    cielActuel = b.dataset.sky;
+    if (!document.body.classList.contains('creation-video')) scene.background = new THREE.Color(CIELS[b.dataset.sky]);
     dire('Ciel : ' + b.textContent.trim() + '.');
   };
 });
@@ -786,7 +867,10 @@ function choisirCiel(nom) {
   cielActuel = nom;
   document.querySelectorAll('[data-sky]').forEach((x) =>
     x.setAttribute('aria-pressed', String(x.dataset.sky === nom)));
-  scene.background = new THREE.Color(CIELS[nom]);
+  // Ciel mémorisé ; tant que la vidéo est le fond, elle reste visible.
+  if (!document.body.classList.contains('creation-video')) {
+    scene.background = new THREE.Color(CIELS[nom]);
+  }
 }
 function choisirEffet(nom) {
   document.querySelectorAll('[data-fx]').forEach((x) =>
@@ -1148,13 +1232,11 @@ async function typeDuFichier(f) {
   return 'inconnu';
 }
 
-function cacherStudioVideo() { window.__prismeCacherVideo?.(); }
 
 // ----- Photo → scène vivante : relief de lumière -----
 // Honnête : la profondeur est estimée d'après la lumière de la photo.
 // Ce n'est pas une vraie capture 3D du lieu, et PRISME le dit.
 function photoEnRelief(img, nom) {
-  cacherStudioVideo();
   const groupe = new THREE.Group();
   const ratio = img.naturalWidth / Math.max(img.naturalHeight, 1);
   let largeur = 3.2, hauteur = 3.2 / ratio;
@@ -1208,8 +1290,6 @@ function photoEnRelief(img, nom) {
     creations.remove(photoVivante);
     photoVivante.children.forEach((o) => { o.geometry?.dispose?.(); o.material?.map?.dispose?.(); o.material?.dispose?.(); });
   }
-  if (splat) splat.visible = false;
-  if (modeleCharge) modeleCharge.visible = false;
   constellation.visible = false;
   groupe.position.copy(controls.target);
   MAISON.cible.copy(controls.target);
@@ -1217,8 +1297,8 @@ function photoEnRelief(img, nom) {
   photoVivante = groupe;
   poserCreation('photo', groupe, '');
   camera.position.set(controls.target.x, controls.target.y + 0.25, controls.target.z + 3.6);
-  ouvrirModule('explorer');
-  dire('Ta photo « ' + nom + ' » est vivante : relief de lumière qui respire, tourne autour avec ton doigt. Honnête : la profondeur est estimée d\'après la lumière, ce n\'est pas une vraie capture 3D du lieu.');
+  ajouterSansChangerDePage('photo', 'Ta photo « ' + nom + ' »', 'explorer',
+    'Ta photo « ' + nom + ' » est ajoutée, vivante : relief de lumière qui respire, tourne autour avec ton doigt. Honnête : la profondeur est estimée d\'après la lumière, ce n\'est pas une vraie capture 3D du lieu.');
 }
 function chargerPhoto(src, nom) {
   const img = new Image();
@@ -1236,7 +1316,6 @@ function chargerPhoto(src, nom) {
 
 // ----- Texte / PDF / document → texte qui flotte dans la scène -----
 function poserTexteLong(texte, nom) {
-  cacherStudioVideo();
   const propre = String(texte || '').replace(/\s+/g, ' ').trim().slice(0, 420);
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 640;
@@ -1263,8 +1342,8 @@ function poserTexteLong(texte, nom) {
   sp.scale.set(3.1, 1.94, 1);
   sp.position.copy(controls.target).add(new THREE.Vector3(0, 0.55, 0));
   poserCreation('texte', sp, '');
-  ouvrirModule('sculpter');
-  dire('« ' + nom + ' » flotte dans la scène. Tourne autour, change les couleurs, prends une photo.');
+  ajouterSansChangerDePage('texte', '« ' + nom + ' »', 'sculpter',
+    '« ' + nom + ' » est ajouté et flotte dans ta création. Tourne autour, prends une photo.');
 }
 async function decompresser(octets, format) {
   const flux = new Blob([octets]).stream()
@@ -1387,8 +1466,8 @@ function chargerMusique(src, nom) {
   };
   element.play().then(() => {
     $('#musique-stop').hidden = false;
-    ouvrirModule('ambiance');
-    dire('Ta musique « ' + nom + ' » joue et déforme la scène : plus c\'est fort, plus elle respire. Charge une photo en même temps, c\'est encore plus beau.');
+    ajouterSansChangerDePage('musique', 'Ta musique « ' + nom + ' »', 'ambiance',
+      'Ta musique « ' + nom + ' » est ajoutée : elle joue sur ta création et la fait respirer.');
   }).catch(() => {
     dire('Ta musique « ' + nom + ' » est prête. Touche l\'écran une fois, puis recharge-la : le téléphone demande un toucher avant le son.');
   });
@@ -1397,7 +1476,6 @@ $('#musique-stop').onclick = () => { arreterMusiqueChargee(); dire('Musique arr�
 
 // ----- Objet 3D (GLB, OBJ, STL) → Explorer -----
 function montrerObjet3d(objet, nom, animations) {
-  cacherStudioVideo();
   if (modeleCharge) { scene.remove(modeleCharge); }
   const boite = new THREE.Box3().setFromObject(objet);
   const centre = boite.getCenter(new THREE.Vector3());
@@ -1413,16 +1491,14 @@ function montrerObjet3d(objet, nom, animations) {
   if (window.__prismeCoupeActive) appliquerCoupe();
   modeleCharge = groupe;
   constellation.visible = false;
-  if (splat) splat.visible = false;
-  if (photoVivante) photoVivante.visible = false;
   melangeurAnim = null;
   if (animations && animations.length) {
     melangeurAnim = new THREE.AnimationMixer(objet);
     animations.forEach((a) => melangeurAnim.clipAction(a).play());
   }
   camera.position.set(controls.target.x, controls.target.y + 0.6, controls.target.z + 4);
-  ouvrirModule('explorer');
-  dire('Ton objet 3D « ' + nom + ' » est là. Glisse pour tourner, pince pour zoomer.');
+  ajouterSansChangerDePage('objet 3D', 'Ton objet 3D « ' + nom + ' »', 'explorer',
+    'Ton objet 3D « ' + nom + ' » est ajouté à ta création. Glisse pour tourner, pince pour zoomer.');
 }
 async function chargerObjet3d(src, nom) {
   const ext = extension(nom);
@@ -1468,12 +1544,16 @@ async function routerFichier(f) {
     if (f.size > 800 * 1024 * 1024) dire('Très grosse vidéo (' + Math.round(f.size / 1024 / 1024) + ' Mo) : je la lis en direct sans la copier, le téléphone peut chauffer. Une version plus courte sera plus douce.');
     const url = URL.createObjectURL(f);
     if (moduleActuel === 'temps') {
-      ouvrirModule('temps');
+      noterCreation('matière', 'Ta vidéo « ' + f.name + ' » en matière du temps', 'temps');
+      window.__prismeVideoPauseDouce?.();
       window.__prismeChargerMatiere?.(url, 'Ta vidéo « ' + f.name + ' »');
     } else {
-      ouvrirModule('video');
+      // Ajoutée à l'atelier, sans changer de page : panneau fermé pour la
+      // voir en plein centre, réglages dans Vidéo en bas quand tu veux.
+      noterCreation('vidéo', 'Ta vidéo « ' + f.name + ' »', 'video');
+      fermerPanneau();
       window.__prismeChargerVideo?.(url,
-        'Ta vidéo « ' + f.name + ' » transformée en direct. Bouton « matière du temps » pour la voir en 4D');
+        'Ta vidéo « ' + f.name + ' » est là, transformée en direct. Elle reste quand tu ajoutes autre chose.');
     }
   } else if (type === 'musique') {
     chargerMusique(URL.createObjectURL(f), f.name);
@@ -1483,8 +1563,6 @@ async function routerFichier(f) {
         ' Mo) pour ton téléphone. Crée une version plus légère, puis recharge-la.');
       return;
     }
-    cacherStudioVideo();
-    ouvrirModule('explorer');
     if (urlObjet) URL.revokeObjectURL(urlObjet);
     urlObjet = URL.createObjectURL(f);
     charger(urlObjet, 'ton lieu « ' + f.name + ' »', true);
@@ -1524,12 +1602,12 @@ async function routerLien(u) {
     if (!liste.includes(ext)) continue;
     if (type === 'photo') return chargerPhoto(u, nom);
     if (type === 'video') {
-      ouvrirModule('video');
-      return window.__prismeChargerVideo?.(u, 'Vidéo du lien, transformée en direct');
+      noterCreation('vidéo', 'La vidéo du lien', 'video');
+      fermerPanneau();
+      return window.__prismeChargerVideo?.(u, 'Vidéo du lien, transformée en direct. Elle reste quand tu ajoutes autre chose.');
     }
     if (type === 'musique') return chargerMusique(u, nom);
     if (type === 'lieu3d') {
-      cacherStudioVideo(); ouvrirModule('explorer');
       return charger(u, 'le lieu du lien « ' + nom + ' »', true);
     }
     if (type === 'objet3d') return chargerObjet3d(u, nom);
@@ -1587,7 +1665,10 @@ $('#tout-lien-ok').onclick = () => {
 $('#video-matiere').onclick = () => {
   const derniere = window.__prismeDerniereVideo?.();
   if (!derniere) { dire('Charge d\'abord une vidéo, puis reviens ici.'); return; }
-  cacherStudioVideo();
+  // Même vidéo, autre vue : fond gardé en pause douce, matière par-dessus.
+  // ← Retour ou Vidéo en bas retrouve la vidéo exactement.
+  window.__prismeVideoPauseDouce?.();
+  noterCreation('matière', 'Ta vidéo en matière du temps', 'temps');
   ouvrirModule('temps');
   window.__prismeChargerMatiere?.(derniere.src, derniere.nom);
 };
