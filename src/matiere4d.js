@@ -16,7 +16,10 @@
 import * as THREE from 'three';
 
 const $ = (s) => document.querySelector(s);
-const dire = (t) => { $('#status').textContent = t; };
+let direMinuteur = null;
+const dire = (t) => { const s = $('#status'); s.textContent = t;
+  s.classList.toggle('visible', !!t); clearTimeout(direMinuteur);
+  if (t) direMinuteur = setTimeout(() => s.classList.remove('visible'), 3500); };
 const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.';
 const EXEMPLE = EXEMPLE_BASE + ((navigator.connection && navigator.connection.downlink < 2.5) ? '240p.vp9.webm' : '480p.vp9.webm');
 
@@ -219,6 +222,7 @@ $('#matiere-exemple').onclick = () => {
   demarrer('Le film libre Big Buck Bunny (CC-BY), au moment d\'action');
 };
 $('#matiere-lecture').onclick = (e) => {
+  if (!video.src) { dire('Charge d’abord une vidéo en matière du temps, ou touche Film d’exemple.'); return; }
   if (video.paused) { demarrer('La matière'); e.currentTarget.textContent = 'Pause'; }
   else { arreter(); e.currentTarget.textContent = 'Lecture'; dire('Matière en pause : tourne autour du temps figé.'); }
 };

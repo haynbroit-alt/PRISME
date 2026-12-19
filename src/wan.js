@@ -99,7 +99,7 @@ export async function genererSurEspace(espace, demande, direEtat, jeton) {
   const entetes = jeton ? { Authorization: 'Bearer ' + jeton } : {};
   const hote = espace.hote.replace(/\/$/, '');
   direEtat('Je demande à ' + espace.nom + '…');
-  const rInfo = await fetch(hote + '/gradio_api/info', { headers: entetes });
+  const rInfo = await fetch(hote + '/gradio_api/info', { headers: entetes, signal: AbortSignal.timeout(30000) });
   if (!rInfo.ok) throw new Error(espace.nom + ' ne répond pas (' + rInfo.status + ')');
   const entree = choisirEntree(await rInfo.json());
   if (!entree) throw new Error(espace.nom + ' : pas d’entrée de génération lisible');
@@ -112,14 +112,14 @@ export async function genererSurEspace(espace, demande, direEtat, jeton) {
   const rAppel = await fetch(hote + '/gradio_api/call' + entree.nom, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...entetes },
-    body: JSON.stringify({ data }),
+    body: JSON.stringify({ data }), signal: AbortSignal.timeout(60000),
   });
   if (!rAppel.ok) throw new Error(espace.nom + ' refuse la demande (' + rAppel.status + ')' +
       (rAppel.status === 403 ? ' : compte gratuit Hugging Face requis, colle ton jeton ci-dessous' : ''));
   const { event_id: evenement } = await rAppel.json();
   if (!evenement) throw new Error(espace.nom + ' : pas de numéro de file');
   direEtat('En file gratuite sur ' + espace.nom + '… ça peut prendre quelques minutes.');
-  const rFlux = await fetch(hote + '/gradio_api/call' + entree.nom + '/' + evenement, { headers: entetes });
+  const rFlux = await fetch(hote + '/gradio_api/call' + entree.nom + '/' + evenement, { headers: entetes, signal: AbortSignal.timeout(600000) });
   if (!rFlux.ok || !rFlux.body) throw new Error(espace.nom + ' : file illisible (' + rFlux.status + ')');
   const lecteur = rFlux.body.getReader();
   const decodeur = new TextDecoder();
@@ -150,7 +150,7 @@ export async function genererSurEspace(espace, demande, direEtat, jeton) {
 // ---------- Interface PRISME (navigateur seulement) ----------
 if (typeof document !== 'undefined') {
   const $ = (s) => document.querySelector(s);
-  const dire = (t) => { const s = $('#status'); if (s) s.textContent = t; };
+  const dire = (t) => { const s = $('#status'); if (!s) return; s.textContent = t; s.classList.add('visible'); setTimeout(() => s.classList.remove('visible'), 3500); };
   let fichierImage = null;
   let vertical = true;
   const CLE_FILE = 'prisme-wan-file-v1';
@@ -170,7 +170,7 @@ if (typeof document !== 'undefined') {
   });
   $('#wan-format')?.addEventListener('click', (e) => {
     vertical = !vertical;
-    e.currentTarget.textContent = vertical ? 'Vertical' : '🖥 Horizontal';
+    e.currentTarget.lastChild.textContent = vertical ? ' Vertical' : ' Horizontal';
     e.currentTarget.setAttribute('aria-pressed', String(vertical));
   });
   $('#wan-espace-ok')?.addEventListener('click', () => {

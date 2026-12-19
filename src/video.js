@@ -11,7 +11,10 @@
 //  3. Balayage avant/après + parade des effets : le spectacle en un toucher.
 
 const $ = (s) => document.querySelector(s);
-const dire = (t) => { $('#status').textContent = t; };
+let direMinuteur = null;
+const dire = (t) => { const s = $('#status'); s.textContent = t;
+  s.classList.toggle('visible', !!t); clearTimeout(direMinuteur);
+  if (t) direMinuteur = setTimeout(() => s.classList.remove('visible'), 3500); };
 const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/c/c0/Big_Buck_Bunny_4K.webm/Big_Buck_Bunny_4K.webm.';
 // Qualite selon le wifi mesure : 240p = 0,41 Mbps, 480p = 1,3 Mbps,
 // 720p = 2,26 Mbps (verifie le 2026-12-19). Wifi lent : ca joue quand meme.
@@ -629,7 +632,7 @@ $('#video-lecture').onclick = (e) => {
   if (video.paused) { video.play().catch(() => dire('Touche encore Lecture.')); e.currentTarget.textContent = 'Pause'; }
   else { video.pause(); e.currentTarget.textContent = 'Lecture'; }
 };
-$('#video-curseur').oninput = (e) => { video.currentTime = e.target.value / 10; };
+$('#video-curseur').oninput = (e) => { if (video.src && isFinite(video.duration)) video.currentTime = Math.min(e.target.value / 10, video.duration); };
 $('#video-boucle').onclick = (e) => {
   video.loop = !video.loop;
   e.currentTarget.setAttribute('aria-pressed', String(video.loop));
@@ -666,7 +669,7 @@ $('#video-musique').onclick = (e) => {
     const m = musique; musique = null;
     m.gain.gain.linearRampToValueAtTime(0, m.ctx.currentTime + 0.5);
     setTimeout(() => m.ctx.close(), 600);
-    e.currentTarget.textContent = 'Musique créée par IA';
+    e.currentTarget.textContent = 'Musique douce générée';
     return;
   }
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -760,8 +763,13 @@ document.querySelector('#clip-export').onclick = () => {
   video.addEventListener('seeked', lancer, { once: true });
   video.currentTime = clipDebut;
 };
-window.__prismeDureeClip = () => (clipDebut !== null && clipFin !== null)
-  ? Math.min(30, Math.max(1, Math.round(clipFin - clipDebut))) : 6;
+window.__prismeDureeClip = () => {
+  if (clipDebut !== null && clipFin !== null)
+    return Math.min(30, Math.max(1, Math.round(clipFin - clipDebut)));
+  if (clipDebut !== null && isFinite(video.duration))
+    return Math.min(30, Math.max(1, Math.round(video.duration - clipDebut)));
+  return 6;
+};
 let exportEnCours = false;
 $('#video-export').onclick = (e) => {
   if (exportEnCours) return;

@@ -632,7 +632,7 @@ $('#addtext').onclick = () => {
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }));
   sp.scale.set(2.4, 0.6, 1);
   sp.position.copy(controls.target).add(new THREE.Vector3(0, 1, 0));
-  ajouterObjet(sp, 'Ton mot « ' + texte + ' » est dans la scène.');
+  if (ajouterObjet(sp, 'Ton mot « ' + texte + ' » est dans la scène.')) creationsNoms.push('mot');
 };
 function liberer(o) {
   o.traverse?.((x) => {
@@ -642,6 +642,7 @@ function liberer(o) {
 }
 $('#clearobj').onclick = () => {
   creations.children.slice().forEach((o) => { liberer(o); creations.remove(o); });
+  empreintes.splice(0).forEach((e) => { groupeEmpreintes.remove(e.anneau); liberer(e.anneau); });
   creationsNoms = [];
   if (photoVivante && !photoVivante.parent) photoVivante = null;
   dire('Tes créations sont effacées. La vraie scène reste.');
@@ -927,7 +928,7 @@ function comprendre(phraseBrute) {
   si(['matin', 'aube'], () => choisirCiel('aube'), 'ciel du matin');
   si(['jour', 'midi', 'soleil'], () => choisirCiel('midi'), 'ciel de jour');
   si(['soir', 'crepuscule'], () => choisirCiel('crepuscule'), 'ciel du soir');
-  si(['nuit'], () => choisirCiel('nuit'), 'ciel de nuit');
+  if (!p.includes('nuit doree')) si(['nuit'], () => choisirCiel('nuit'), 'ciel de nuit');
   si(['etoile'], faireEtoiles, 'pluie d\'étoiles');
   si(['anneau'], faireAnneau, 'anneau de lumière');
   si(['boule', 'sphere'], faireSphere, 'boule magique');
@@ -1288,10 +1289,10 @@ function photoEnRelief(img, nom) {
   constellation.visible = false;
   groupe.position.copy(controls.target);
   MAISON.cible.copy(controls.target);
-  MAISON.camera.set(controls.target.x, controls.target.y + 0.25, controls.target.z + 3.6);
+  MAISON.camera.set(controls.target.x, controls.target.y + 0.25, controls.target.z + Math.max(3.6, largeur / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) * 1.15));
   photoVivante = groupe;
   poserCreation('photo', groupe, '');
-  camera.position.set(controls.target.x, controls.target.y + 0.25, controls.target.z + 3.6);
+  camera.position.set(controls.target.x, controls.target.y + 0.25, controls.target.z + Math.max(3.6, largeur / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) * 1.15));
   ajouterSansChangerDePage('photo', 'Ta photo « ' + nom + ' »', 'explorer',
     'Ta photo « ' + nom + ' » est ajoutée, vivante : relief de lumière qui respire, tourne autour avec ton doigt. Honnête : la profondeur est estimée d\'après la lumière, ce n\'est pas une vraie capture 3D du lieu.');
 }
@@ -1459,7 +1460,10 @@ function chargerMusique(src, nom) {
     if (musiqueChargee && musiqueChargee.element === element) arreterMusiqueChargee();
     dire('Je n\'ai pas pu lire cette musique ici (format rare sur ce téléphone). Essaie un MP3 ou un WAV : tout est accepté.');
   };
-  element.play().then(() => {
+  element.play().catch(() => {
+    if (element.crossOrigin) { element.removeAttribute('crossorigin'); element.load(); return element.play(); }
+    throw new Error('lecture refusée');
+  }).then(() => {
     $('#musique-stop').hidden = false;
     ajouterSansChangerDePage('musique', 'Ta musique « ' + nom + ' »', 'ambiance',
       'Ta musique « ' + nom + ' » est ajoutée : elle joue sur ta création et la fait respirer.');
@@ -1491,7 +1495,7 @@ function montrerObjet3d(objet, nom, animations) {
     melangeurAnim = new THREE.AnimationMixer(objet);
     animations.forEach((a) => melangeurAnim.clipAction(a).play());
   }
-  camera.position.set(controls.target.x, controls.target.y + 0.6, controls.target.z + 4);
+  camera.position.set(controls.target.x, controls.target.y + 0.6, controls.target.z + Math.max(4, 3 / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect) * 1.15));
   ajouterSansChangerDePage('objet 3D', 'Ton objet 3D « ' + nom + ' »', 'explorer',
     'Ton objet 3D « ' + nom + ' » est ajouté à ta création. Glisse pour tourner, pince pour zoomer.');
 }
@@ -1916,7 +1920,7 @@ function restaurerMemoire() {
     if (m.etat) appliquerEtat(m.etat);
     (m.empreintes || []).slice(-24).forEach((e) =>
       poserEmpreinte(new THREE.Vector3(e.x, e.y, e.z), e.phase));
-    if (m.module) ouvrirModule(m.module);
+    // Centre vide au démarrage : aucun panneau rouvert tout seul.
     dire('PRISME se souvient de ta scène : couleurs, ciel, créations et empreintes de lumière sont revenus. Tout est resté sur ton téléphone.');
   } catch (_) { /* mémoire abîmée : on repart proprement */ }
   memoirePrete = true; // seulement après restauration : rien n'est écrasé

@@ -77,5 +77,5 @@ ok(html.includes('id="panel-retour"'), 'Retour toujours visible dans la fiche');
 ok((html.match(/<button/g) || []).length > 100, 'aucune fonctionnalité supprimée : ' + (html.match(/<button/g) || []).length + ' boutons');
 const ids = [...html.matchAll(/ id="([\w-]+)"/g)].map(m => m[1]);
 ok(new Set(ids).size === ids.length, ids.length + ' identifiants sans doublon');
-ok(sw.includes('prisme-v17-debutant'), 'nouvelle version forcée sur le téléphone');
+ok(sw.includes('prisme-v18-fonctionnalites'), 'nouvelle version forcée sur le téléphone');
 console.log('\nEXAMEN 5 CORRECTIFS : ' + n + ' vérifications réussies, 0 échec.');
