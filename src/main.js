@@ -130,6 +130,7 @@ async function charger(url, nom, estFichierUtilisateur) {
   splat = nouveau;
   scene.add(splat);
   appliquerTaille();
+  appliquerTemps();
   cadrer(splat);
   cacherChargement();
   dire('Prêt : ' + nom + '. Glisse pour tourner, pince pour zoomer.');
@@ -211,12 +212,11 @@ function appliquerFiltre() {
   $('#sat-v').textContent = $('#sat').value + ' %';
   $('#bright-v').textContent = $('#bright').value + ' %';
 }
+let facteurTaille = 1;
 function appliquerTaille() {
   $('#scale-v').textContent = $('#scale').value + ' %';
-  if (splat) {
-    const v = $('#scale').value / 100;
-    splat.scale.set(v, v, v);
-  }
+  facteurTaille = $('#scale').value / 100;
+  appliquerTemps();
 }
 $('#scale').oninput = appliquerTaille;
 ['hue', 'sat', 'bright'].forEach((id) => { $('#' + id).oninput = appliquerFiltre; });
@@ -254,6 +254,8 @@ function ajouterObjet(objet, message) {
     dire("Tu as déjà beaucoup de créations. Efface-les pour recommencer.");
     return;
   }
+  objet.userData.naissance = tempsActuel;
+  objet.userData.positionDepart = objet.position.clone();
   creations.add(objet);
   dire(message);
 }
@@ -339,6 +341,7 @@ $('#sound').onclick = (e) => {
   gain.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 1.2);
   gain.connect(ctx.destination);
   // Accord doux qui respire lentement, généré en direct, aucun fichier.
+  const panners = [];
   [220, 277.18, 329.63, 440].forEach((freq, i) => {
     const osc = ctx.createOscillator();
     osc.type = 'sine'; osc.frequency.value = freq;
@@ -347,11 +350,11 @@ $('#sound').onclick = (e) => {
     lfo.frequency.value = 0.07 + i * 0.03;
     const lfoGain = ctx.createGain(); lfoGain.gain.value = 0.012;
     lfo.connect(lfoGain); lfoGain.connect(gain.gain);
-    if (pan) { pan.pan.value = -0.6 + i * 0.4; osc.connect(pan); pan.connect(gain); }
+    if (pan) { pan.pan.value = -0.6 + i * 0.4; panners.push(pan); osc.connect(pan); pan.connect(gain); }
     else osc.connect(gain);
     osc.start(); lfo.start();
   });
-  audio = { ctx, gain };
+  audio = { ctx, gain, panners };
   e.currentTarget.textContent = '⏸️ Arrêter la musique';
   dire('Musique douce en direct. Casque conseillé.');
 };
@@ -420,6 +423,78 @@ $('#record').onclick = (e) => {
   }, 1000);
 };
 
+
+// ---------- Le Temps 4D : la 3D, plus le temps ----------
+// Rapport 4D : temps continu sans images fixes, chaque élément a une
+// naissance, une durée et un mouvement ; l'audio spatial est calé sur
+// l'horloge de scène. Ici la vraie scène 3D vit sur une horloge de 12 s.
+const DUREE_TEMPS = 12;
+let tempsActuel = 0;
+let tempsLecture = false;
+let vitesseTemps = 1;
+
+function courbeNaissance(t) {
+  // Naissance 0-2 s, vie 2-9 s, disparition douce 9-12 s.
+  if (t < 2) return 0.08 + 0.92 * (t / 2);
+  if (t > 9) return 1 - 0.85 * ((t - 9) / 3);
+  return 1;
+}
+function appliquerTemps() {
+  const t = tempsActuel;
+  $('#temps').value = Math.round(t * 100);
+  $('#temps-v').textContent = t.toFixed(1).replace('.', ',') + ' s / 12 s';
+  if (splat) {
+    splat.opacity = courbeNaissance(t);
+    const respiration = 1 + 0.035 * Math.sin(t * 1.4);
+    const v = facteurTaille * (0.82 + 0.18 * courbeNaissance(t)) * respiration;
+    splat.scale.set(v, v, v);
+    splat.rotation.y = Math.sin(t / 3) * 0.12;
+  }
+  creations.children.forEach((o) => {
+    const age = t - (o.userData.naissance || 0);
+    const vivant = age >= 0 && age <= DUREE_TEMPS;
+    o.visible = vivant;
+    if (vivant && o.userData.positionDepart) {
+      o.position.copy(o.userData.positionDepart);
+      o.position.y += Math.sin(age * 1.2) * 0.08;
+      const echelle = Math.min(age / 0.8, 1);
+      o.scale.setScalar(Math.max(echelle, 0.01));
+    }
+  });
+  // Audio spatial synchronisé à l'horloge de scène : le son voyage
+  // de gauche à droite avec le temps, comme dans le format .4dgs.
+  if (audio && audio.panners) {
+    audio.panners.forEach((pan, i) => {
+      pan.pan.value = Math.sin(t / 2 + i * 0.9) * 0.75;
+    });
+  }
+}
+$('#temps').oninput = (e) => {
+  tempsActuel = e.target.value / 100;
+  appliquerTemps();
+};
+$('#temps-lecture').onclick = (e) => {
+  tempsLecture = !tempsLecture;
+  e.currentTarget.textContent = tempsLecture ? '⏸️ Pause du temps' : '▶️ Lecture du temps';
+  dire(tempsLecture ? 'Le temps passe : la scène naît, vit, puis s\'efface.'
+                    : 'Temps en pause à ' + tempsActuel.toFixed(1).replace('.', ',') + ' secondes.');
+};
+$('#temps-avant').onclick = () => { tempsActuel = 0; appliquerTemps(); dire('Retour au début du temps.'); };
+$('#temps-apres').onclick = () => { tempsActuel = DUREE_TEMPS - 0.01; appliquerTemps(); dire('À la fin du temps : la scène s\'efface doucement.'); };
+$('#vitesse').oninput = (e) => {
+  vitesseTemps = e.target.value / 100;
+  $('#vitesse-v').textContent = vitesseTemps === 1 ? 'normale'
+    : vitesseTemps < 1 ? 'lente' : 'rapide';
+};
+$('#temps-video').onclick = () => {
+  tempsActuel = 0;
+  tempsLecture = true;
+  $('#temps-lecture').textContent = '⏸️ Pause du temps';
+  appliquerTemps();
+  dire('Je filme le temps qui passe, 6 secondes.');
+  $('#record').click();
+};
+
 // ---------- Boucle ----------
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -427,8 +502,15 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 const horloge = new THREE.Clock();
+let dernierInstant = 0;
 renderer.setAnimationLoop(() => {
   const t = horloge.getElapsedTime();
+  const delta = Math.min(t - dernierInstant, 0.1);
+  dernierInstant = t;
+  if (tempsLecture) {
+    tempsActuel = (tempsActuel + delta * vitesseTemps) % DUREE_TEMPS;
+    appliquerTemps();
+  }
   if (voyage) {
     const centre = controls.target;
     const rayon = Math.max(camera.position.distanceTo(centre), 1.5);

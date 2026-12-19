@@ -20,12 +20,13 @@
 <body>
 <header>
   <h1>PRISME</h1>
-  <p>Filme un lieu. Il devient 3D.<br>Tourne dedans avec ton doigt.</p>
+  <p>La 3D, plus le temps : c'est la <b>4D</b>.<br>Le lieu vit, respire, naît et disparaît.</p>
 </header>
 
 <div id="aide" role="dialog" aria-label="Comment ça marche">
   <h2>Comment ça marche ?</h2>
   <ol>
+    <li><b>Le temps</b> : la 4D, c'est la 3D plus le temps. Appuie sur Lecture, la scène vit.</li>
     <li><b>Regarde</b> : glisse ton doigt pour tourner, pince pour zoomer.</li>
     <li><b>Crée</b> : change les couleurs, pose des étoiles, écris un mot.</li>
     <li><b>Garde</b> : prends une photo ou une vidéo de ta scène.</li>
@@ -47,7 +48,8 @@
 </div>
 
 <nav id="modes" aria-label="Que veux-tu faire ?">
-  <button data-m="explorer" aria-pressed="true">👀 Regarder</button>
+  <button data-m="temps" aria-pressed="true">⏳ Temps 4D</button>
+  <button data-m="explorer" aria-pressed="false">👀 Regarder</button>
   <button data-m="sculpter" aria-pressed="false">🎨 Couleurs</button>
   <button data-m="effets" aria-pressed="false">✨ Effets</button>
   <button data-m="creer" aria-pressed="false">⭐ Créer</button>
@@ -56,7 +58,20 @@
 </nav>
 
 <div id="panel">
-  <section data-s="explorer">
+  <section data-s="temps">
+    <p class="consigne">La 4D, c'est la 3D plus le temps. La scène naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p>
+    <button id="temps-lecture" class="gros">▶️ Lecture du temps</button>
+    <label>Le temps <span id="temps-v">0,0 s</span>
+      <input id="temps" type="range" min="0" max="1200" value="0"></label>
+    <button id="temps-avant">⏮️ Au début</button>
+    <button id="temps-apres">⏭️ À la fin</button>
+    <label>Vitesse <span id="vitesse-v">normale</span>
+      <input id="vitesse" type="range" min="25" max="300" value="100"></label>
+    <button id="temps-video" class="gros">🎥 Filmer le temps qui passe</button>
+    <p class="petit">Honnête : la scène d'exemple est une vraie 3D que PRISME fait vivre dans le temps. Une vraie capture 4D d'un lieu qui bouge demande plusieurs caméras et un gros ordinateur, comme dit le rapport. Le format .4dgs, lui, est réel et libre : un fichier d'exemple produit et vérifié est dans le dépôt GitHub, dossier pipeline.</p>
+  </section>
+
+  <section data-s="explorer" hidden>
     <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p>
     <label class="btn gros">📂 Charger mon lieu en 3D
       <input id="file" type="file">
