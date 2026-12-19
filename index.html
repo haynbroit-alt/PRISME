@@ -8,11 +8,12 @@
 <meta name="referrer" content="no-referrer">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>PRISME — Ton lieu devient 3D</title>
 <link rel="stylesheet" href="/src/style.css">
 </head>
-<body>
-<div id="demarrage" role="status" style="position:fixed;inset:auto 12px 12px 12px;z-index:99;background:#0b1530;color:#fff;border:2px solid #ffc766;border-radius:18px;padding:16px;font:600 17px/1.45 system-ui,sans-serif;text-align:center">
+<body class="aide-ouverte">
+<div id="demarrage" role="status" style="position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:99;background:#0b1530;color:#fff;border:2px solid #ffc766;border-radius:18px;padding:16px;font:600 17px/1.45 system-ui,sans-serif;text-align:center">
   <span id="demarrage-texte">⏳ PRISME charge… quelques secondes, même avec un wifi lent.</span>
   <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif">🔄 Recharger la nouvelle version</button>
 </div>
@@ -27,13 +28,12 @@
 <div id="aide" role="dialog" aria-label="Comment ça marche">
   <div class="poignee" aria-hidden="true"></div>
   <h2>Tout devient vivant</h2>
-  <p class="aide-texte">Photo, vidéo, musique, lieu en 3D, PDF, lien : PRISME choisit tout seul quoi en faire. Tout reste sur ton téléphone, sans compte.</p>
+  <p class="aide-texte">Photo, vidéo, musique, lieu en 3D, PDF : tout est accepté, tout reste sur ton téléphone.</p>
   <button id="aide-charger" class="gros">📂 Charger — tout est accepté</button>
   <div class="grille">
     <button id="aide-video">🎬 Spectacle vidéo</button>
     <button id="aide-exemple">🦋 Lieu d'exemple</button>
   </div>
-  <button id="aide-ok" class="discret">✨ Créer maintenant</button>
 </div>
 
 <div id="chargement" hidden>
@@ -48,7 +48,7 @@
   <button id="erreur-fermer" class="discret">Fermer</button>
 </div>
 
-<div id="gardien" aria-label="Retrouver ma scène">
+<div id="gardien" role="group" aria-label="Retrouver ma scène">
   <button id="maison" title="Retrouver ma scène">⌂<span>Ma scène</span></button>
   <button id="reduire" title="Voir la scène en plein cadre" aria-pressed="false">⛶<span>Plein cadre</span></button>
 </div>
@@ -64,7 +64,7 @@
     <button id="capturer-camera" class="plein">📸 Photographier ou filmer</button>
     <div class="groupe"><h3>Ou colle un lien</h3>
       <label class="texte-label"><span class="sr">Lien à ouvrir</span>
-        <input id="tout-lien" maxlength="600" placeholder="Lien d'une photo, d'une vidéo, d'une musique…">
+        <input id="tout-lien" maxlength="600" placeholder="Colle un lien…">
       </label>
       <button id="tout-lien-ok" class="plein">🔗 Ouvrir ce lien</button>
     </div>
@@ -132,7 +132,7 @@
         <button id="annuler">↩️ Annuler la dernière</button>
       </div>
       <label class="texte-label"><span class="sr">Ton mot dans la scène</span>
-        <input id="text" maxlength="40" placeholder="Ton mot, par exemple Montpellier">
+        <input id="text" maxlength="40" placeholder="Ton mot…">
       </label>
       <button id="addtext" class="plein">✍️ Poser mon mot</button>
       <button id="clearobj" class="discret">🧹 Effacer mes créations</button>
@@ -203,7 +203,7 @@
     </div>
     <div class="groupe"><h3>Ajouter</h3>
       <label class="texte-label"><span class="sr">Texte qui flotte sur la vidéo</span>
-        <input id="video-texte-input" maxlength="40" placeholder="Exemple : Montpellier en dessin animé">
+        <input id="video-texte-input" maxlength="40" placeholder="Ton texte…">
       </label>
       <div class="grille">
         <button id="video-texte-ok">✍️ Poser mon texte</button>

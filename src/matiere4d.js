@@ -44,7 +44,7 @@ let profondeur = 1;         // relief par la lumière
 let taillePoints = 0.028;
 let secondesVisibles = 3;    // sculpter le temps : passé visible
 let sonDeforme = false;
-let analyseur = null, niveauSon = 0;
+let analyseur = null, niveauSon = 0, ctxSon = null;
 let urlObjet = null;
 
 function scene() { return window.__prismeScene; }
@@ -181,7 +181,7 @@ video.addEventListener('error', () => {
   arreter();
   dire('Je n’ai pas pu lire cette vidéo en matière du temps. Charge le fichier depuis ton téléphone, ou vérifie ton wifi.');
 });
-video.addEventListener('waiting', () => dire('La vidéo arrive… wifi lent, la matière garde ses couches.'));
+video.addEventListener('waiting', () => { if (minuteur) dire('La vidéo arrive… wifi lent, la matière garde ses couches.'); });
 
 // Le bouton « Charger » unique (main.js) envoie ici les vidéos en matière du temps.
 window.__prismeChargerMatiere = (src, nom) => {
@@ -192,6 +192,8 @@ window.__prismeChargerMatiere = (src, nom) => {
   demarrer(nom);
 };
 $('#matiere-exemple').onclick = () => {
+  couches.forEach((c) => groupe && groupe.remove(c.points));
+  couches = []; imagePrecedente = null; pauseDepuis = null;
   video.src = EXEMPLE; video.load();
   const aller = () => { try { video.currentTime = 418; } catch (_) {} };
   if (video.readyState >= 1) aller();
@@ -226,6 +228,7 @@ $('#matiere-son').onclick = (e) => {
   if (sonDeforme && !analyseur) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctxSon = ctx;
       const source = ctx.createMediaElementSource(video);
       analyseur = ctx.createAnalyser();
       analyseur.fftSize = 256;
@@ -237,7 +240,7 @@ $('#matiere-son').onclick = (e) => {
       return;
     }
   }
-  if (sonDeforme) boucleSon();
+  if (sonDeforme) { ctxSon?.resume?.().catch(() => {}); boucleSon(); }
   dire(sonDeforme ? 'Le son déforme la matière : plus c\'est fort, plus elle ondule.' : 'Le son ne déforme plus la matière.');
 };
 $('#matiere-effacer').onclick = () => {
@@ -254,6 +257,7 @@ $('#matiere-effacer').onclick = () => {
 $('#matiere-photo').onclick = () => {
   const s = scene();
   if (!s) return;
+  if (!couches.length) { dire('Charge d\'abord une vidéo en matière du temps.'); return; }
   s.renderer.render(s.scene, s.camera);
   const a = document.createElement('a');
   a.href = s.renderer.domElement.toDataURL('image/png');
@@ -265,6 +269,7 @@ let exportMatiere = false;
 $('#matiere-export').onclick = (e) => {
   const s = scene();
   if (!s || exportMatiere) return;
+  if (!couches.length) { dire('Charge d\'abord une vidéo en matière du temps.'); return; }
   if (!window.MediaRecorder || !s.renderer.domElement.captureStream) {
     dire("Ton navigateur ne sait pas filmer la matière. Prends une photo à la place.");
     return;
@@ -281,7 +286,7 @@ $('#matiere-export').onclick = (e) => {
   rec.onstop = () => {
     exportMatiere = false;
     bouton.disabled = false;
-    bouton.textContent = '🎥 Filmer ma matière du temps (6 s)';
+    bouton.textContent = '🎥 Filmer (6 s)';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(morceaux, { type }));
     a.download = 'prisme-matiere-4d.' + ext;

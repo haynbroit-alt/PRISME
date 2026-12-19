@@ -4,14 +4,14 @@
 // et prend la main proprement. Les fichiers numérotés (moteur, styles) sont
 // gardés et réutilisés. Les vidéos en flux et les fichiers de l'utilisateur
 // ne sont jamais gardés.
-const CACHE = 'prisme-v9-200milliards';
+const CACHE = 'prisme-v10-chirurgical';
 const COQUILLE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE).then(async (c) => {
         let liste = COQUILLE;
-        try { liste = [...new Set([...COQUILLE, ...(await (await fetch('./precache.json')).json())])]; } catch (_) {}
+        try { liste = [...new Set([...COQUILLE, ...(await (await fetch('./precache.json', { cache: 'no-store' })).json())])]; } catch (_) {}
         await Promise.allSettled(liste.map((u) => c.add(u)));
       })
       .then(() => self.skipWaiting()));
@@ -20,7 +20,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((cles) => Promise.all(cles.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((cles) => Promise.all(cles.filter((k) => k.startsWith('prisme-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()));
 });
 
@@ -56,11 +56,16 @@ self.addEventListener('fetch', (e) => {
         new Promise((resoudre) => setTimeout(() => resoudre(copie), 2500)),
       ]);
     }
-    // Fichiers numérotés et moteur : copie d'abord, réseau seulement si absent.
-    const garde = await cache.match(e.request);
-    if (garde) return garde;
+    // Fichiers numérotés seulement : copie d'abord. Le reste (manifeste,
+    // icônes, liens de l'utilisateur) n'est jamais gardé sans revalidation.
+    const numerote = url.pathname.includes('/assets/');
+    if (numerote) {
+      const garde = await cache.match(e.request);
+      if (garde) return garde;
+    }
     try {
-      return garder(cache, e.request, await fetch(e.request));
+      const reponse = await fetch(e.request);
+      return numerote || moteurLieu ? garder(cache, e.request, reponse) : reponse;
     } catch (err) {
       const secours = await cache.match('./index.html');
       if (secours && e.request.destination === 'document') return secours;

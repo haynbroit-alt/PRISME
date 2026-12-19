@@ -381,6 +381,8 @@ video.addEventListener('timeupdate', () => {
 
 function chargerSource(src, nom) {
   boucleSegment = null; arreterParade();
+  clipDebut = clipFin = null; majClip();
+  document.querySelector('#clip-boucle')?.setAttribute('aria-pressed', 'false');
   const b = document.querySelector('#video-lecture'); if (b) b.textContent = '⏸️ Pause';
   video.src = src;
   video.load();
@@ -446,9 +448,9 @@ function lancerParade() {
   }, 50);
 }
 window.__prismeSpectacleVideo = () => {
-  boucleSegment = { debut: 418, fin: 446 };   // le moment d'action du film
   window.__prismeChargerVideo(EXEMPLE,
     '✨ Spectacle : un vrai film libre devient dessin animé sous tes yeux');
+  boucleSegment = { debut: 418, fin: 446 };   // le moment d'action du film
   const aller = () => { try { video.currentTime = 418; } catch (_) {} };
   if (video.readyState >= 1) aller();
   else video.addEventListener('loadedmetadata', aller, { once: true });
@@ -563,7 +565,7 @@ $('#video-texte-ok').onclick = () => {
   toileTexte.hidden = !texteFlottant || toile.hidden;
   dire(texteFlottant ? 'Ton texte flotte sur la vidéo : « ' + texteFlottant + ' ».' : 'Texte enlevé.');
 };
-$('#video-retour').onclick = cacherVideo;
+$('#video-retour').onclick = () => cacherVideo();
 $('#video-dans-scene').onclick = () => {
   if (!window.__prismeVideoDansScene) { dire("La scène 3D n'est pas prête."); return; }
   if (!video.src || video.readyState < 2) { dire('Charge d’abord une vidéo, puis mets-la dans la scène.'); return; }
@@ -578,7 +580,7 @@ $('#video-musique').onclick = (e) => {
     const m = musique; musique = null;
     m.gain.gain.linearRampToValueAtTime(0, m.ctx.currentTime + 0.5);
     setTimeout(() => m.ctx.close(), 600);
-    e.currentTarget.textContent = '🎵 Musique générée';
+    e.currentTarget.textContent = '🎵 Musique créée par IA';
     return;
   }
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -706,11 +708,17 @@ $('#video-export').onclick = (e) => {
   const morceaux = [];
   rec.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
   const bouton = e.currentTarget;
+  rec.onerror = () => {
+    clearInterval(minuteurExport);
+    exportEnCours = false; bouton.disabled = false;
+    bouton.textContent = '🎥 Enregistrer (6 s)';
+    dire("L'export a échoué sur ce téléphone. Prends une photo de l'image à la place.");
+  };
   rec.onstop = async () => {
     clearInterval(minuteurExport);
     exportEnCours = false;
     bouton.disabled = false;
-    bouton.textContent = '🎥 Enregistrer ma vidéo transformée (6 s)';
+    bouton.textContent = '🎥 Enregistrer (6 s)';
     const blob = new Blob(morceaux, { type });
     const fichier = new File([blob], 'prisme-video.' + ext, { type });
     if (navigator.canShare && navigator.canShare({ files: [fichier] })) {

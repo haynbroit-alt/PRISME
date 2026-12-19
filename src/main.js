@@ -38,7 +38,6 @@ $('#erreur-reessayer').onclick = () => {
 // ---------- Aide du premier écran ----------
 function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
 $('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; document.body.classList.add('aide-ouverte'); };
-$('#aide-ok').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('capturer'); };
 $('#aide-exemple').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
 $('#aide-video').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
 // Le bouton « Charger » unique est branché plus bas : il accepte tout.
@@ -89,6 +88,7 @@ controls.rotateSpeed = 0.75;
 const MAISON = { cible: new THREE.Vector3(0, 0, 0), camera: new THREE.Vector3(0, 0.4, 3.6) };
 let retourMaison = null;
 let voyage = false;
+let voyageAngle = 0;
 function retrouverMaScene(message = true) {
   voyage = false;
   const btnVoyage = document.querySelector('#tour');
@@ -104,7 +104,9 @@ function veillerSurLaScene() {
   // Filet de sécurité permanent : si quoi que ce soit envoie la caméra ou
   // le centre trop loin, ou dans le vide numérique, on ramène en douceur.
   const d = camera.position.distanceTo(controls.target);
-  if (!isFinite(d) || !isFinite(controls.target.x) || controls.target.length() > 30 || d > 20) {
+  const loinMaison = controls.target.distanceTo(MAISON.cible);
+  if (!isFinite(d) || !isFinite(controls.target.x) ||
+      loinMaison > Math.max(30, controls.maxDistance * 3) || d > controls.maxDistance * 2.5) {
     controls.target.copy(MAISON.cible);
     camera.position.copy(MAISON.camera);
   }
@@ -203,6 +205,7 @@ function cadrer(mesh) {
       MAISON.cible.copy(controls.target);
       MAISON.camera.copy(camera.position);
       controls.maxDistance = Math.max(taille * 4, 8);
+      controls.minDistance = Math.min(0.7, taille * 0.2);
     }
   } catch (_) { /* la scène reste affichée, cadrage par défaut */ }
 }
@@ -252,6 +255,7 @@ async function charger(url, nom, estFichierUtilisateur) {
   splat = nouveau;
   constellation.visible = false;
   scene.add(splat);
+  if (window.__prismeCoupeActive) appliquerCoupe();
   appliquerTaille();
   appliquerTemps();
   cadrer(splat);
@@ -263,6 +267,7 @@ async function charger(url, nom, estFichierUtilisateur) {
 // Export fichier 3D universel (.glb) : points réels de la scène visible.
 document.querySelector('#export-3d').onclick = async () => {
   const positions = [], colors = [];
+  scene.updateMatrixWorld(true);
   scene.traverse((o) => {
     if (!o.isPoints || !o.visible) return;
     let p = o; while (p) { if (!p.visible) return; p = p.parent; }
@@ -276,7 +281,12 @@ document.querySelector('#export-3d').onclick = async () => {
       else colors.push(1, 0.85, 0.5);
     }
   });
-  if (!positions.length) { dire('Charge une photo ou une scène, puis enregistre ton fichier 3D.'); return; }
+  if (!positions.length) {
+    dire(splat && splat.visible
+      ? 'Ton lieu 3D est déjà un fichier 3D : garde ton fichier d\'origine. Ici, l\'export garde tes photos en relief et tes créations en points de lumière.'
+      : 'Charge une photo ou une scène, puis enregistre ton fichier 3D.');
+    return;
+  }
   const { bytes, stats } = exportGaussianSplattingGlb(
     { count: positions.length / 3, positions: new Float32Array(positions), colors: new Float32Array(colors) });
   validerGlb(bytes);
@@ -295,6 +305,8 @@ let moduleActuel = 'capturer';
 document.querySelectorAll('#modes button').forEach((b) => {
   b.onclick = () => {
     moduleActuel = b.dataset.m;
+    $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
+    if (moduleActuel !== 'video') window.__prismeCacherVideo?.();
     document.querySelectorAll('#modes button').forEach((x) =>
       x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('#panel section').forEach((s) => {
@@ -311,7 +323,7 @@ $('#sample').onclick = () => charger(SAMPLE_URL, SAMPLE_NAME, false);
 
 let aLEnvers = true;
 $('#flip').onclick = () => {
-  if (!splat) { dire("Attends que la scène soit chargée."); return; }
+  if (!splat || !splat.visible) { dire("Charge d'abord un lieu en 3D : ce bouton retourne ce lieu-là."); return; }
   aLEnvers = !aLEnvers;
   splat.quaternion.set(aLEnvers ? 1 : 0, 0, 0, aLEnvers ? 0 : 1);
   dire(aLEnvers ? 'Scène retournée.' : 'Scène à l\'endroit.');
@@ -320,6 +332,8 @@ $('#flip').onclick = () => {
 
 $('#tour').onclick = (e) => {
   voyage = !voyage;
+  if (voyage) voyageAngle = Math.atan2(
+    camera.position.x - controls.target.x, camera.position.z - controls.target.z);
   controls.enabled = !voyage;
   e.currentTarget.textContent = voyage ? '⏸️ Arrêter le voyage' : '🎬 Voyage tout seul';
   dire(voyage ? 'La caméra tourne toute seule. Touche « Arrêter le voyage » pour reprendre la main.'
@@ -356,6 +370,7 @@ function appliquerTaille() {
   $('#scale-v').textContent = $('#scale').value + ' %';
   facteurTaille = $('#scale').value / 100;
   constellation.scale.setScalar(facteurTaille);
+  creations.scale.setScalar(facteurTaille * (1 + niveauMusique * 0.07));
   if (modeleCharge) modeleCharge.scale.setScalar((modeleCharge.userData.echelleBase || 1) * facteurTaille);
   appliquerTemps();
 }
@@ -386,6 +401,7 @@ $('#reset').onclick = () => {
   document.querySelectorAll('[data-fx]').forEach((x) =>
     x.setAttribute('aria-pressed', String(x.dataset.fx === 'none')));
   appliquerTaille(); appliquerFiltre();
+  if (coupeActive) $('#coupe-tout').click();
   dire('Tout est remis comme avant.');
 };
 
@@ -396,9 +412,11 @@ function ajouterObjet(objet, message) {
     return false;
   }
   objet.userData.naissance = tempsActuel;
+  objet.userData.creeA = performance.now() / 1000;
   objet.userData.positionDepart = objet.position.clone();
   objet.userData.echelleBase = objet.scale.clone();
   creations.add(objet);
+  if (window.__prismeCoupeActive) appliquerCoupe();
   if (message) dire(message);
   return true;
 }
@@ -478,7 +496,7 @@ $('#sound').onclick = (e) => {
     const a = audio; audio = null;
     a.gain.gain.linearRampToValueAtTime(0, a.ctx.currentTime + 0.6);
     setTimeout(() => a.ctx.close(), 700);
-    e.currentTarget.textContent = '🎵 Musique douce';
+    e.currentTarget.textContent = '🎵 Musique douce créée par IA';
     dire('Musique arrêtée.');
     return;
   }
@@ -551,6 +569,11 @@ $('#record').onclick = (e) => {
   const rec = new MediaRecorder(renderer.domElement.captureStream(30), { mimeType: type });
   const morceaux = [];
   rec.ondataavailable = (ev) => { if (ev.data.size) morceaux.push(ev.data); };
+  rec.onerror = () => {
+    enregistrement = false; bouton.disabled = false;
+    bouton.textContent = '🎥 Filmer 6 secondes';
+    montrerErreur('Le filmage a échoué sur ce téléphone. Prends une photo à la place, ta scène reste intacte.');
+  };
   rec.onstop = () => {
     enregistrement = false;
     bouton.disabled = false;
@@ -610,7 +633,8 @@ function appliquerTemps() {
       o.position.y += Math.sin(age * 1.2) * 0.05;
     }
     if (o.userData.echelleBase) {
-      const naissance = 0.55 + 0.45 * Math.min(age / 0.8, 1);
+      const ageReel = performance.now() / 1000 - (o.userData.creeA || 0);
+      const naissance = 0.55 + 0.45 * Math.min(Math.max(ageReel, 0) / 0.8, 1);
       o.scale.copy(o.userData.echelleBase).multiplyScalar(naissance);
     }
   });
@@ -718,7 +742,9 @@ function comprendre(phraseBrute) {
     .replace(/[̀-ͯ]/g, '') + ' ';
   const faites = [];
   const si = (mots, action, nom) => {
-    if (mots.some((m) => p.includes(m))) { action(); faites.push(nom); }
+    const trouve = mots.some((m) => new RegExp(
+      '(^|[^a-z])' + m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^a-z]|$)').test(p));
+    if (trouve) { action(); faites.push(nom); }
   };
   si(['nuit doree', 'dore'], () => choisirEffet('gold'), 'nuit dorée');
   si(['vieux film', 'grain'], () => choisirEffet('grain'), 'vieux film');
@@ -860,9 +886,11 @@ $('#presentation').onclick = () => {
   if (!voyage) $('#tour').click();
   dire('');
 };
+let ignorerToucherJusqua = 0;
 renderer.domElement.addEventListener('pointerdown', () => {
   if (document.body.classList.contains('presentation')) {
     document.body.classList.remove('presentation');
+    ignorerToucherJusqua = performance.now() + 600;
     dire('Boutons revenus. La présentation est finie.');
   }
 });
@@ -1218,9 +1246,10 @@ function arreterMusiqueChargee() {
   if (!musiqueChargee) return;
   const m = musiqueChargee; musiqueChargee = null;
   m.element.pause();
-  m.ctx.close().catch(() => {});
+  m.element.removeAttribute('src'); m.element.load?.();
+  if (m.ctx) m.ctx.close().catch(() => {});
   niveauMusique = 0; facteurMusique = 1;
-  creations.scale.setScalar(1);
+  creations.scale.setScalar(facteurTaille);
   appliquerTemps();
   $('#musique-stop').hidden = true;
 }
@@ -1238,8 +1267,14 @@ function chargerMusique(src, nom) {
     analyseur.connect(ctx.destination);
     musiqueChargee = { element, ctx, analyseur };
   } catch (_) {
-    musiqueChargee = null;
+    // Sans analyseur, la musique joue quand même et reste arrêtable.
+    musiqueChargee = { element, ctx: null, analyseur: null };
+    ctx.close().catch(() => {});
   }
+  element.onerror = () => {
+    if (musiqueChargee && musiqueChargee.element === element) arreterMusiqueChargee();
+    dire('Je n\'ai pas pu lire cette musique ici (format rare sur ce téléphone). Essaie un MP3 ou un WAV : tout est accepté.');
+  };
   element.play().then(() => {
     $('#musique-stop').hidden = false;
     ouvrirModule('ambiance');
@@ -1265,6 +1300,7 @@ function montrerObjet3d(objet, nom, animations) {
   groupe.userData.echelleBase = echelle;
   groupe.position.copy(controls.target);
   scene.add(groupe);
+  if (window.__prismeCoupeActive) appliquerCoupe();
   modeleCharge = groupe;
   constellation.visible = false;
   if (splat) splat.visible = false;
@@ -1474,7 +1510,8 @@ renderer.setAnimationLoop(() => {
   if (voyage) {
     const centre = controls.target;
     const rayon = Math.max(camera.position.distanceTo(centre), 1.5);
-    const angle = t / 4;
+    voyageAngle += delta / 4;
+    const angle = voyageAngle;
     camera.position.set(
       centre.x + Math.sin(angle) * rayon,
       centre.y + Math.sin(t / 2.2) * rayon * 0.12 + rayon * 0.15,
@@ -1505,14 +1542,14 @@ renderer.setAnimationLoop(() => {
     const pts = photoVivante.children[0];
     if (pts) pts.material.size = 0.02 + Math.sin(t * 1.6) * 0.004 + niveauMusique * 0.035;
   }
-  if (musiqueChargee) {
+  if (musiqueChargee && musiqueChargee.analyseur) {
     const donnees = new Uint8Array(musiqueChargee.analyseur.frequencyBinCount);
     musiqueChargee.analyseur.getByteFrequencyData(donnees);
     let somme = 0;
     for (let i = 0; i < donnees.length; i++) somme += donnees[i];
     niveauMusique = somme / donnees.length / 255;
     facteurMusique = 1 + niveauMusique * 0.22;
-    creations.scale.setScalar(1 + niveauMusique * 0.07);
+    creations.scale.setScalar(facteurTaille * (1 + niveauMusique * 0.07));
     appliquerTemps();
   }
   renderer.render(scene, camera);
@@ -1547,8 +1584,18 @@ brancherVoixAncree();
 brancherCoupe();
 restaurerMemoire();
 if (!location.hash.includes('#scene=')) {
-  dire('Prêt tout de suite : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté. Touche la scène : elle répond à ton doigt.');
+  dire('Prêt : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté.');
 }
+// Partagé vers PRISME depuis une autre application : on ouvre ce qui arrive.
+try {
+  const params = new URLSearchParams(location.search);
+  const recu = params.get('lien') || params.get('url') || params.get('texte') || params.get('text');
+  if (recu) {
+    $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
+    const lienTrouve = recu.match(/https?:\/\/\S+/);
+    routerLien(lienTrouve ? lienTrouve[0] : recu);
+  }
+} catch (_) { /* rien de partagé, démarrage normal */ }
 
 // ============================================================
 // RECONSTRUCTION — fondations neuves, pensées d'abord.
@@ -1590,12 +1637,13 @@ function poserEmpreinte(point, phase) {
     naissance: performance.now() / 1000 });
   sauverMemoire();
 }
-function majEmpreintes(t) {
+function majEmpreintes() {
+  const maintenant = performance.now() / 1000;
   for (const e of empreintes) {
     e.anneau.lookAt(camera.position);
-    // Chaque empreinte rejoue toutes les 12 secondes, calée sur le temps
-    // de la scène : ton geste devient une boucle de lumière dans le 4D.
-    const age = (t - e.naissance) % DUREE_TEMPS;
+    // Chaque empreinte rejoue toutes les 12 secondes : ton geste devient
+    // une boucle de lumière. Même horloge que la naissance, âge positif.
+    const age = ((maintenant - e.naissance) % DUREE_TEMPS + DUREE_TEMPS) % DUREE_TEMPS;
     if (age < 1.8) {
       const k = age / 1.8;
       e.anneau.scale.setScalar(1 + k * 7);
@@ -1613,6 +1661,7 @@ function brancherEmpreintes() {
     depart = { x: e.clientX, y: e.clientY, t: performance.now() };
   });
   el.addEventListener('pointerup', (e) => {
+    if (performance.now() < ignorerToucherJusqua) { depart = null; return; }
     if (!depart) return;
     const dist = Math.hypot(e.clientX - depart.x, e.clientY - depart.y);
     const duree = performance.now() - depart.t;
@@ -1654,8 +1703,11 @@ function sauverMemoire() {
   } catch (_) { /* stockage plein ou privé : PRISME continue */ }
 }
 function restaurerMemoire() {
-  memoirePrete = true;
-  if (location.hash.includes('#scene=')) return; // le lien partagé d'abord
+  setInterval(sauverMemoire, 8000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sauverMemoire();
+  });
+  if (location.hash.includes('#scene=')) { memoirePrete = true; return; } // le lien partagé d'abord
   try {
     const brut = localStorage.getItem('prisme-memoire-v1');
     if (!brut) return;
@@ -1666,10 +1718,7 @@ function restaurerMemoire() {
     if (m.module) ouvrirModule(m.module);
     dire('PRISME se souvient de ta scène : couleurs, ciel, créations et empreintes de lumière sont revenus. Tout est resté sur ton téléphone.');
   } catch (_) { /* mémoire abîmée : on repart proprement */ }
-  setInterval(sauverMemoire, 8000);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) sauverMemoire();
-  });
+  memoirePrete = true; // seulement après restauration : rien n'est écrasé
 }
 
 // ----- Voix ancrées : le son accroché à un point de l'espace et du temps -----
@@ -1728,7 +1777,8 @@ function brancherVoixAncree() {
     }, 1000);
   };
 }
-function jouerVoixAncrees(t) {
+function jouerVoixAncrees() {
+  const t = performance.now() / 1000;
   if (!voixCtx) return;
   const oreille = voixCtx.listener;
   if (oreille.positionX) {
@@ -1744,7 +1794,7 @@ function jouerVoixAncrees(t) {
   }
   for (const e of empreintes) {
     if (!e.voix) continue;
-    const age = (t - e.naissance) % DUREE_TEMPS;
+    const age = ((t - e.naissance) % DUREE_TEMPS + DUREE_TEMPS) % DUREE_TEMPS;
     if (age < 0.25 && t - (e.dernierJeu || -99) > DUREE_TEMPS - 1) {
       e.dernierJeu = t;
       const source = voixCtx.createBufferSource();
@@ -1790,6 +1840,7 @@ function brancherCoupe() {
   const bouton = document.querySelector('#coupe');
   bouton.onclick = () => {
     coupeActive = !coupeActive;
+    window.__prismeCoupeActive = coupeActive;
     bouton.setAttribute('aria-pressed', String(coupeActive));
     bouton.textContent = coupeActive ? '✂️ Coupe en cours — touche pour arrêter' : '✂️ Commencer à couper';
     majPlanCoupe(); appliquerCoupe();
@@ -1812,7 +1863,8 @@ function brancherCoupe() {
     dire('🔄 Tu gardes l\'autre côté de la coupe.');
   };
   document.querySelector('#coupe-tout').onclick = () => {
-    coupeActive = false; coupeProfondeur = 0; coupeSens = 1;
+    coupeActive = false; window.__prismeCoupeActive = false;
+    coupeProfondeur = 0; coupeSens = 1;
     document.querySelector('#coupe-profondeur').value = 0;
     bouton.setAttribute('aria-pressed', 'false');
     bouton.textContent = '✂️ Commencer à couper';
