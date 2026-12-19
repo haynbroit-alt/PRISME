@@ -54,6 +54,9 @@
   <button data-m="effets" aria-pressed="false">✨ Effets</button>
   <button data-m="creer" aria-pressed="false">⭐ Créer</button>
   <button data-m="ambiance" aria-pressed="false">🌙 Ambiance</button>
+  <button data-m="parler" aria-pressed="false">🗣️ Parler + Dessiner</button>
+  <button data-m="modeles" aria-pressed="false">🏪 Modèles métier</button>
+  <button data-m="partager" aria-pressed="false">🔗 Partager + Vendre</button>
   <button data-m="exporter" aria-pressed="false">📸 Garder</button>
 </nav>
 
@@ -115,6 +118,9 @@
       <input id="text" maxlength="40" placeholder="Écris un mot, par exemple Montpellier">
     </label>
     <button id="addtext" class="gros">✍️ Poser mon mot</button>
+    <button id="porte">🚪 Porte de lumière</button>
+    <button id="repere">📍 Poser un repère</button>
+    <button id="annuler">↩️ Annuler la dernière création</button>
     <button id="clearobj">🧹 Effacer mes créations</button>
   </section>
 
@@ -125,6 +131,45 @@
     <button data-sky="crepuscule" aria-pressed="false">🌆 Soir</button>
     <button data-sky="nuit" aria-pressed="true">🌙 Nuit</button>
     <button id="sound" class="gros">🎵 Musique douce</button>
+  </section>
+
+
+  <section data-s="parler" hidden>
+    <p class="consigne">Dis ce que tu veux, en français simple. Ou dessine avec ton doigt : ton dessin devient lumière en 3D.</p>
+    <button id="voix" class="gros">🎤 Parler à PRISME</button>
+    <label class="texte-label">Ou écris ta demande
+      <input id="commande" maxlength="120" placeholder="Exemple : nuit dorée, étoiles et musique">
+    </label>
+    <button id="commande-ok" class="gros">✨ Fais-le</button>
+    <p class="petit">Essaie : « plus grand », « ciel du soir », « anneau », « voyage », « temps », « photo », « tout remettre ». La voix marche si ton navigateur l'autorise ; sinon écris, ça marche pareil. Rien n'est envoyé : les mots sont compris dans ton téléphone.</p>
+    <canvas id="croquis" width="640" height="300" aria-label="Dessine ici avec ton doigt"></canvas>
+    <button id="croquis-3d" class="gros">✏️ Mettre mon dessin en 3D</button>
+    <button id="croquis-effacer">🧹 Effacer le dessin</button>
+  </section>
+
+  <section data-s="modeles" hidden>
+    <p class="consigne">Un toucher, et la scène devient prête pour un métier. Tu peux tout changer après.</p>
+    <button data-modele="boutique">🛍️ Boutique</button>
+    <button data-modele="hotel">🏨 Hôtel / gîte</button>
+    <button data-modele="restaurant">🍽️ Restaurant</button>
+    <button data-modele="patrimoine">🏛️ Lieu à visiter</button>
+    <button data-modele="reseaux">📱 Réseaux sociaux</button>
+    <button id="presentation" class="gros">🎬 Présentation client (sans boutons)</button>
+    <p class="petit">La présentation cache les boutons : touche l'écran pour les faire revenir. Parfait pour montrer à un client sur ton téléphone.</p>
+  </section>
+
+  <section data-s="partager" hidden>
+    <p class="consigne">Envoie ta scène vivante à quelqu'un : il ouvre le lien, il entre dedans.</p>
+    <button id="partager-lien" class="gros">🔗 Partager ma scène vivante</button>
+    <button id="copier-lien">📋 Copier le lien</button>
+    <p class="petit">Le lien garde tes couleurs, ton ciel, ton effet, ton mot et tes créations. Ton fichier 3D personnel, lui, reste sur ton téléphone : pour un client, on héberge sa scène avec son accord.</p>
+    <div id="galerie" aria-label="Tes photos gardées"></div>
+    <details>
+      <summary>💼 L'offre client, prête à montrer</summary>
+      <p><b>Vitrine 3D vivante de votre lieu</b> : je filme votre boutique, votre hôtel ou votre restaurant avec un téléphone, je le transforme en scène 3D navigable au doigt, avec une vidéo verticale pour vos réseaux. Lien à mettre sur votre site, votre fiche Google et vos réseaux. Sans caméra à 4 000 €, sans abonnement forcé.</p>
+      <p>Prix proposé, à valider par Lhassan avant toute vente : <b>250 à 450 €</b> selon la taille du lieu. Les prestataires classiques de visite virtuelle facturent souvent 349 à 490 € pour 150 à 300 m², plus un hébergement mensuel (sources du rapport RELIEF).</p>
+      <button id="copier-offre">📋 Copier le message client</button>
+    </details>
   </section>
 
   <section data-s="exporter" hidden>

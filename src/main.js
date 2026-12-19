@@ -149,6 +149,7 @@ document.querySelectorAll('#modes button').forEach((b) => {
 
 // ---------- Regarder ----------
 $('#sample').onclick = () => charger(SAMPLE_URL, SAMPLE_NAME, false);
+lireLienScene();
 
 $('#file').onchange = (e) => {
   const f = e.target.files && e.target.files[0];
@@ -265,14 +266,14 @@ $('#ring').onclick = () => {
     new THREE.MeshBasicMaterial({ color: 0xffc766 }));
   m.rotation.x = Math.PI / 2.4;
   m.position.copy(controls.target);
-  ajouterObjet(m, 'Anneau de lumière posé. Tourne autour !');
+  creationsNoms.push('anneau'); ajouterObjet(m, 'Anneau de lumière posé. Tourne autour !');
 };
 $('#sphere').onclick = () => {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(0.35, 32, 32),
     new THREE.MeshBasicMaterial({ color: 0x2ee6c8, wireframe: true }));
   m.position.copy(controls.target).add(new THREE.Vector3(0.8, 0.5, 0));
-  ajouterObjet(m, 'Boule magique posée.');
+  creationsNoms.push('sphere'); ajouterObjet(m, 'Boule magique posée.');
 };
 $('#stars').onclick = () => {
   const n = 600;
@@ -282,7 +283,7 @@ $('#stars').onclick = () => {
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const p = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 0.035 }));
   p.position.copy(controls.target);
-  ajouterObjet(p, "Pluie d'étoiles posée.");
+  creationsNoms.push('etoiles'); ajouterObjet(p, "Pluie d'étoiles posée.");
 };
 $('#addtext').onclick = () => {
   const texte = ($('#text').value || '').trim() || 'PRISME';
@@ -380,7 +381,9 @@ $('#photo').onclick = () => {
   x.shadowColor = '#000'; x.shadowBlur = 12;
   x.fillStyle = '#ffc766';
   x.fillText('PRISME', c.width - taille, c.height - taille);
-  telecharger(c.toDataURL('image/png'), 'prisme-photo.png');
+  const urlPhoto = c.toDataURL('image/png');
+  telecharger(urlPhoto, 'prisme-photo.png');
+  if (window.__prismeGalerie) window.__prismeGalerie(urlPhoto);
   dire('Photo gardée dans tes téléchargements, signée PRISME.');
 };
 
@@ -495,6 +498,293 @@ $('#temps-video').onclick = () => {
   $('#record').click();
 };
 
+
+// ---------- Niveau supérieur : parler, dessiner, modèles, partager ----------
+// Tout est compris et fabriqué dans le téléphone. Aucune clé, aucun envoi.
+let cielActuel = 'nuit';
+let creationsNoms = [];
+
+function poserCreation(nom, objet, message) {
+  objet.userData.nomCreation = nom;
+  creationsNoms.push(nom);
+  ajouterObjet(objet, message);
+}
+function faireAnneau() { $('#ring').click(); }
+function faireEtoiles() { $('#stars').click(); }
+function faireSphere() { $('#sphere').click(); }
+function poserMot(texte) {
+  if (texte) $('#text').value = texte.slice(0, 40);
+  $('#addtext').click();
+}
+function choisirCiel(nom) {
+  cielActuel = nom;
+  document.querySelectorAll('[data-sky]').forEach((x) =>
+    x.setAttribute('aria-pressed', String(x.dataset.sky === nom)));
+  scene.background = new THREE.Color(CIELS[nom]);
+}
+function choisirEffet(nom) {
+  document.querySelectorAll('[data-fx]').forEach((x) =>
+    x.setAttribute('aria-pressed', String(x.dataset.fx === nom)));
+  effetActuel = EFFETS[nom] || '';
+  appliquerFiltre();
+}
+// Le ciel d'origine passe aussi par choisirCiel pour que le lien partagé soit juste.
+document.querySelectorAll('[data-sky]').forEach((b) => {
+  b.onclick = () => { choisirCiel(b.dataset.sky); dire('Ciel : ' + b.textContent.trim() + '.'); };
+});
+
+$('#porte').onclick = () => {
+  const groupe = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: 0x2ee6c8 });
+  [[-0.55, 0], [0.55, 0]].forEach(([x]) => {
+    const pilier = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.1, 0.09), mat);
+    pilier.position.set(x, 0, 0); groupe.add(pilier);
+  });
+  const haut = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.09, 0.09),
+    new THREE.MeshBasicMaterial({ color: 0xffc766 }));
+  haut.position.set(0, 1.05, 0); groupe.add(haut);
+  groupe.position.copy(controls.target);
+  poserCreation('porte', groupe, 'Porte de lumière posée. Traverse-la du regard !');
+};
+$('#repere').onclick = () => {
+  const m = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.5, 24),
+    new THREE.MeshBasicMaterial({ color: 0xff5d8f }));
+  m.rotation.x = Math.PI;
+  m.position.copy(controls.target).add(new THREE.Vector3(0, 0.7, 0));
+  poserCreation('repere', m, 'Repère posé : « regarde ici ! »');
+};
+$('#annuler').onclick = () => {
+  const dernier = creations.children[creations.children.length - 1];
+  if (!dernier) { dire('Rien à annuler.'); return; }
+  creations.remove(dernier);
+  creationsNoms.pop();
+  dire('Dernière création enlevée.');
+};
+
+// ----- Parler en français simple : règles locales, honnêtes -----
+function comprendre(phraseBrute) {
+  const p = ' ' + phraseBrute.toLowerCase().normalize('NFD')
+    .replace(/[̀-ͯ]/g, '') + ' ';
+  const faites = [];
+  const si = (mots, action, nom) => {
+    if (mots.some((m) => p.includes(m))) { action(); faites.push(nom); }
+  };
+  si(['nuit doree', 'dore'], () => choisirEffet('gold'), 'nuit dorée');
+  si(['vieux film', 'grain'], () => choisirEffet('grain'), 'vieux film');
+  si(['noir et blanc'], () => choisirEffet('mono'), 'noir et blanc');
+  si(['thermique'], () => choisirEffet('thermal'), 'caméra thermique');
+  si(['inverse'], () => choisirEffet('invert'), 'couleurs inversées');
+  si(['sans effet', 'aucun effet'], () => choisirEffet('none'), 'aucun effet');
+  si(['matin', 'aube'], () => choisirCiel('aube'), 'ciel du matin');
+  si(['jour', 'midi', 'soleil'], () => choisirCiel('midi'), 'ciel de jour');
+  si(['soir', 'crepuscule'], () => choisirCiel('crepuscule'), 'ciel du soir');
+  si(['nuit'], () => choisirCiel('nuit'), 'ciel de nuit');
+  si(['etoile'], faireEtoiles, 'pluie d\'étoiles');
+  si(['anneau'], faireAnneau, 'anneau de lumière');
+  si(['boule', 'sphere'], faireSphere, 'boule magique');
+  si(['porte'], () => $('#porte').click(), 'porte de lumière');
+  si(['repere'], () => $('#repere').click(), 'repère');
+  si(['plus grand', 'agrandi'], () => { $('#scale').value = Math.min(250, +$('#scale').value + 40); appliquerTaille(); }, 'plus grand');
+  si(['plus petit', 'retreci'], () => { $('#scale').value = Math.max(30, +$('#scale').value - 40); appliquerTaille(); }, 'plus petit');
+  si(['plus de lumiere', 'plus clair'], () => { $('#bright').value = Math.min(200, +$('#bright').value + 30); appliquerFiltre(); }, 'plus de lumière');
+  si(['couleur'], () => { $('#hue').value = Math.round(Math.random() * 360); appliquerFiltre(); }, 'nouvelle couleur');
+  si(['musique', 'son'], () => { if (!audio) $('#sound').click(); }, 'musique douce');
+  si(['voyage', 'tourne tout seul', 'cinema'], () => { if (!voyage) $('#tour').click(); }, 'voyage cinéma');
+  si(['temps', '4d', 'lecture'], () => { if (!tempsLecture) $('#temps-lecture').click(); }, 'le temps 4D');
+  si(['photo'], () => $('#photo').click(), 'photo gardée');
+  si(['tout remettre', 'recommence'], () => $('#reset').click(), 'tout remis comme avant');
+  const mot = phraseBrute.match(/ecris?\s+(.+)/i) || phraseBrute.match(/mot\s+(.+)/i);
+  if (mot) { poserMot(mot[1].trim()); faites.push('ton mot'); }
+  if (faites.length) dire('Fait : ' + faites.join(', ') + '.');
+  else dire('Je n\'ai pas compris. Essaie : « nuit dorée et étoiles », « plus grand », « ciel du soir », « écris Montpellier ».');
+  return faites;
+}
+$('#commande-ok').onclick = () => {
+  const v = $('#commande').value.trim();
+  if (v) comprendre(v);
+};
+$('#commande').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('#commande-ok').click();
+});
+$('#voix').onclick = () => {
+  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Reco) {
+    montrerErreur('Ton navigateur ne sait pas écouter ici. Écris ta demande juste en dessous, ça marche pareil.');
+    return;
+  }
+  const reco = new Reco();
+  reco.lang = 'fr-FR';
+  reco.interimResults = false;
+  dire('Je t\'écoute… dis par exemple « nuit dorée et étoiles ».');
+  reco.onresult = (e) => {
+    const dit = e.results[0][0].transcript;
+    $('#commande').value = dit;
+    comprendre(dit);
+  };
+  reco.onerror = () => dire('Je n\'ai pas entendu. Réessaie, ou écris ta demande.');
+  reco.start();
+};
+
+// ----- Dessiner au doigt, puis poser le dessin en lumière 3D -----
+const croquis = $('#croquis');
+const cx = croquis.getContext('2d');
+cx.lineWidth = 7; cx.lineCap = 'round'; cx.strokeStyle = '#ffc766';
+let pointsDessin = [];
+let dessine = false;
+function pointCroquis(e) {
+  const r = croquis.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return { x: (t.clientX - r.left) / r.width, y: (t.clientY - r.top) / r.height };
+}
+function debutDessin(e) {
+  e.preventDefault(); dessine = true;
+  const p = pointCroquis(e); pointsDessin.push(p);
+  cx.beginPath(); cx.moveTo(p.x * croquis.width, p.y * croquis.height);
+}
+function bougeDessin(e) {
+  if (!dessine) return;
+  e.preventDefault();
+  const p = pointCroquis(e); pointsDessin.push(p);
+  cx.lineTo(p.x * croquis.width, p.y * croquis.height); cx.stroke();
+}
+croquis.addEventListener('pointerdown', debutDessin);
+croquis.addEventListener('pointermove', bougeDessin);
+addEventListener('pointerup', () => { dessine = false; });
+$('#croquis-effacer').onclick = () => {
+  cx.clearRect(0, 0, croquis.width, croquis.height);
+  pointsDessin = [];
+  dire('Dessin effacé.');
+};
+$('#croquis-3d').onclick = () => {
+  if (pointsDessin.length < 3) { dire('Dessine d\'abord quelque chose dans le cadre, avec ton doigt.'); return; }
+  const points3d = pointsDessin.map((p) => new THREE.Vector3(
+    (p.x - 0.5) * 3.2, (0.5 - p.y) * 1.8, Math.sin(p.x * 6) * 0.25));
+  const courbe = new THREE.CatmullRomCurve3(points3d);
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(courbe, Math.min(points3d.length * 2, 300), 0.025, 8),
+    new THREE.MeshBasicMaterial({ color: 0xffc766 }));
+  tube.position.copy(controls.target);
+  poserCreation('dessin', tube, 'Ton dessin est en lumière dans la scène. Tourne autour !');
+};
+
+// ----- Modèles métier en un toucher -----
+const MODELES = {
+  boutique: { ciel: 'midi', effet: 'none', mot: 'Bienvenue', objets: ['anneau'], sat: 140, bright: 115,
+    dit: 'Modèle Boutique : lumière claire, mot de bienvenue. Charge ton lieu, puis partage le lien.' },
+  hotel: { ciel: 'crepuscule', effet: 'gold', mot: 'Bienvenue chez vous', objets: ['etoiles'], sat: 130, bright: 105,
+    dit: 'Modèle Hôtel : soir doré, étoiles, ambiance douce.' },
+  restaurant: { ciel: 'nuit', effet: 'gold', mot: 'À table !', objets: ['anneau', 'etoiles'], sat: 150, bright: 110,
+    dit: 'Modèle Restaurant : nuit dorée, anneau de lumière.' },
+  patrimoine: { ciel: 'aube', effet: 'none', mot: 'Montpellier', objets: ['repere'], sat: 110, bright: 100,
+    dit: 'Modèle Lieu à visiter : matin doux, repère posé.' },
+  reseaux: { ciel: 'nuit', effet: 'thermal', mot: 'PRISME', objets: ['etoiles', 'sphere'], sat: 190, bright: 115,
+    dit: 'Modèle Réseaux sociaux : couleurs fortes. Filme 6 secondes, poste la vidéo.' },
+};
+document.querySelectorAll('[data-modele]').forEach((b) => {
+  b.onclick = () => {
+    const m = MODELES[b.dataset.modele];
+    choisirCiel(m.ciel); choisirEffet(m.effet);
+    $('#sat').value = m.sat; $('#bright').value = m.bright; appliquerFiltre();
+    poserMot(m.mot);
+    m.objets.forEach((o) => {
+      if (o === 'anneau') faireAnneau();
+      if (o === 'etoiles') faireEtoiles();
+      if (o === 'sphere') faireSphere();
+      if (o === 'repere') $('#repere').click();
+    });
+    if (!voyage) $('#tour').click();
+    dire(m.dit);
+  };
+});
+$('#presentation').onclick = () => {
+  document.body.classList.add('presentation');
+  if (!voyage) $('#tour').click();
+  dire('');
+};
+renderer.domElement.addEventListener('pointerdown', () => {
+  if (document.body.classList.contains('presentation')) {
+    document.body.classList.remove('presentation');
+    dire('Boutons revenus. La présentation est finie.');
+  }
+});
+
+// ----- Partager la scène vivante par lien -----
+function etatScene() {
+  return {
+    ciel: cielActuel,
+    effet: Object.keys(EFFETS).find((k) => EFFETS[k] === effetActuel) || 'none',
+    hue: +$('#hue').value, sat: +$('#sat').value, bright: +$('#bright').value,
+    scale: +$('#scale').value, mot: ($('#text').value || '').slice(0, 40),
+    creations: creationsNoms.slice(-12),
+  };
+}
+function lienScene() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(etatScene()))));
+  return location.origin + location.pathname + '#scene=' + code;
+}
+function appliquerEtat(e) {
+  if (!e || typeof e !== 'object') return;
+  if (CIELS[e.ciel]) choisirCiel(e.ciel);
+  if (EFFETS[e.effet] !== undefined) choisirEffet(e.effet);
+  ['hue', 'sat', 'bright', 'scale'].forEach((id) => {
+    if (isFinite(e[id])) $('#' + id).value = e[id];
+  });
+  appliquerFiltre(); appliquerTaille();
+  if (e.mot) poserMot(String(e.mot));
+  (Array.isArray(e.creations) ? e.creations : []).forEach((nom) => {
+    if (nom === 'anneau') faireAnneau();
+    if (nom === 'etoiles') faireEtoiles();
+    if (nom === 'sphere') faireSphere();
+    if (nom === 'porte') $('#porte').click();
+    if (nom === 'repere') $('#repere').click();
+  });
+  dire('Scène partagée ouverte : quelqu\'un t\'a envoyé son lieu vivant. Glisse pour tourner.');
+}
+function lireLienScene() {
+  const m = location.hash.match(/#scene=([A-Za-z0-9+/=]+)/);
+  if (!m) return;
+  try {
+    appliquerEtat(JSON.parse(decodeURIComponent(escape(atob(m[1])))));
+  } catch (_) { dire('Ce lien de scène est abîmé. Demande un nouveau lien.'); }
+}
+$('#partager-lien').onclick = async () => {
+  const lien = lienScene();
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'PRISME — entre dans ma scène 3D', text: 'Ouvre ce lien et tourne dans mon lieu en 3D :', url: lien });
+      dire('Lien partagé.');
+      return;
+    } catch (_) { /* annulé : on propose la copie */ }
+  }
+  await copierTexte(lien, 'Lien copié. Colle-le à qui tu veux.');
+};
+async function copierTexte(texte, message) {
+  try { await navigator.clipboard.writeText(texte); dire(message); }
+  catch (_) { montrerErreur('La copie automatique a échoué. Voici le texte à copier : ' + texte); }
+}
+$('#copier-lien').onclick = () => copierTexte(lienScene(), 'Lien copié. Colle-le à qui tu veux.');
+$('#copier-offre').onclick = () => copierTexte(
+  'Bonjour, je crée des vitrines 3D vivantes pour les lieux de Montpellier : je filme votre lieu avec un téléphone, il devient une scène 3D où vos clients tournent au doigt, avec une vidéo pour vos réseaux et un lien pour votre site. Sans caméra coûteuse, sans abonnement forcé. Je peux vous montrer une démonstration sur mon téléphone, en 2 minutes. — Lhassan, PRISME',
+  'Message client copié. Colle-le où tu veux, à un professionnel.');
+
+// ----- Galerie des photos gardées (session) -----
+const galeriePhotos = [];
+function ajouterGalerie(url) {
+  galeriePhotos.unshift(url);
+  const g = $('#galerie');
+  g.innerHTML = '';
+  galeriePhotos.slice(0, 8).forEach((u, i) => {
+    const img = document.createElement('img');
+    img.src = u; img.alt = 'Photo PRISME ' + (i + 1);
+    img.title = 'Touche pour télécharger';
+    img.onclick = () => telecharger(u, 'prisme-photo.png');
+    g.appendChild(img);
+  });
+}
+
+
+window.__prismeGalerie = ajouterGalerie;
+
 // ---------- Boucle ----------
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
@@ -533,3 +823,4 @@ if ('serviceWorker' in navigator) {
 
 appliquerFiltre();
 charger(SAMPLE_URL, SAMPLE_NAME, false);
+lireLienScene();

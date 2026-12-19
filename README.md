@@ -58,3 +58,11 @@ Voir `docs/ROADMAP.md`.
 - **TRACE.4D** : en ligne sur https://trace4d.pages.dev/ (Cloudflare Pages, déploiement production vérifié).
 - **PRISME** : ce dépôt, PWA compilée et déployée sur https://prisme-98v.pages.dev/ (5 fichiers, déploiement production `success` le 2026-12-19), build Vite prouvé : HTML 3,51 kB, JS 5,91 kB, CSS 1,27 kB.
 - Zéro dépense, licences MIT uniquement dans le produit, aucun secret publié.
+
+## Niveau supérieur ajouté le 2026-12-19 (prouvé par compilation)
+
+- **Parler + Dessiner** : dis « nuit dorée et étoiles », « plus grand », « écris Montpellier » — compris par règles locales en français, dans le téléphone, rien envoyé. Voix si le navigateur l'autorise (Web Speech API), écriture sinon. Dessin au doigt transformé en tube de lumière 3D (Three.js TubeGeometry, MIT).
+- **Modèles métier en un toucher** : Boutique, Hôtel, Restaurant, Lieu à visiter, Réseaux sociaux + présentation client sans boutons.
+- **Partager la scène vivante par lien** : couleurs, ciel, effet, mot et créations encodés dans le lien (Web Share API + presse-papiers) ; le fichier 3D personnel reste sur le téléphone.
+- **Galerie** des photos gardées (session), **offre client** prête à copier (250–450 € proposé, à valider avant vente), porte de lumière, repère, annuler la dernière création.
+- Skills utilisés : free_design_3d_animation, free_web_app_mcp, billion_first_zero_second, visual_capture_verification, security_best_practices. Outils : Spark MIT, Three.js MIT, Vite MIT, Web Speech / Web Share / MediaRecorder (API navigateur). Aucune dépendance nouvelle, audit licences OK.
