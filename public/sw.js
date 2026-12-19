@@ -4,7 +4,7 @@
 // et prend la main proprement. Les fichiers numérotés (moteur, styles) sont
 // gardés et réutilisés. Les vidéos en flux et les fichiers de l'utilisateur
 // ne sont jamais gardés.
-const CACHE = 'prisme-v7';
+const CACHE = 'prisme-v8';
 const COQUILLE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {

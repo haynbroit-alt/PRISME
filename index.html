@@ -23,17 +23,24 @@
   <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif">🔄 Recharger la nouvelle version</button>
 </div>
 <header>
+<!-- Barre du haut : marque, message, aide. Rien d'autre, la scène respire. -->
+<header>
   <h1>PRISME</h1>
-  <p>Charge tout : photo, vidéo, musique, lieu en 3D, PDF…<br>PRISME en fait une scène vivante.</p>
+  <p id="status" aria-live="polite">Prêt : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté.</p>
+  <button id="aide-ouvrir" aria-label="Comment ça marche">?</button>
 </header>
 
+<!-- Accueil : feuille du bas, une action principale, deux choix secondaires. -->
 <div id="aide" role="dialog" aria-label="Comment ça marche">
+  <div class="poignee" aria-hidden="true"></div>
   <h2>Tout devient vivant</h2>
-  <p>Un seul bouton, tout est accepté : photo, vidéo, musique, lieu en 3D, PDF, texte, lien. PRISME choisit tout seul quoi en faire. Tout reste sur ton téléphone, sans compte.</p>
-  <button id="aide-charger" class="gros">📂 Charger — photo, vidéo, musique, 3D, PDF…</button>
-  <button id="aide-ok">✨ Créer maintenant</button>
-  <button id="aide-exemple">🦋 Essayer un lieu prêt à explorer</button>
-  <button id="aide-video">🎬 Spectacle vidéo en un toucher</button>
+  <p class="aide-texte">Photo, vidéo, musique, lieu en 3D, PDF, lien : PRISME choisit tout seul quoi en faire. Tout reste sur ton téléphone, sans compte.</p>
+  <button id="aide-charger" class="gros">📂 Charger — tout est accepté</button>
+  <div class="grille">
+    <button id="aide-video">🎬 Spectacle vidéo</button>
+    <button id="aide-exemple">🦋 Lieu d'exemple</button>
+  </div>
+  <button id="aide-ok" class="discret">✨ Créer maintenant</button>
 </div>
 
 <div id="chargement" hidden>
@@ -45,221 +52,276 @@
 <div id="erreur" hidden role="alert">
   <p id="erreur-texte"></p>
   <button id="erreur-reessayer" class="gros">Réessayer</button>
-  <button id="erreur-fermer">Fermer</button>
+  <button id="erreur-fermer" class="discret">Fermer</button>
 </div>
 
-<nav id="modes" aria-label="Que veux-tu faire ?">
-  <button data-m="capturer" aria-pressed="true">📷 Capturer</button>
-  <button data-m="explorer" aria-pressed="false">👀 Explorer</button>
-  <button data-m="sculpter" aria-pressed="false">🎨 Sculpter</button>
-  <button data-m="animer" aria-pressed="false">🌀 Animer</button>
-  <button data-m="video" aria-pressed="false">🎬 Vidéo</button>
-  <button data-m="temps" aria-pressed="false">⏳ Temps</button>
-  <button data-m="ambiance" aria-pressed="false">🌙 Ambiance</button>
-  <button data-m="partager" aria-pressed="false">🔗 Partager</button>
-</nav>
-
+<!-- Bas de l'écran, zone du pouce : le panneau rangé, puis les 8 modules. -->
+<div id="bas">
 <div id="panel">
+
   <section data-s="capturer">
-    <p class="consigne">Charge tout ce que tu veux : photo, vidéo, musique, lieu en 3D, PDF, texte. PRISME ouvre le bon endroit tout seul. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p>
+    <div class="tete"><h2>📷 Capturer</h2>
+    <p class="consigne">Charge ce que tu veux, PRISME ouvre le bon endroit tout seul. Ton fichier reste sur ton téléphone. Tu peux aussi le glisser sur l'écran, ou le coller.</p></div>
     <button id="capturer-fichier" class="gros">📂 Charger — tout est accepté</button>
-    <button id="capturer-camera" class="gros">📸 Photographier ou filmer avec mon téléphone</button>
-    <label class="texte-label">Ou colle un lien
-      <input id="tout-lien" maxlength="600" placeholder="Colle le lien d'une photo, d'une vidéo, d'une musique…">
-    </label>
-    <button id="tout-lien-ok">🔗 Ouvrir ce lien</button>
+    <button id="capturer-camera" class="plein">📸 Photographier ou filmer</button>
+    <div class="groupe"><h3>Ou colle un lien</h3>
+      <label class="texte-label"><span class="sr">Lien à ouvrir</span>
+        <input id="tout-lien" maxlength="600" placeholder="Lien d'une photo, d'une vidéo, d'une musique…">
+      </label>
+      <button id="tout-lien-ok" class="plein">🔗 Ouvrir ce lien</button>
+    </div>
     <details><summary>Comment filmer mon lieu ? (gratuit)</summary>
     <ol><li>Installe l'application gratuite KIRI Engine.</li><li>Choisis un lieu avec beaucoup de lumière.</li>
     <li>Marche lentement autour, en arc, 2 à 4 minutes, sans trou.</li>
     <li>Crée le modèle 3D et enregistre le fichier 3D.</li>
     <li>Reviens ici et charge-le. Rien n'est envoyé.</li></ol></details>
   </section>
-  <section data-s="animer" hidden>
-    <p class="consigne">Donne vie à ta scène : elle tourne toute seule, doucement.</p>
-    <button id="animer-spectacle" class="gros">✨ Spectacle en un toucher</button>
-    <button id="animer-voyage">🌀 Donner vie</button>
-  </section>
-  <section data-s="temps" hidden>
-    <p class="consigne">Le temps fait vivre la scène. Elle naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p>
-    <button id="temps-lecture" class="gros">▶️ Lecture du temps</button>
-    <label>Le temps <span id="temps-v">5,0 s / 12 s</span>
-      <input id="temps" type="range" min="0" max="1200" value="500"></label>
-    <button id="temps-avant">⏮️ Au début</button>
-    <button id="temps-apres">⏭️ À la fin</button>
-    <label>Vitesse <span id="vitesse-v">normale</span>
-      <input id="vitesse" type="range" min="25" max="300" value="100"></label>
-    <button id="temps-video" class="gros">🎥 Filmer le temps qui passe</button>
-    <p class="petit">Honnête : la scène d'exemple est une vraie 3D que PRISME fait vivre dans le temps. Une vraie capture 4D d'un lieu qui bouge demande plusieurs caméras et un gros ordinateur, comme dit le rapport. </p>
-  </section>
 
   <section data-s="explorer" hidden>
-    <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p>
+    <div class="tete"><h2>👀 Explorer</h2>
+    <p class="consigne">Glisse pour tourner. Pince pour zoomer.</p></div>
     <button id="explorer-charger" class="gros">📂 Charger — tout est accepté</button>
-    <button id="sample">🦋 Revoir le papillon d'exemple</button>
-    <button id="flip">↕️ Mettre à l'endroit</button>
-    <button id="tour">🎬 Voyage tout seul</button>
-    <button id="full">⛶ Plein écran</button>
+    <div class="grille">
+      <button id="sample">🦋 Papillon d'exemple</button>
+      <button id="tour">🎬 Voyage tout seul</button>
+      <button id="flip">↕️ Mettre à l'endroit</button>
+      <button id="full">⛶ Plein écran</button>
+    </div>
   </section>
 
   <section data-s="sculpter" hidden>
-    <p class="consigne">Bouge les curseurs, regarde le résultat tout de suite.</p>
-    <label>Plus grand / plus petit <span id="scale-v">100 %</span>
-      <input id="scale" type="range" min="30" max="250" value="100"></label>
-    <label>Changer la couleur <span id="hue-v">0°</span>
-      <input id="hue" type="range" min="0" max="360" value="0"></label>
-    <label>Couleurs plus fortes <span id="sat-v">100 %</span>
-      <input id="sat" type="range" min="0" max="300" value="100"></label>
-    <label>Plus de lumière <span id="bright-v">100 %</span>
-      <input id="bright" type="range" min="40" max="200" value="100"></label>
+    <div class="tete"><h2>🎨 Sculpter</h2>
+    <p class="consigne">Bouge, regarde le résultat tout de suite.</p></div>
     <button id="surprise" class="gros">🎲 Surprends-moi</button>
-    <button id="reset">↩️ Tout remettre comme avant</button>
+    <div class="groupe"><h3>Régler</h3>
+      <label>Plus grand / plus petit <span id="scale-v">100 %</span>
+        <input id="scale" type="range" min="30" max="250" value="100"></label>
+      <label>Changer la couleur <span id="hue-v">0°</span>
+        <input id="hue" type="range" min="0" max="360" value="0"></label>
+      <label>Couleurs plus fortes <span id="sat-v">100 %</span>
+        <input id="sat" type="range" min="0" max="300" value="100"></label>
+      <label>Plus de lumière <span id="bright-v">100 %</span>
+        <input id="bright" type="range" min="40" max="200" value="100"></label>
+      <button id="reset" class="plein">↩️ Tout remettre comme avant</button>
+    </div>
+    <div class="groupe"><h3>Effet cinéma</h3>
+      <div class="grille grille-3">
+        <button data-fx="none" aria-pressed="true">Aucun</button>
+        <button data-fx="grain" aria-pressed="false">🎞️ Vieux film</button>
+        <button data-fx="gold" aria-pressed="false">🌇 Nuit dorée</button>
+        <button data-fx="mono" aria-pressed="false">⬛ Noir et blanc</button>
+        <button data-fx="invert" aria-pressed="false">🔄 Inversées</button>
+        <button data-fx="thermal" aria-pressed="false">🌡️ Thermique</button>
+      </div>
+    </div>
+    <div class="groupe"><h3>Poser dans la scène</h3>
+      <div class="grille">
+        <button id="ring">⭕ Anneau de lumière</button>
+        <button id="stars">⭐ Pluie d'étoiles</button>
+        <button id="sphere">🔮 Boule magique</button>
+        <button id="porte">🚪 Porte de lumière</button>
+        <button id="repere">📍 Poser un repère</button>
+        <button id="annuler">↩️ Annuler la dernière</button>
+      </div>
+      <label class="texte-label"><span class="sr">Ton mot dans la scène</span>
+        <input id="text" maxlength="40" placeholder="Ton mot, par exemple Montpellier">
+      </label>
+      <button id="addtext" class="plein">✍️ Poser mon mot</button>
+      <button id="clearobj" class="discret">🧹 Effacer mes créations</button>
+    </div>
+    <div class="groupe"><h3>Parler ou dessiner</h3>
+      <p class="petit">Assistant IA sur ton téléphone, en français simple. Rien n'est envoyé : les mots sont compris dans ton téléphone.</p>
+      <button id="voix" class="plein">🎤 Parler à PRISME</button>
+      <label class="texte-label"><span class="sr">Ou écris ta demande</span>
+        <input id="commande" maxlength="120" placeholder="Exemple : nuit dorée, étoiles et musique">
+      </label>
+      <button id="commande-ok" class="plein">✨ Fais-le</button>
+      <p class="petit">Essaie : « plus grand », « ciel du soir », « anneau », « voyage », « temps », « photo », « tout remettre ». La voix marche si ton navigateur l'autorise ; sinon écris, ça marche pareil.</p>
+      <canvas id="croquis" width="640" height="300" aria-label="Dessine ici avec ton doigt"></canvas>
+      <div class="grille">
+        <button id="croquis-3d">✏️ Dessin en 3D</button>
+        <button id="croquis-effacer">🧹 Effacer</button>
+      </div>
+    </div>
   </section>
 
-  <section data-s="sculpter" hidden>
-    <p class="consigne">Un effet change toute l'image, comme un filtre de cinéma.</p>
-    <button data-fx="none" aria-pressed="true">Aucun effet</button>
-    <button data-fx="grain" aria-pressed="false">🎞️ Vieux film</button>
-    <button data-fx="gold" aria-pressed="false">🌇 Nuit dorée</button>
-    <button data-fx="mono" aria-pressed="false">⬛ Noir et blanc</button>
-    <button data-fx="invert" aria-pressed="false">🔄 Couleurs inversées</button>
-    <button data-fx="thermal" aria-pressed="false">🌡️ Caméra thermique</button>
+  <section data-s="animer" hidden>
+    <div class="tete"><h2>🌀 Animer</h2>
+    <p class="consigne">Donne vie à ta scène : elle tourne toute seule, doucement.</p></div>
+    <button id="animer-spectacle" class="gros">✨ Spectacle en un toucher</button>
+    <button id="animer-voyage" class="plein">🌀 Donner vie</button>
   </section>
 
-  <section data-s="sculpter" hidden>
-    <p class="consigne">Pose des choses dans la scène. Ce sont tes créations, pas le lieu réel.</p>
-    <button id="ring">⭕ Anneau de lumière</button>
-    <button id="stars">⭐ Pluie d'étoiles</button>
-    <button id="sphere">🔮 Boule magique</button>
-    <label class="texte-label">Ton mot dans la scène
-      <input id="text" maxlength="40" placeholder="Écris un mot, par exemple Montpellier">
-    </label>
-    <button id="addtext" class="gros">✍️ Poser mon mot</button>
-    <button id="porte">🚪 Porte de lumière</button>
-    <button id="repere">📍 Poser un repère</button>
-    <button id="annuler">↩️ Annuler la dernière création</button>
-    <button id="clearobj">🧹 Effacer mes créations</button>
+  <section data-s="video" hidden>
+    <div class="tete"><h2>🎬 Vidéo</h2>
+    <p class="consigne">Ta vidéo devient dessin animé, bande dessinée, peinture, cinéma… en direct.</p></div>
+    <button id="video-spectacle" class="gros">✨ Spectacle : avant → dessin animé</button>
+    <div class="grille">
+      <button id="video-charger">📂 Charger ma vidéo</button>
+      <button id="video-exemple">🐰 Film d'exemple</button>
+    </div>
+    <div class="groupe"><h3>Style</h3>
+      <div class="grille grille-3">
+        <button data-veffet="dessin" aria-pressed="true">🎨 Dessin animé</button>
+        <button data-veffet="bd" aria-pressed="false">💬 Bande dessinée</button>
+        <button data-veffet="peinture" aria-pressed="false">🖼️ Peinture</button>
+        <button data-veffet="cinema" aria-pressed="false">🎞️ Cinéma</button>
+        <button data-veffet="doree" aria-pressed="false">🌇 Nuit dorée</button>
+        <button data-veffet="thermique" aria-pressed="false">🌡️ Thermique</button>
+        <button data-veffet="pixel" aria-pressed="false">👾 Pixel</button>
+        <button data-veffet="miroir" aria-pressed="false">🪞 Miroir</button>
+        <button data-veffet="kaleido" aria-pressed="false">🔮 Kaléidoscope</button>
+        <button data-veffet="personne" aria-pressed="false">🧍 Personne en dessin</button>
+        <button data-veffet="normal" aria-pressed="false">Aucun effet</button>
+      </div>
+    </div>
+    <div class="groupe"><h3>Lecture</h3>
+      <div class="grille">
+        <button id="video-lecture">⏸️ Pause</button>
+        <button id="video-boucle" aria-pressed="true">🔁 Boucle</button>
+      </div>
+      <label>Avancer dans la vidéo <span id="video-temps"></span>
+        <input id="video-curseur" type="range" min="0" max="100" value="0"></label>
+      <label>Vitesse <span id="video-vitesse-v">normale</span>
+        <input id="video-vitesse" type="range" min="25" max="300" value="100"></label>
+    </div>
+    <div class="groupe"><h3>Ajouter</h3>
+      <label class="texte-label"><span class="sr">Texte qui flotte sur la vidéo</span>
+        <input id="video-texte-input" maxlength="40" placeholder="Exemple : Montpellier en dessin animé">
+      </label>
+      <div class="grille">
+        <button id="video-texte-ok">✍️ Poser mon texte</button>
+        <button id="video-musique">🎵 Musique créée par IA</button>
+      </div>
+    </div>
+    <div class="groupe"><h3>Transformer plus loin</h3>
+      <div class="grille">
+        <button id="video-dans-scene">🌌 Dans la scène 3D</button>
+        <button id="video-matiere">⏳ Matière du temps</button>
+        <button id="video-photo">📸 Photo de l'image</button>
+        <button id="video-export">🎥 Enregistrer (6 s)</button>
+      </div>
+      <button id="video-retour" class="discret">↩️ Retour à la scène 3D</button>
+    </div>
+    <details><summary>Ouvrir un lien vidéo</summary>
+      <label class="texte-label"><span class="sr">Lien vidéo direct</span>
+        <input id="video-lien" maxlength="500" placeholder="Colle le lien de ta vidéo">
+      </label>
+      <button id="video-lien-ok" class="plein">🔗 Ouvrir ce lien</button>
+      <p class="petit">YouTube, TikTok, Instagram : ils bloquent la transformation directe, et PRISME ne contourne pas leurs règles. Solution légale et gratuite : si c'est TA vidéo, télécharge-la depuis l'application (bouton Télécharger), puis « Charger ma vidéo ». Ton fichier reste sur ton téléphone, rien n'est envoyé.</p>
+    </details>
+    <p class="petit">Exemple : un film libre, Big Buck Bunny (CC-BY). « Personne en dessin » prépare une seule fois un moteur gratuit (MediaPipe, Apache-2.0), gardé ensuite sur ton téléphone ; ta vidéo ne part jamais.</p>
+  </section>
+
+  <section data-s="temps" hidden>
+    <div class="tete"><h2>⏳ Temps</h2>
+    <p class="consigne">La scène naît, vit, puis s'efface doucement. Bouge le curseur pour voyager dans le temps.</p></div>
+    <button id="temps-lecture" class="gros">▶️ Lecture du temps</button>
+    <div class="groupe"><h3>Voyager</h3>
+      <label>Le temps <span id="temps-v">5,0 s / 12 s</span>
+        <input id="temps" type="range" min="0" max="1200" value="500"></label>
+      <div class="grille">
+        <button id="temps-avant">⏮️ Au début</button>
+        <button id="temps-apres">⏭️ À la fin</button>
+      </div>
+      <label>Vitesse <span id="vitesse-v">normale</span>
+        <input id="vitesse" type="range" min="25" max="300" value="100"></label>
+      <button id="temps-video" class="plein">🎥 Filmer le temps qui passe</button>
+      <p class="petit">Honnête : la scène d'exemple est une vraie 3D que PRISME fait vivre dans le temps. Une vraie capture 4D d'un lieu qui bouge demande plusieurs caméras et un gros ordinateur, comme dit le rapport.</p>
+    </div>
+    <div class="groupe"><h3>🌌 Matière-Temps</h3>
+      <p class="petit">L'invention PRISME : ta vidéo devient une matière vivante. Le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu'elle joue.</p>
+      <div class="grille">
+        <button id="matiere-charger">📂 Charger ma vidéo</button>
+        <button id="matiere-exemple">🐰 Film d'exemple</button>
+      </div>
+      <button id="matiere-lecture" class="plein">⏸️ Pause</button>
+      <label>Étaler le temps <span id="matiere-etalement-v">normal</span>
+        <input id="matiere-etalement" type="range" min="0" max="300" value="100"></label>
+      <label>Sculpter le temps <span id="matiere-sculpter-v">3,0 s de passé</span>
+        <input id="matiere-sculpter" type="range" min="3" max="40" value="30"></label>
+      <label>Creuser la matière <span id="matiere-profondeur-v">normal</span>
+        <input id="matiere-profondeur" type="range" min="0" max="300" value="100"></label>
+      <label>Grosseur des points de lumière
+        <input id="matiere-taille" type="range" min="12" max="90" value="28"></label>
+      <button id="matiere-son" class="plein" aria-pressed="false">🔊 Le son déforme la matière</button>
+      <div class="grille">
+        <button id="matiere-photo">📸 Photo de ma matière</button>
+        <button id="matiere-export">🎥 Filmer (6 s)</button>
+      </div>
+      <button id="matiere-effacer" class="discret">🧹 Effacer la matière</button>
+      <p class="petit">Honnête : la vidéo en volume des studios existe déjà, avec plusieurs caméras et de gros ordinateurs. Ici, c'est nouveau autrement : une seule vidéo ordinaire, dans ton téléphone, sans serveur, et le temps devient un axe que tu sculptes au doigt.</p>
+    </div>
   </section>
 
   <section data-s="ambiance" hidden>
-    <p class="consigne">Change le ciel et mets une musique douce.</p>
-    <button data-sky="aube" aria-pressed="false">🌅 Matin</button>
-    <button data-sky="midi" aria-pressed="false">☀️ Jour</button>
-    <button data-sky="crepuscule" aria-pressed="false">🌆 Soir</button>
-    <button data-sky="nuit" aria-pressed="true">🌙 Nuit</button>
-    <button id="sound" class="gros">🎵 Musique douce créée par IA</button>
-    <button id="ambiance-charger" class="gros">📂 Charger ma musique — elle déforme la scène</button>
-    <button id="musique-stop" hidden>⏸️ Arrêter ma musique</button>
-  </section>
-
-
-  <section data-s="sculpter" hidden>
-    <p class="consigne">Assistant IA sur ton téléphone : dis ce que tu veux, en français simple. Ou dessine avec ton doigt : ton dessin devient lumière en 3D.</p>
-    <button id="voix" class="gros">🎤 Parler à PRISME</button>
-    <label class="texte-label">Ou écris ta demande
-      <input id="commande" maxlength="120" placeholder="Exemple : nuit dorée, étoiles et musique">
-    </label>
-    <button id="commande-ok" class="gros">✨ Fais-le</button>
-    <p class="petit">Essaie : « plus grand », « ciel du soir », « anneau », « voyage », « temps », « photo », « tout remettre ». La voix marche si ton navigateur l'autorise ; sinon écris, ça marche pareil. Rien n'est envoyé : les mots sont compris dans ton téléphone.</p>
-    <canvas id="croquis" width="640" height="300" aria-label="Dessine ici avec ton doigt"></canvas>
-    <button id="croquis-3d" class="gros">✏️ Mettre mon dessin en 3D</button>
-    <button id="croquis-effacer">🧹 Effacer le dessin</button>
-  </section>
-
-  <section data-s="ambiance" hidden>
-    <p class="consigne">Un toucher, et la scène devient prête pour un métier. Tu peux tout changer après.</p>
-    <button data-modele="boutique">🛍️ Boutique</button>
-    <button data-modele="hotel">🏨 Hôtel / gîte</button>
-    <button data-modele="restaurant">🍽️ Restaurant</button>
-    <button data-modele="patrimoine">🏛️ Lieu à visiter</button>
-    <button data-modele="reseaux">📱 Réseaux sociaux</button>
-    <button id="presentation" class="gros">🎬 Présentation client (sans boutons)</button>
-    <p class="petit">La présentation cache les boutons : touche l'écran pour les faire revenir. Parfait pour montrer à un client sur ton téléphone.</p>
+    <div class="tete"><h2>🌙 Ambiance</h2>
+    <p class="consigne">Change le ciel, mets une musique, prépare un métier.</p></div>
+    <div class="groupe"><h3>Ciel</h3>
+      <div class="grille grille-4">
+        <button data-sky="aube" aria-pressed="false">🌅 Matin</button>
+        <button data-sky="midi" aria-pressed="false">☀️ Jour</button>
+        <button data-sky="crepuscule" aria-pressed="false">🌆 Soir</button>
+        <button data-sky="nuit" aria-pressed="true">🌙 Nuit</button>
+      </div>
+    </div>
+    <div class="groupe"><h3>Musique</h3>
+      <button id="sound" class="gros">🎵 Musique douce créée par IA</button>
+      <button id="ambiance-charger" class="plein">📂 Ma musique déforme la scène</button>
+      <button id="musique-stop" class="discret" hidden>⏸️ Arrêter ma musique</button>
+    </div>
+    <div class="groupe"><h3>Prêt pour un métier</h3>
+      <p class="petit">Un toucher, et la scène devient prête. Tu peux tout changer après.</p>
+      <div class="grille">
+        <button data-modele="boutique">🛍️ Boutique</button>
+        <button data-modele="hotel">🏨 Hôtel / gîte</button>
+        <button data-modele="restaurant">🍽️ Restaurant</button>
+        <button data-modele="patrimoine">🏛️ Lieu à visiter</button>
+        <button data-modele="reseaux">📱 Réseaux sociaux</button>
+      </div>
+      <button id="presentation" class="plein">🎬 Présentation client (sans boutons)</button>
+      <p class="petit">La présentation cache les boutons : touche l'écran pour les faire revenir.</p>
+    </div>
   </section>
 
   <section data-s="partager" hidden>
-    <p class="consigne">Envoie ta scène vivante à quelqu'un : il ouvre le lien, il entre dedans.</p>
+    <div class="tete"><h2>🔗 Partager</h2>
+    <p class="consigne">Envoie ta scène vivante : la personne ouvre le lien, elle entre dedans.</p></div>
     <button id="partager-lien" class="gros">🔗 Partager ma scène vivante</button>
-    <button id="copier-lien">📋 Copier le lien</button>
-    <p class="petit">Le lien garde tes couleurs, ton ciel, ton effet, ton mot et tes créations. Ton fichier 3D personnel, lui, reste sur ton téléphone : pour un client, on héberge sa scène avec son accord.</p>
-    <div id="galerie" aria-label="Tes photos gardées"></div>
+    <button id="copier-lien" class="plein">📋 Copier le lien</button>
+    <p class="petit">Le lien garde tes couleurs, ton ciel, ton effet, ton mot et tes créations. Ton fichier 3D personnel reste sur ton téléphone : pour un client, on héberge sa scène avec son accord.</p>
+    <div class="groupe"><h3>Garder une image</h3>
+      <div class="grille">
+        <button id="photo">📸 Prendre une photo</button>
+        <button id="record">🎥 Filmer 6 secondes</button>
+      </div>
+      <div id="galerie" aria-label="Tes photos gardées"></div>
+    </div>
+    <div class="groupe"><h3>Fichier 3D universel</h3>
+      <button id="export-3d" class="plein">💾 Enregistrer mon fichier 3D</button>
+      <p class="petit">Un seul fichier que les autres logiciels 3D savent ouvrir. Il reste sur ton téléphone, gardé aussi en copie locale.</p>
+    </div>
     <details>
       <summary>💼 Montrer à un client</summary>
       <p><b>Vitrine 3D vivante de votre lieu</b> : je filme votre boutique, votre hôtel ou votre restaurant avec un téléphone, je le transforme en scène 3D navigable au doigt, avec une vidéo verticale pour vos réseaux. Lien à mettre sur votre site, votre fiche Google et vos réseaux. Sans abonnement forcé.</p>
       <p>Aucun prix n'est activé : le prix sera décidé par le fondateur avant toute vente.</p>
-      <button id="copier-offre">📋 Copier le message</button>
+      <button id="copier-offre" class="plein">📋 Copier le message</button>
     </details>
+    <p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
   </section>
 
-  <section data-s="video" hidden>
-    <p class="consigne">Prends une vidéo, PRISME la transforme en direct : dessin animé, bande dessinée, peinture, cinéma…</p>
-    <button id="video-charger" class="gros">📂 Charger — vidéo, photo, musique… tout</button>
-    <button id="video-spectacle" class="gros">✨ Spectacle en un toucher : avant → dessin animé</button>
-    <button id="video-exemple" class="gros">🐰 Exemple libre : un film en dessin animé</button>
-    <label class="texte-label">Ou colle un lien vidéo direct
-      <input id="video-lien" maxlength="500" placeholder="Colle le lien de ta vidéo">
-    </label>
-    <button id="video-lien-ok">🔗 Ouvrir ce lien</button>
-    <p class="petit">YouTube, TikTok, Instagram : ils bloquent la transformation directe, et PRISME ne contourne pas leurs règles. Solution légale et gratuite : si c'est TA vidéo, télécharge-la depuis l'application (bouton Télécharger), puis « Charger ma vidéo ». Ton fichier reste sur ton téléphone, rien n'est envoyé.</p>
-    <button data-veffet="dessin" aria-pressed="true">🎨 Dessin animé</button>
-    <button data-veffet="bd" aria-pressed="false">💬 Bande dessinée</button>
-    <button data-veffet="peinture" aria-pressed="false">🖼️ Peinture</button>
-    <button data-veffet="cinema" aria-pressed="false">🎞️ Noir et blanc cinéma</button>
-    <button data-veffet="doree" aria-pressed="false">🌇 Nuit dorée</button>
-    <button data-veffet="thermique" aria-pressed="false">🌡️ Thermique</button>
-    <button data-veffet="pixel" aria-pressed="false">👾 Pixel</button>
-    <button data-veffet="miroir" aria-pressed="false">🪞 Miroir</button>
-    <button data-veffet="kaleido" aria-pressed="false">🔮 Kaléidoscope</button>
-    <button data-veffet="personne" aria-pressed="false">🧍 Personne en dessin, fond vivant</button>
-    <button data-veffet="normal" aria-pressed="false">Aucun effet</button>
-    <button id="video-lecture" class="gros">⏸️ Pause</button>
-    <label>Avancer dans la vidéo <span id="video-temps"></span>
-      <input id="video-curseur" type="range" min="0" max="100" value="0"></label>
-    <label>Vitesse <span id="video-vitesse-v">normale</span>
-      <input id="video-vitesse" type="range" min="25" max="300" value="100"></label>
-    <button id="video-boucle" aria-pressed="true">🔁 Boucle</button>
-    <label class="texte-label">Texte qui flotte sur la vidéo
-      <input id="video-texte-input" maxlength="40" placeholder="Exemple : Montpellier en dessin animé">
-    </label>
-    <button id="video-texte-ok">✍️ Poser mon texte</button>
-    <button id="video-musique">🎵 Musique créée par IA</button>
-    <button id="video-dans-scene" class="gros">🌌 Mettre ma vidéo dans la scène 3D</button>
-    <button id="video-matiere" class="gros">⏳ Voir ma vidéo en matière du temps</button>
-    <button id="video-photo" class="gros">📸 Photo de l'image transformée</button>
-    <button id="video-export" class="gros">🎥 Enregistrer ma vidéo transformée (6 s)</button>
-    <button id="video-retour">↩️ Retour à la scène 3D</button>
-    <p class="petit">Ta vidéo transformée s'enregistre sur ton téléphone. Exemple : un film libre, Big Buck Bunny (CC-BY). « Personne en dessin » prépare une seule fois un moteur gratuit (MediaPipe, Apache-2.0), gardé ensuite sur ton téléphone ; ta vidéo ne part jamais.</p>
-  </section>
+</div>
 
-  <section data-s="temps" hidden>
-    <p class="consigne">🌌 Matière-Temps, l'invention PRISME : ta vidéo devient une matière vivante. Le présent devant, le passé derrière en couches de lumière. Tourne autour avec ton doigt pendant qu'elle joue.</p>
-    <button id="matiere-charger" class="gros">📂 Charger — vidéo, photo, musique… tout</button>
-    <button id="matiere-exemple" class="gros">🐰 Exemple libre : le film devient matière</button>
-    <button id="matiere-lecture" class="gros">⏸️ Pause</button>
-    <label>Étaler le temps <span id="matiere-etalement-v">normal</span>
-      <input id="matiere-etalement" type="range" min="0" max="300" value="100"></label>
-    <label>Sculpter le temps <span id="matiere-sculpter-v">3,0 s de passé</span>
-      <input id="matiere-sculpter" type="range" min="3" max="40" value="30"></label>
-    <label>Creuser la matière <span id="matiere-profondeur-v">normal</span>
-      <input id="matiere-profondeur" type="range" min="0" max="300" value="100"></label>
-    <label>Grosseur des points de lumière
-      <input id="matiere-taille" type="range" min="12" max="90" value="28"></label>
-    <button id="matiere-son" aria-pressed="false">🔊 Le son déforme la matière</button>
-    <button id="matiere-photo" class="gros">📸 Photo de ma matière du temps</button>
-    <button id="matiere-export" class="gros">🎥 Filmer ma matière du temps (6 s)</button>
-    <button id="matiere-effacer">🧹 Effacer la matière</button>
-    <p class="petit">Honnête : la vidéo en volume des studios existe déjà, avec plusieurs caméras et de gros ordinateurs. Ici, c'est nouveau autrement : une seule vidéo ordinaire, dans ton téléphone, sans serveur, et le temps devient un axe que tu sculptes au doigt. C'est une sculpture du temps, calculée depuis ta vraie vidéo.</p>
-  </section>
-
-  <section data-s="partager" hidden>
-    <p class="consigne">Garde une image de ce que tu vois.</p>
-    <button id="photo" class="gros">📸 Prendre une photo</button>
-    <button id="record" class="gros">🎥 Filmer 6 secondes</button>
-    <button id="export-3d" class="gros">💾 Enregistrer mon fichier 3D universel</button>
-    <p class="petit">Un seul fichier que les autres logiciels 3D savent ouvrir. Il reste sur ton téléphone, gardé aussi en copie locale.</p>
-<p class="petit">Tout ce que tu crées ici reste sur ton téléphone. Rien n'est envoyé sans ton accord.</p>
-  </section>
-
-  <p id="status" aria-live="polite">Prêt tout de suite : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté.</p>
+<nav id="modes" aria-label="Que veux-tu faire ?">
+  <button data-m="capturer" aria-pressed="true"><span class="ico">📷</span>Capturer</button>
+  <button data-m="explorer" aria-pressed="false"><span class="ico">👀</span>Explorer</button>
+  <button data-m="sculpter" aria-pressed="false"><span class="ico">🎨</span>Sculpter</button>
+  <button data-m="animer" aria-pressed="false"><span class="ico">🌀</span>Animer</button>
+  <button data-m="video" aria-pressed="false"><span class="ico">🎬</span>Vidéo</button>
+  <button data-m="temps" aria-pressed="false"><span class="ico">⏳</span>Temps</button>
+  <button data-m="ambiance" aria-pressed="false"><span class="ico">🌙</span>Ambiance</button>
+  <button data-m="partager" aria-pressed="false"><span class="ico">🔗</span>Partager</button>
+</nav>
 </div>
 
 <input id="tout-fichier" type="file" multiple hidden>

@@ -37,6 +37,7 @@ $('#erreur-reessayer').onclick = () => {
 
 // ---------- Aide du premier écran ----------
 function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
+$('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; };
 $('#aide-ok').onclick = () => { $('#aide').hidden = true; ouvrirModule('capturer'); };
 $('#aide-exemple').onclick = () => { $('#aide').hidden = true; ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
 $('#aide-video').onclick = () => { $('#aide').hidden = true; ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
@@ -249,6 +250,7 @@ document.querySelectorAll('#modes button').forEach((b) => {
     document.querySelectorAll('#panel section').forEach((s) => {
       s.hidden = s.dataset.s !== b.dataset.m;
     });
+    $('#panel').scrollTop = 0; // chaque module s'ouvre proprement, en haut
   };
 });
 
