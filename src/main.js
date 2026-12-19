@@ -1433,9 +1433,19 @@ async function routerLien(u) {
   // Lien sans type clair, PDF, texte : on essaie de le lire, en douceur.
   try {
     dire('J\'ouvre ton lien…');
-    const reponse = await fetch(u);
+    // Lien fourni par l'utilisateur : sans identifiants, avec limite de
+    // temps et de taille, pour ne jamais bloquer ni saturer le telephone.
+    const controleur = new AbortController();
+    const minuteurLien = setTimeout(() => controleur.abort(), 30000);
+    let reponse;
+    try {
+      reponse = await fetch(u, { credentials: 'omit', signal: controleur.signal });
+    } finally { clearTimeout(minuteurLien); }
     if (!reponse.ok) throw new Error('lien');
+    const tailleAnnoncee = Number(reponse.headers.get('content-length') || 0);
+    if (tailleAnnoncee > TAILLE_MAX) throw new Error('trop gros');
     const blob = await reponse.blob();
+    if (blob.size > TAILLE_MAX) throw new Error('trop gros');
     await routerFichier(new File([blob], nom, { type: blob.type }));
   } catch (_) {
     fichierInconnu(nom, 'Ce lien ne veut pas s\'ouvrir ici (son site bloque, ou le wifi). Télécharge le fichier, puis charge-le : tout est accepté.');

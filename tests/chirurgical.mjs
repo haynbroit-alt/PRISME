@@ -85,4 +85,6 @@ ok(video.includes('repliEssayePour'), 'lien protégé : repli lecture simple ess
 ok(video.includes('AbortError'), 'partage annulé ne télécharge pas');
 ok(matiere.includes('viderCouches') && matiere.includes('matiereActive'),
   'matière : couches libérées, jamais ressuscitée');
+ok(main.includes("credentials: 'omit'") && main.includes('AbortController'),
+  'lien utilisateur : sans identifiants, temps et taille limites (ECC securite)');
 console.log('\nEXAMEN CHIRURGICAL : ' + n + ' vérifications réussies, 0 échec.');

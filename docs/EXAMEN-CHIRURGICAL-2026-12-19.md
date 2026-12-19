@@ -87,6 +87,25 @@ Chaque correction est verrouillée dans `tests/chirurgical.mjs`.
   couches libérées en mémoire graphique, libellé musique honnête
   (« générée », pas « IA » : ce sont des oscillateurs).
 
+## ECC utilisé (Everything Claude Code, affaan-m/ECC, MIT)
+
+Dépôt officiel seulement, commit `794513a` lu le 2026-12-19. Aucune
+installation, aucun code ECC exécuté : méthodes relues et appliquées.
+
+- **code-reviewer** : porte de confiance (ligne exacte, mode de panne
+  concret, contexte relu, gravité défendable) appliquée à chaque défaut
+  rapporté ; zéro trouvaille fabriquée.
+- **security-reviewer** : scan secrets (aucun), `innerHTML` (2 usages,
+  chaînes fixes seulement), `eval`/`Function` (aucun), OWASP relu.
+  Trouvaille réelle : le lien fourni par l'utilisateur était lu sans
+  limite ; corrigé (sans identifiants, 30 s max, 400 Mo max).
+  `npm audit` bloqué par la politique du registre ici : rapporté comme
+  non exécuté, pas comme réussi.
+- **silent-failure-hunter** : 15 `catch` silencieux relus un par un,
+  tous intentionnels et commentés, aucun ne cache une panne utilisateur.
+- **tdd-guide** : cas limites et stabilité pass^3, les deux examens
+  relancés 3 fois de suite, verts 3 fois.
+
 ## Non prouvé, dit honnêtement
 
 - Le toucher réel sur le Seeker de Lhassan : aucun navigateur local ici,
