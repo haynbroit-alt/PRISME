@@ -63,7 +63,7 @@ ok(main.includes("Ton lieu 3D est déjà un fichier 3D"), 'export honnête quand
 ok(main.includes('scene.updateMatrixWorld(true)'), 'export : positions à jour');
 
 // Hors ligne : version neuve à chaque livraison chirurgicale
-ok(/prisme-v1\d/.test(sw), 'hors ligne : cache versionné ' + (sw.match(/prisme-v\d+/) || [])[0]);
+ok(/prisme-v\d+/.test(sw), 'hors ligne : cache versionné ' + (sw.match(/prisme-v\d+/) || [])[0]);
 
 ok(html.includes('class="panneau-ferme" data-module="capturer"') && html.includes('id="aide" hidden'), 'premier écran centre vide même avant le JS : aucun panneau, aucune feuille');
 ok(html.includes('aide-ok') && !html.includes('aide-charger'), 'aide explication seule, aucun doublon d action');

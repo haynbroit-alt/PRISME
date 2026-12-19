@@ -173,11 +173,31 @@ if (boiteDemarrage) boiteDemarrage.hidden = true;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x050914);
 // La vidéo devient le fond, les créations 3D vivent dessus, transparentes.
-addEventListener('prisme-video-visible', () => {
+// UNE CRÉATION CLAIRE À LA FOIS (capture Lhassan : vidéo plein écran +
+// papillon + anneau doré empilés sans ordre). Quand une NOUVELLE vidéo
+// devient la création, le papillon d'exemple et les couches d'avant se
+// garent (cachées, jamais effacées) ; ce qu'il ajoute ensuite sur sa
+// vidéo reste. Quand la vidéo se cache, tout revient.
+let splatEstExemple = false;
+addEventListener('prisme-video-visible', (e) => {
   scene.background = null;
   constellation.visible = false;
+  if (e.detail && e.detail.nouvelle) {
+    if (typeof splat !== 'undefined' && splat && splatEstExemple) splat.visible = false;
+    if (typeof creations !== 'undefined') creations.children.forEach((o) => {
+      if (o.visible) { o.userData.parqueVideo = true; o.visible = false; }
+    });
+    const ge = window.__prismeGroupeEmpreintes;
+    if (ge && ge.visible) { ge.userData.parqueVideo = true; ge.visible = false; }
+  }
 });
 addEventListener('prisme-video-cachee', () => {
+  if (typeof splat !== 'undefined' && splat && splatEstExemple) splat.visible = true;
+  if (typeof creations !== 'undefined') creations.children.forEach((o) => {
+    if (o.userData.parqueVideo) { o.visible = true; delete o.userData.parqueVideo; }
+  });
+  const ge = window.__prismeGroupeEmpreintes;
+  if (ge && ge.userData.parqueVideo) { ge.visible = true; delete ge.userData.parqueVideo; }
   if (typeof CIELS !== 'undefined' && CIELS[cielActuel]) {
     scene.background = new THREE.Color(CIELS[cielActuel]);
   } else scene.background = new THREE.Color(0x050914);
@@ -388,6 +408,7 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
   }
   if (splat) { scene.remove(splat); splat.dispose?.(); }
   splat = nouveau;
+  splatEstExemple = !!options.ouverture || url === SAMPLE_URL;
   constellation.visible = false;
   scene.add(splat);
   if (window.__prismeCoupeActive) appliquerCoupe();
@@ -1860,6 +1881,7 @@ function brancherGardien() {
 const empreintes = [];
 const groupeEmpreintes = new THREE.Group();
 scene.add(groupeEmpreintes);
+window.__prismeGroupeEmpreintes = groupeEmpreintes;
 function poserEmpreinte(point, phase) {
   if (empreintes.length >= 24) {
     const vieille = empreintes.shift();

@@ -20,8 +20,10 @@ const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/
 // 720p = 2,26 Mbps (verifie le 2026-12-19). Wifi lent : ca joue quand meme.
 function exempleSelonWifi() {
   const debit = navigator.connection && navigator.connection.downlink;
-  if (debit && debit < 2.5) return EXEMPLE_BASE + '240p.vp9.webm';
-  if (debit && debit > 6) return EXEMPLE_BASE + '720p.vp9.webm';
+  // Wifi inconnu ou lent (capture Lhassan : vidéo qui n'arrive pas) :
+  // on commence léger, ça joue, plutôt que beau mais bloqué.
+  if (!debit || debit < 4) return EXEMPLE_BASE + '240p.vp9.webm';
+  if (debit > 9) return EXEMPLE_BASE + '720p.vp9.webm';
   return EXEMPLE_BASE + '480p.vp9.webm';
 }
 const EXEMPLE = exempleSelonWifi();
@@ -30,7 +32,7 @@ const video = document.createElement('video');
 video.playsInline = true;
 video.crossOrigin = 'anonymous';
 video.loop = true;
-video.preload = 'metadata';
+video.preload = 'auto'; // la vidéo arrive avant le toucher Lecture
 
 const toile = document.createElement('canvas');
 toile.id = 'video-toile';
@@ -344,9 +346,9 @@ function dessinerUneFois() {
   } catch (_) { /* image protegee : le repli a deja parle */ }
 }
 let lectureAvantPause = false;
-function signalerVideoVisible() {
+function signalerVideoVisible(nouvelle = false) {
   document.body.classList.add('creation-video');
-  dispatchEvent(new CustomEvent('prisme-video-visible'));
+  dispatchEvent(new CustomEvent('prisme-video-visible', { detail: { nouvelle } }));
 }
 function montrerVideo(nom) {
   quitterRepli();
@@ -356,7 +358,7 @@ function montrerVideo(nom) {
   toile.hidden = false;
   toileTexte.hidden = !texteFlottant;
   document.body.classList.add('mode-video');
-  signalerVideoVisible();
+  signalerVideoVisible(true); // nouvelle création : ordre clair, couches garées
   lectureAvantPause = true;
   video.play().catch(() => dire('Touche Lecture pour démarrer la vidéo.'));
   if (!boucleDessin) { boucleDessin = true; dessiner(); }
@@ -444,7 +446,12 @@ let attenteAffichee = false;
 video.addEventListener('waiting', () => {
   if (toile.hidden || attenteAffichee) return;
   attenteAffichee = true;
-  dire('La vidéo arrive… wifi lent, je garde la dernière image, ça repart tout seul.');
+  const enLigne = /^https?:\/\//.test(video.currentSrc || video.src || '');
+  dire(enLigne
+    ? 'La vidéo arrive… je garde la dernière image, ça repart tout seul.'
+    : 'La vidéo se prépare… une seconde.');
+  // Relance douce si le navigateur reste bloqué en attente.
+  setTimeout(() => { if (!video.paused && video.readyState < 3) video.play().catch(() => {}); }, 4000);
 });
 video.addEventListener('playing', () => { attenteAffichee = false;
   const b = document.querySelector('#video-lecture'); if (b) b.textContent = 'Pause'; });

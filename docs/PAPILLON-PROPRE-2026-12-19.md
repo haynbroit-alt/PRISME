@@ -25,3 +25,12 @@ par-dessus, placeholder « Dis-moi, ou touch » coupé.
 
 Design sobre et centre vide gardés, aucune fonctionnalité supprimée,
 zéro dépense. Cache hors ligne v19.
+
+## v20 vidéo claire (deuxième capture de Lhassan)
+Vidéo plein écran + papillon + anneau empilés, logo et aide disparus,
+consigne sur la vidéo, vidéo qui n'arrive pas en wifi lent. Corrigé :
+nouvelle vidéo = création claire, papillon d'exemple et couches d'avant
+garées (jamais effacées, restaurées quand la vidéo se cache), logo,
+aide et gardien restent, consigne retirée de la vidéo, vidéo préchargée,
+qualité légère si wifi inconnu ou lent, relance douce si attente bloquée.
+Cache v20.

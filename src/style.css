@@ -861,3 +861,12 @@ body.plein-cadre #consigne-repos, body.presentation #consigne-repos { display: n
   #saisie #saisie-outils { min-width: 74px; padding: 0 8px; }
   .tiroir-grille button { min-height: 84px; }
 }
+
+/* ---------- v20 : vidéo claire, interface qui ne disparaît pas ----------
+   Capture Lhassan : vidéo plein écran, logo et aide disparus, consigne
+   par-dessus la vidéo. Une création claire, interface stable. */
+body.mode-video header h1, body.mode-video #aide-ouvrir { display: flex; }
+body.mode-video #gardien { display: flex; }
+body.creation-video #consigne-repos, body.mode-video #consigne-repos { display: none; }
+body.mode-video header { pointer-events: none; }
+body.mode-video header button { pointer-events: auto; }

@@ -34,3 +34,14 @@ ok(main.includes('rotationBase'),'v19 rotation papillon composée, pas déformé
 ok(main.includes('options.ouverture && creationUtilisateur'),'v19 papillon ne couvre jamais une création commencée');
 ok(main.includes("$('#scale').value = 100"),'v19 ouverture propre, échelle neutre');
 console.log('V19 : vérifications ajoutées, 0 échec');
+
+// v20 : vidéo claire, couches garées, interface stable (capture Lhassan)
+const video = readFileSync('src/video.js','utf8');
+ok(main.includes('parqueVideo'),'v20 couches garées quand la vidéo arrive');
+ok(main.includes('splatEstExemple'),'v20 papillon exemple garé sous la vidéo');
+ok(video.includes('signalerVideoVisible(true)'),'v20 nouvelle vidéo signale ordre clair');
+ok(css.includes('body.mode-video header h1'),'v20 logo et aide restent en vidéo');
+ok(css.includes('body.creation-video #consigne-repos'),'v20 consigne retirée de la vidéo');
+ok(video.includes("video.preload = 'auto'"),'v20 vidéo préchargée, wifi lent');
+ok(video.includes('!debit || debit < 4'),'v20 qualité légère si wifi inconnu ou lent');
+console.log('V20 : vérifications ajoutées, 0 échec');
