@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "PRISME",
+    "slug": "prisme",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "prisme",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.prisme.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "PRISME filme les lieux que tu choisis pour les reconstruire en 3D.",
+        "NSMicrophoneUsageDescription": "PRISME \u00e9coute ta voix quand tu parles en dessinant."
+      }
+    },
+    "android": {
+      "package": "org.prisme.app",
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO"
+      ]
+    },
+    "plugins": [
+      "expo-speech-recognition"
+    ]
+  }
+}
