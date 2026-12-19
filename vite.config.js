@@ -6,9 +6,8 @@ import { readdirSync, writeFileSync } from 'node:fs';
 const precache={name:'prisme-precache',closeBundle(){
   const fichiers=[]; const marcher=(d,p='')=>{for(const e of readdirSync(d,{withFileTypes:true})){
     if(e.isDirectory()) marcher(d+'/'+e.name,p+e.name+'/');
-    else if(!e.name.endsWith('.map')) fichiers.push('./'+p+e.name);}};
+    else if(!e.name.endsWith('.map')&&!e.name.includes('lieu3d')) fichiers.push('./'+p+e.name);}};
   marcher('dist'); writeFileSync('dist/precache.json',JSON.stringify(fichiers));}};
 export default defineConfig({base:'./',plugins:[precache],build:{target:'esnext',rollupOptions:{
-  external:['@sparkjsdev/spark'],
-  output:{manualChunks(id){ if(id.includes('node_modules/three/build/')||id.includes('controls/OrbitControls')) return 'moteur3d'; }}
+  output:{manualChunks(id){ if(id.includes('@sparkjsdev')) return 'lieu3d'; if(id.includes('node_modules/three/build/')||id.includes('controls/OrbitControls')) return 'moteur3d'; }}
 }}});

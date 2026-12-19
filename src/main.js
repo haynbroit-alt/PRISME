@@ -37,10 +37,10 @@ $('#erreur-reessayer').onclick = () => {
 
 // ---------- Aide du premier écran ----------
 function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
-$('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; };
-$('#aide-ok').onclick = () => { $('#aide').hidden = true; ouvrirModule('capturer'); };
-$('#aide-exemple').onclick = () => { $('#aide').hidden = true; ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
-$('#aide-video').onclick = () => { $('#aide').hidden = true; ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
+$('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; document.body.classList.add('aide-ouverte'); };
+$('#aide-ok').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('capturer'); };
+$('#aide-exemple').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
+$('#aide-video').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
 // Le bouton « Charger » unique est branché plus bas : il accepte tout.
 $('#animer-voyage').onclick = () => $('#tour').click();
 $('#animer-spectacle').onclick = () => spectacle();
@@ -75,6 +75,47 @@ camera.position.set(0, 0.4, 3.2);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
+// GARDIEN ANTI-PERTE (bug signalé par Lhassan : « j'appuie dans le vide,
+// l'image disparaît, elle revient plus »). Causes trouvées : le déplacement
+// à deux doigts envoyait le centre de la scène au loin, le zoom n'avait
+// aucune limite, et aucun bouton ne ramenait à la scène. Corrigé ici :
+controls.enablePan = false;            // le centre ne part plus dans le vide
+controls.minDistance = 0.7;            // on ne rentre plus dans l'image
+controls.maxDistance = 14;             // on ne s'en éloigne plus à l'infini
+controls.minPolarAngle = 0.12;
+controls.maxPolarAngle = Math.PI - 0.12;
+controls.zoomSpeed = 0.7;
+controls.rotateSpeed = 0.75;
+const MAISON = { cible: new THREE.Vector3(0, 0, 0), camera: new THREE.Vector3(0, 0.4, 3.6) };
+let retourMaison = null;
+let voyage = false;
+function retrouverMaScene(message = true) {
+  voyage = false;
+  const btnVoyage = document.querySelector('#tour');
+  if (btnVoyage) btnVoyage.textContent = '🎬 Voyage tout seul';
+  controls.enabled = true;
+  retourMaison = {
+    debut: performance.now(), duree: 650,
+    cibleDepart: controls.target.clone(), cameraDepart: camera.position.clone(),
+  };
+  if (message) dire('⌂ Ta scène est retrouvée, bien au centre.');
+}
+function veillerSurLaScene() {
+  // Filet de sécurité permanent : si quoi que ce soit envoie la caméra ou
+  // le centre trop loin, ou dans le vide numérique, on ramène en douceur.
+  const d = camera.position.distanceTo(controls.target);
+  if (!isFinite(d) || !isFinite(controls.target.x) || controls.target.length() > 30 || d > 20) {
+    controls.target.copy(MAISON.cible);
+    camera.position.copy(MAISON.camera);
+  }
+  if (retourMaison) {
+    const k = Math.min((performance.now() - retourMaison.debut) / retourMaison.duree, 1);
+    const douceur = 1 - Math.pow(1 - k, 3);
+    controls.target.lerpVectors(retourMaison.cibleDepart, MAISON.cible, douceur);
+    camera.position.lerpVectors(retourMaison.cameraDepart, MAISON.camera, douceur);
+    if (k >= 1) retourMaison = null;
+  }
+}
 let SplatMesh = null;
 async function assurerMoteurLieu() {
   if (SplatMesh) return;
@@ -125,6 +166,11 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => {
   montrerErreur("La 3D s'est arrêtée, le téléphone manquait de mémoire. Ferme les autres applications, puis recharge la page.",
     () => location.reload());
 });
+renderer.domElement.addEventListener('webglcontextrestored', () => {
+  $('#erreur').hidden = true;
+  retrouverMaScene(false);
+  dire('La 3D est revenue toute seule. Ta scène est là.');
+});
 
 // ---------- Chargement honnête, avec pourcentage ----------
 let splat = null;
@@ -152,8 +198,11 @@ function cadrer(mesh) {
       controls.target.copy(centre);
       camera.position.set(centre.x, centre.y + taille * 0.18, centre.z + taille * 0.85);
       camera.near = Math.max(taille / 1000, 0.01);
-      camera.far = taille * 50;
+      camera.far = Math.max(taille * 50, 100);
       camera.updateProjectionMatrix();
+      MAISON.cible.copy(controls.target);
+      MAISON.camera.copy(camera.position);
+      controls.maxDistance = Math.max(taille * 4, 8);
     }
   } catch (_) { /* la scène reste affichée, cadrage par défaut */ }
 }
@@ -221,6 +270,7 @@ document.querySelector('#export-3d').onclick = async () => {
     const v = new THREE.Vector3(), c = new THREE.Color();
     for (let i = 0; i < pa.count; i++) {
       v.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      if (coupeActive && planCoupe.distanceToPoint(v) < 0) continue;
       positions.push(v.x, v.y, v.z);
       if (ca) { c.fromBufferAttribute(ca, i); colors.push(c.r, c.g, c.b); }
       else colors.push(1, 0.85, 0.5);
@@ -268,7 +318,6 @@ $('#flip').onclick = () => {
   cadrer(splat);
 };
 
-let voyage = false;
 $('#tour').onclick = (e) => {
   voyage = !voyage;
   controls.enabled = !voyage;
@@ -306,6 +355,8 @@ let facteurMusique = 1;  // la musique chargée fait respirer la scène
 function appliquerTaille() {
   $('#scale-v').textContent = $('#scale').value + ' %';
   facteurTaille = $('#scale').value / 100;
+  constellation.scale.setScalar(facteurTaille);
+  if (modeleCharge) modeleCharge.scale.setScalar((modeleCharge.userData.echelleBase || 1) * facteurTaille);
   appliquerTemps();
 }
 $('#scale').oninput = appliquerTaille;
@@ -346,6 +397,7 @@ function ajouterObjet(objet, message) {
   }
   objet.userData.naissance = tempsActuel;
   objet.userData.positionDepart = objet.position.clone();
+  objet.userData.echelleBase = objet.scale.clone();
   creations.add(objet);
   if (message) dire(message);
   return true;
@@ -548,14 +600,18 @@ function appliquerTemps() {
     splat.rotation.y = Math.sin(t / 3) * 0.12;
   }
   creations.children.forEach((o) => {
-    const age = t - (o.userData.naissance || 0);
-    const vivant = age >= 0 && age <= DUREE_TEMPS;
-    o.visible = vivant;
-    if (vivant && o.userData.positionDepart) {
+    // Une création ne disparaît JAMAIS à cause du temps (bug corrigé :
+    // revenir en arrière dans le temps cachait la photo et les créations).
+    // L'âge tourne en boucle, l'échelle de naissance est respectée.
+    const age = ((t - (o.userData.naissance || 0)) % DUREE_TEMPS + DUREE_TEMPS) % DUREE_TEMPS;
+    o.visible = true;
+    if (o.userData.positionDepart) {
       o.position.copy(o.userData.positionDepart);
-      o.position.y += Math.sin(age * 1.2) * 0.08;
-      const echelle = Math.min(age / 0.8, 1);
-      o.scale.setScalar(Math.max(echelle, 0.01));
+      o.position.y += Math.sin(age * 1.2) * 0.05;
+    }
+    if (o.userData.echelleBase) {
+      const naissance = 0.55 + 0.45 * Math.min(age / 0.8, 1);
+      o.scale.copy(o.userData.echelleBase).multiplyScalar(naissance);
     }
   });
   // Audio spatial synchronisé à l'horloge de scène : le son voyage
@@ -1018,6 +1074,8 @@ function photoEnRelief(img, nom) {
   if (modeleCharge) modeleCharge.visible = false;
   constellation.visible = false;
   groupe.position.copy(controls.target);
+  MAISON.cible.copy(controls.target);
+  MAISON.camera.set(controls.target.x, controls.target.y + 0.25, controls.target.z + 3.6);
   photoVivante = groupe;
   poserCreation('photo', groupe, '');
   camera.position.set(controls.target.x, controls.target.y + 0.25, controls.target.z + 3.6);
@@ -1204,6 +1262,7 @@ function montrerObjet3d(objet, nom, animations) {
   groupe.add(objet);
   const echelle = 3 / taille;
   groupe.scale.setScalar(echelle);
+  groupe.userData.echelleBase = echelle;
   groupe.position.copy(controls.target);
   scene.add(groupe);
   modeleCharge = groupe;
@@ -1344,13 +1403,13 @@ async function routerLien(u) {
 
 // ----- Un seul bouton, partout pareil, + glisser-déposer + coller -----
 const entreeTout = $('#tout-fichier');
-function ouvrirChargeur() { $('#aide').hidden = true; entreeTout.click(); }
+function ouvrirChargeur() { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); entreeTout.click(); }
 ['aide-charger', 'capturer-fichier', 'explorer-charger', 'video-charger',
  'matiere-charger', 'ambiance-charger'].forEach((id) => {
   const b = document.getElementById(id);
   if (b) b.onclick = ouvrirChargeur;
 });
-$('#capturer-camera').onclick = () => { $('#aide').hidden = true; $('#camera-fichier').click(); };
+$('#capturer-camera').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); $('#camera-fichier').click(); };
 $('#camera-fichier').onchange = async (e) => {
   const f = e.target.files?.[0];
   e.target.value = '';
@@ -1379,19 +1438,19 @@ $('#video-matiere').onclick = () => {
 addEventListener('dragover', (e) => e.preventDefault());
 addEventListener('drop', async (e) => {
   e.preventDefault();
-  $('#aide').hidden = true;
+  $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
   for (const f of e.dataTransfer?.files || []) await routerFichier(f);
 });
 addEventListener('paste', async (e) => {
   if (/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) return;
   const fichiers = [...(e.clipboardData?.files || [])];
   if (fichiers.length) {
-    $('#aide').hidden = true;
+    $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
     for (const f of fichiers) await routerFichier(f);
     return;
   }
   const texte = e.clipboardData?.getData('text')?.trim();
-  if (texte) { $('#aide').hidden = true; routerLien(texte); }
+  if (texte) { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); routerLien(texte); }
 });
 
 
@@ -1424,6 +1483,10 @@ renderer.setAnimationLoop(() => {
   } else {
     controls.update();
   }
+  veillerSurLaScene();
+  majEmpreintes(t);
+  jouerVoixAncrees(t);
+  majPlanCoupe();
   creations.rotation.y = Math.sin(t / 6) * 0.04;
   if (constellation.visible && !mouvementReduit) constellation.rotation.y = t * 0.07;
   // Batterie : si le téléphone rame, on baisse la finesse tout seul.
@@ -1475,8 +1538,285 @@ if ('serviceWorker' in navigator) {
     }).catch(() => {});
 }
 
+document.body.classList.add('aide-ouverte');
 appliquerFiltre();
 lireLienScene();
+brancherGardien();
+brancherEmpreintes();
+brancherVoixAncree();
+brancherCoupe();
+restaurerMemoire();
 if (!location.hash.includes('#scene=')) {
-  dire('Prêt tout de suite, sans attendre le wifi : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté. Ou touche « Essayer un lieu prêt à explorer ».');
+  dire('Prêt tout de suite : charge une photo, une vidéo, une musique, un lieu en 3D… tout est accepté. Touche la scène : elle répond à ton doigt.');
+}
+
+// ============================================================
+// RECONSTRUCTION — fondations neuves, pensées d'abord.
+// Trois piliers qui n'existaient pas : le Gardien (la scène ne se
+// perd jamais), les Empreintes de lumière (l'invention PRISME :
+// ton doigt laisse une trace dans le temps, qui rejoue en boucle),
+// la Mémoire (PRISME se souvient de ta scène, sur ton téléphone).
+// ============================================================
+
+function brancherGardien() {
+  document.querySelector('#maison').onclick = () => retrouverMaScene(true);
+  const reduire = document.querySelector('#reduire');
+  reduire.onclick = () => {
+    const plein = document.body.classList.toggle('plein-cadre');
+    reduire.setAttribute('aria-pressed', String(plein));
+    reduire.innerHTML = plein ? '▦<span>Les boutons</span>' : '⛶<span>Plein cadre</span>';
+    dire(plein ? 'La scène en plein cadre. Touche-la : elle répond à ton doigt.'
+               : 'Les boutons sont revenus.');
+  };
+}
+
+// ----- Empreintes de lumière : toucher le vide crée, ne détruit plus -----
+const empreintes = [];
+const groupeEmpreintes = new THREE.Group();
+scene.add(groupeEmpreintes);
+function poserEmpreinte(point, phase) {
+  if (empreintes.length >= 24) {
+    const vieille = empreintes.shift();
+    groupeEmpreintes.remove(vieille.anneau);
+    liberer(vieille.anneau);
+  }
+  const anneau = new THREE.Mesh(
+    new THREE.RingGeometry(0.09, 0.115, 48),
+    new THREE.MeshBasicMaterial({ color: 0xffc766, transparent: true,
+      opacity: 0, side: THREE.DoubleSide, depthWrite: false }));
+  anneau.position.copy(point);
+  groupeEmpreintes.add(anneau);
+  empreintes.push({ anneau, point: point.clone(), phase: phase ?? tempsActuel,
+    naissance: performance.now() / 1000 });
+  sauverMemoire();
+}
+function majEmpreintes(t) {
+  for (const e of empreintes) {
+    e.anneau.lookAt(camera.position);
+    // Chaque empreinte rejoue toutes les 12 secondes, calée sur le temps
+    // de la scène : ton geste devient une boucle de lumière dans le 4D.
+    const age = (t - e.naissance) % DUREE_TEMPS;
+    if (age < 1.8) {
+      const k = age / 1.8;
+      e.anneau.scale.setScalar(1 + k * 7);
+      e.anneau.material.opacity = 0.95 * (1 - k);
+    } else {
+      e.anneau.scale.setScalar(1);
+      e.anneau.material.opacity = 0.28; // la trace reste, douce, visible
+    }
+  }
+}
+function brancherEmpreintes() {
+  let depart = null, dernierToucher = 0;
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', (e) => {
+    depart = { x: e.clientX, y: e.clientY, t: performance.now() };
+  });
+  el.addEventListener('pointerup', (e) => {
+    if (!depart) return;
+    const dist = Math.hypot(e.clientX - depart.x, e.clientY - depart.y);
+    const duree = performance.now() - depart.t;
+    depart = null;
+    if (dist > 12 || duree > 350) return; // c'était un glissement : tourner
+    const maintenant = performance.now();
+    if (maintenant - dernierToucher < 380) { // double toucher : retrouver
+      dernierToucher = 0;
+      retrouverMaScene(true);
+      return;
+    }
+    dernierToucher = maintenant;
+    // Le point touché, projeté dans la scène, devient une empreinte.
+    const ndc = new THREE.Vector2(
+      (e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    const rayon = new THREE.Raycaster();
+    rayon.setFromCamera(ndc, camera);
+    const plan = new THREE.Plane(new THREE.Vector3(0, 0, 1), -controls.target.z);
+    const point = new THREE.Vector3();
+    if (rayon.ray.intersectPlane(plan, point)) {
+      poserEmpreinte(point);
+      dire('✨ Empreinte de lumière posée : elle rejoue toutes les 12 secondes, dans le temps de ta scène. Double toucher pour retrouver ta scène.');
+    }
+  });
+}
+
+// ----- Mémoire : PRISME se souvient, sans compte, sans envoi -----
+let memoirePrete = false;
+function sauverMemoire() {
+  if (!memoirePrete) return;
+  try {
+    localStorage.setItem('prisme-memoire-v1', JSON.stringify({
+      etat: etatScene(), module: moduleActuel,
+      empreintes: empreintes.map((e) => ({
+        x: +e.point.x.toFixed(3), y: +e.point.y.toFixed(3),
+        z: +e.point.z.toFixed(3), phase: e.phase })),
+      quand: Date.now(),
+    }));
+  } catch (_) { /* stockage plein ou privé : PRISME continue */ }
+}
+function restaurerMemoire() {
+  memoirePrete = true;
+  if (location.hash.includes('#scene=')) return; // le lien partagé d'abord
+  try {
+    const brut = localStorage.getItem('prisme-memoire-v1');
+    if (!brut) return;
+    const m = JSON.parse(brut);
+    if (m.etat) appliquerEtat(m.etat);
+    (m.empreintes || []).slice(-24).forEach((e) =>
+      poserEmpreinte(new THREE.Vector3(e.x, e.y, e.z), e.phase));
+    if (m.module) ouvrirModule(m.module);
+    dire('PRISME se souvient de ta scène : couleurs, ciel, créations et empreintes de lumière sont revenus. Tout est resté sur ton téléphone.');
+  } catch (_) { /* mémoire abîmée : on repart proprement */ }
+  setInterval(sauverMemoire, 8000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sauverMemoire();
+  });
+}
+
+// ----- Voix ancrées : le son accroché à un point de l'espace et du temps -----
+// Recherche licences vérifiées : Web Audio natif (PannerNode HRTF), zéro
+// librairie, zéro modèle, zéro envoi. La voix rejoue avec son empreinte,
+// depuis sa direction réelle quand on tourne autour de la scène.
+let voixCtx = null;
+function brancherVoixAncree() {
+  const bouton = document.querySelector('#voix-ancree');
+  if (!bouton) return;
+  bouton.onclick = async () => {
+    const cible = empreintes[empreintes.length - 1];
+    if (!cible) {
+      dire('Touche d\'abord la scène pour poser une empreinte de lumière, puis pose ta voix dessus.');
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+      montrerErreur('Ton navigateur ne sait pas enregistrer ta voix ici. Essaie avec Chrome, ta scène reste intacte.');
+      return;
+    }
+    let flux;
+    try {
+      flux = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (_) {
+      dire('Micro refusé, rien n\'est cassé. Autorise le micro si tu veux poser ta voix.');
+      return;
+    }
+    const rec = new MediaRecorder(flux);
+    const morceaux = [];
+    rec.ondataavailable = (e) => { if (e.data.size) morceaux.push(e.data); };
+    rec.onstop = async () => {
+      flux.getTracks().forEach((t) => t.stop());
+      bouton.disabled = false;
+      bouton.textContent = '🎙️ Poser ma voix sur la dernière empreinte';
+      try {
+        voixCtx = voixCtx || new (window.AudioContext || window.webkitAudioContext)();
+        await voixCtx.resume();
+        const tampon = await voixCtx.decodeAudioData(
+          await new Blob(morceaux).arrayBuffer());
+        cible.voix = tampon;
+        cible.dernierJeu = -99;
+        dire('🎙️ Ta voix est accrochée à cette empreinte. Tourne autour de la scène : elle vient de là, et rejoue avec le temps.');
+      } catch (_) {
+        dire('Je n\'ai pas pu garder cette voix. Réessaie, plus près du micro.');
+      }
+    };
+    bouton.disabled = true;
+    let reste = 5;
+    bouton.textContent = '🔴 Je t\'écoute… ' + reste;
+    dire('Parle : ta voix va rester accrochée à cette empreinte de lumière.');
+    rec.start();
+    const minuteur = setInterval(() => {
+      reste -= 1;
+      if (reste <= 0) { clearInterval(minuteur); rec.stop(); }
+      else bouton.textContent = '🔴 Je t\'écoute… ' + reste;
+    }, 1000);
+  };
+}
+function jouerVoixAncrees(t) {
+  if (!voixCtx) return;
+  const oreille = voixCtx.listener;
+  if (oreille.positionX) {
+    oreille.positionX.value = camera.position.x;
+    oreille.positionY.value = camera.position.y;
+    oreille.positionZ.value = camera.position.z;
+    const devant = new THREE.Vector3();
+    camera.getWorldDirection(devant);
+    oreille.forwardX.value = devant.x;
+    oreille.forwardY.value = devant.y;
+    oreille.forwardZ.value = devant.z;
+    oreille.upX.value = 0; oreille.upY.value = 1; oreille.upZ.value = 0;
+  }
+  for (const e of empreintes) {
+    if (!e.voix) continue;
+    const age = (t - e.naissance) % DUREE_TEMPS;
+    if (age < 0.25 && t - (e.dernierJeu || -99) > DUREE_TEMPS - 1) {
+      e.dernierJeu = t;
+      const source = voixCtx.createBufferSource();
+      source.buffer = e.voix;
+      const panner = voixCtx.createPanner();
+      panner.panningModel = 'HRTF';
+      panner.distanceModel = 'inverse';
+      panner.refDistance = 1.2;
+      if (panner.positionX) {
+        panner.positionX.value = e.point.x;
+        panner.positionY.value = e.point.y;
+        panner.positionZ.value = e.point.z;
+      } else panner.setPosition(e.point.x, e.point.y, e.point.z);
+      source.connect(panner).connect(voixCtx.destination);
+      source.start();
+    }
+  }
+}
+
+// ----- ✂️ Clipping : couper la scène au doigt, révéler l'intérieur -----
+// Plan de coupe réel du moteur 3D, face à ton regard : le curseur avance
+// la lame dans la scène. L'export 3D ne garde que le morceau visible.
+renderer.localClippingEnabled = true;
+const planCoupe = new THREE.Plane(new THREE.Vector3(0, 0, -1), 0);
+let coupeActive = false, coupeSens = 1, coupeProfondeur = 0;
+function appliquerCoupe() {
+  const plans = coupeActive ? [planCoupe] : null;
+  scene.traverse((o) => {
+    const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
+    mats.forEach((m) => { m.clippingPlanes = plans; m.clipShadows = true; });
+  });
+}
+function majPlanCoupe() {
+  if (!coupeActive) return;
+  const regard = new THREE.Vector3();
+  camera.getWorldDirection(regard); // de la caméra vers la scène
+  const point = controls.target.clone()
+    .addScaledVector(regard, coupeProfondeur * 1.6);
+  planCoupe.normal.copy(regard).multiplyScalar(coupeSens);
+  planCoupe.constant = -planCoupe.normal.dot(point);
+}
+function brancherCoupe() {
+  const bouton = document.querySelector('#coupe');
+  bouton.onclick = () => {
+    coupeActive = !coupeActive;
+    bouton.setAttribute('aria-pressed', String(coupeActive));
+    bouton.textContent = coupeActive ? '✂️ Coupe en cours — touche pour arrêter' : '✂️ Commencer à couper';
+    majPlanCoupe(); appliquerCoupe();
+    dire(coupeActive
+      ? '✂️ La lame est dans la scène : glisse « Profondeur de la coupe » pour révéler l\'intérieur.'
+      : 'Coupe arrêtée, toute la scène est visible.');
+  };
+  document.querySelector('#coupe-profondeur').oninput = (e) => {
+    coupeProfondeur = e.target.value / 100;
+    document.querySelector('#coupe-v').textContent =
+      coupeProfondeur === 0 ? 'au centre'
+      : coupeProfondeur < 0 ? 'près de toi' : 'au fond';
+    if (!coupeActive) bouton.click();
+    majPlanCoupe();
+  };
+  document.querySelector('#coupe-sens').onclick = () => {
+    coupeSens *= -1;
+    if (!coupeActive) bouton.click();
+    majPlanCoupe();
+    dire('🔄 Tu gardes l\'autre côté de la coupe.');
+  };
+  document.querySelector('#coupe-tout').onclick = () => {
+    coupeActive = false; coupeProfondeur = 0; coupeSens = 1;
+    document.querySelector('#coupe-profondeur').value = 0;
+    bouton.setAttribute('aria-pressed', 'false');
+    bouton.textContent = '✂️ Commencer à couper';
+    appliquerCoupe();
+    dire('↩️ Toute la scène est revenue.');
+  };
 }

@@ -6,15 +6,9 @@
 <meta name="theme-color" content="#050914">
 <meta name="description" content="PRISME : filme un lieu avec ton téléphone, il devient une vraie scène 3D où tu peux tourner, créer et partager.">
 <meta name="referrer" content="no-referrer">
-<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon.svg">
 <title>PRISME — Ton lieu devient 3D</title>
-<script type="importmap">
-{"imports":{
-  "@sparkjsdev/spark":"https://cdn.jsdelivr.net/npm/@sparkjsdev/spark@2.4.0/dist/spark.module.min.js"
-}}
-</script>
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
@@ -22,7 +16,6 @@
   <span id="demarrage-texte">⏳ PRISME charge… quelques secondes, même avec un wifi lent.</span>
   <button id="demarrage-reparer" hidden style="display:none;margin:12px auto 0;min-height:56px;padding:12px 22px;border:0;border-radius:999px;background:#ffc766;color:#14100a;font:700 17px system-ui,sans-serif">🔄 Recharger la nouvelle version</button>
 </div>
-<header>
 <!-- Barre du haut : marque, message, aide. Rien d'autre, la scène respire. -->
 <header>
   <h1>PRISME</h1>
@@ -53,6 +46,11 @@
   <p id="erreur-texte"></p>
   <button id="erreur-reessayer" class="gros">Réessayer</button>
   <button id="erreur-fermer" class="discret">Fermer</button>
+</div>
+
+<div id="gardien" aria-label="Retrouver ma scène">
+  <button id="maison" title="Retrouver ma scène">⌂<span>Ma scène</span></button>
+  <button id="reduire" title="Voir la scène en plein cadre" aria-pressed="false">⛶<span>Plein cadre</span></button>
 </div>
 
 <!-- Bas de l'écran, zone du pouce : le panneau rangé, puis les 8 modules. -->
@@ -86,6 +84,16 @@
       <button id="tour">🎬 Voyage tout seul</button>
       <button id="flip">↕️ Mettre à l'endroit</button>
       <button id="full">⛶ Plein écran</button>
+    </div>
+    <div class="groupe"><h3>✂️ Couper la scène</h3>
+      <p class="petit">Coupe la scène comme un gâteau : glisse le curseur, l'intérieur se révèle. Ton fichier 3D gardé ne contiendra que le morceau visible.</p>
+      <button id="coupe" class="plein" aria-pressed="false">✂️ Commencer à couper</button>
+      <label>Profondeur de la coupe <span id="coupe-v">au centre</span>
+        <input id="coupe-profondeur" type="range" min="-100" max="100" value="0"></label>
+      <div class="grille">
+        <button id="coupe-sens">🔄 Garder l'autre côté</button>
+        <button id="coupe-tout">↩️ Tout montrer</button>
+      </div>
     </div>
   </section>
 
@@ -184,6 +192,14 @@
         <input id="video-curseur" type="range" min="0" max="100" value="0"></label>
       <label>Vitesse <span id="video-vitesse-v">normale</span>
         <input id="video-vitesse" type="range" min="25" max="300" value="100"></label>
+      <p class="petit" id="clip-etat">✂️ Clip : aucun morceau choisi. Va au meilleur moment, touche « Début du clip », puis « Fin du clip ».</p>
+      <div class="grille">
+        <button id="clip-debut">✂️ Début du clip</button>
+        <button id="clip-fin">✂️ Fin du clip</button>
+        <button id="clip-boucle" aria-pressed="false">🔁 Rejouer mon clip</button>
+        <button id="clip-export">🎥 Exporter mon clip</button>
+      </div>
+      <button id="clip-tout" class="discret">↩️ Revoir toute la vidéo</button>
     </div>
     <div class="groupe"><h3>Ajouter</h3>
       <label class="texte-label"><span class="sr">Texte qui flotte sur la vidéo</span>
@@ -227,6 +243,8 @@
       <label>Vitesse <span id="vitesse-v">normale</span>
         <input id="vitesse" type="range" min="25" max="300" value="100"></label>
       <button id="temps-video" class="plein">🎥 Filmer le temps qui passe</button>
+      <button id="voix-ancree" class="plein">🎙️ Poser ma voix sur la dernière empreinte</button>
+      <p class="petit">Touche la scène pour poser une empreinte de lumière, puis pose ta voix dessus : elle reste accrochée à cet endroit et à cet instant, et tu l'entends venir de là quand tu tournes. Casque conseillé. Ta voix reste sur ton téléphone.</p>
       <p class="petit">Honnête : la scène d'exemple est une vraie 3D que PRISME fait vivre dans le temps. Une vraie capture 4D d'un lieu qui bouge demande plusieurs caméras et un gros ordinateur, comme dit le rapport.</p>
     </div>
     <div class="groupe"><h3>🌌 Matière-Temps</h3>

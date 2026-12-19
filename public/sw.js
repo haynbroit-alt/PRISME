@@ -4,7 +4,7 @@
 // et prend la main proprement. Les fichiers numérotés (moteur, styles) sont
 // gardés et réutilisés. Les vidéos en flux et les fichiers de l'utilisateur
 // ne sont jamais gardés.
-const CACHE = 'prisme-v8';
+const CACHE = 'prisme-v9-200milliards';
 const COQUILLE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -35,7 +35,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || e.request.headers.has('range')) return;
   const url = new URL(e.request.url);
   const memeSite = url.origin === self.location.origin;
-  const moteurLieu = url.hostname === 'cdn.jsdelivr.net' || url.hostname === 'sparkjs.dev';
+  const moteurLieu = url.hostname === 'sparkjs.dev';
   if (!memeSite && !moteurLieu) return; // le reste : réseau direct, rien gardé
   const page = e.request.mode === 'navigate';
 

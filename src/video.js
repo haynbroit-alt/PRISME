@@ -332,12 +332,12 @@ function montrerVideo(nom) {
   dire(nom + ' — choisis un effet : dessin animé, bande dessinée, peinture…');
 }
 window.__prismeCacherVideo = () => cacherVideo();
-function cacherVideo() {
+function cacherVideo(options = {}) {
   arreterParade();
   boucleSegment = null;
   if (toile.hidden && !repliActif) return;
   quitterRepli();
-  video.pause();
+  if (!options.garderLecture) video.pause();
   toile.hidden = true;
   toileTexte.hidden = true;
   document.body.classList.remove('mode-video');
@@ -371,12 +371,17 @@ video.addEventListener('waiting', () => {
   attenteAffichee = true;
   dire('La vidéo arrive… wifi lent, je garde la dernière image, ça repart tout seul.');
 });
-video.addEventListener('playing', () => { attenteAffichee = false; });
+video.addEventListener('playing', () => { attenteAffichee = false;
+  const b = document.querySelector('#video-lecture'); if (b) b.textContent = '⏸️ Pause'; });
+video.addEventListener('pause', () => {
+  const b = document.querySelector('#video-lecture'); if (b) b.textContent = '▶️ Lecture'; });
 video.addEventListener('timeupdate', () => {
   if (boucleSegment && video.currentTime > boucleSegment.fin) video.currentTime = boucleSegment.debut;
 });
 
 function chargerSource(src, nom) {
+  boucleSegment = null; arreterParade();
+  const b = document.querySelector('#video-lecture'); if (b) b.textContent = '⏸️ Pause';
   video.src = src;
   video.load();
   montrerVideo(nom);
@@ -561,8 +566,9 @@ $('#video-texte-ok').onclick = () => {
 $('#video-retour').onclick = cacherVideo;
 $('#video-dans-scene').onclick = () => {
   if (!window.__prismeVideoDansScene) { dire("La scène 3D n'est pas prête."); return; }
+  if (!video.src || video.readyState < 2) { dire('Charge d’abord une vidéo, puis mets-la dans la scène.'); return; }
   window.__prismeVideoDansScene(video);
-  cacherVideo();
+  cacherVideo({ garderLecture: true });
   dire('Ta vidéo vit maintenant dans la scène 3D, comme un écran de cinéma. Tourne autour !');
 };
 
@@ -621,6 +627,47 @@ $('#video-photo').onclick = () => {
   }, 'image/jpeg', 0.92);
 };
 
+let clipDebut = null, clipFin = null;
+const fmtClip = (x) => Math.floor(x / 60) + ':' + String(Math.floor(x % 60)).padStart(2, '0');
+function majClip() {
+  const el = document.querySelector('#clip-etat');
+  if (el) el.textContent = clipDebut === null
+    ? '✂️ Clip : aucun morceau choisi. Va au meilleur moment, touche « Début du clip », puis « Fin du clip ».'
+    : '✂️ Ton clip : de ' + fmtClip(clipDebut) + ' à ' + (clipFin === null ? 'la fin' : fmtClip(clipFin)) +
+      (clipFin !== null ? ' (' + Math.max(1, Math.round(clipFin - clipDebut)) + ' s)' : '') + '.';
+}
+document.querySelector('#clip-debut').onclick = () => {
+  clipDebut = video.currentTime;
+  if (clipFin !== null && clipFin <= clipDebut) clipFin = null;
+  majClip(); dire('✂️ Début du clip à ' + fmtClip(clipDebut) + '. Avance jusqu’à la fin du meilleur moment, puis « Fin du clip ».');
+};
+document.querySelector('#clip-fin').onclick = () => {
+  if (clipDebut === null) { dire('Touche d’abord « Début du clip » au meilleur moment.'); return; }
+  clipFin = Math.max(video.currentTime, clipDebut + 1);
+  boucleSegment = { debut: clipDebut, fin: clipFin };
+  video.currentTime = clipDebut; video.play();
+  document.querySelector('#clip-boucle').setAttribute('aria-pressed', 'true');
+  majClip(); dire('✂️ Clip gardé : ' + Math.round(clipFin - clipDebut) + ' secondes, il rejoue en boucle. « Exporter mon clip » pour le garder en fichier.');
+};
+document.querySelector('#clip-boucle').onclick = (e) => {
+  if (clipDebut === null || clipFin === null) { dire('Choisis d’abord le début et la fin de ton clip.'); return; }
+  const actif = !boucleSegment;
+  boucleSegment = actif ? { debut: clipDebut, fin: clipFin } : null;
+  e.currentTarget.setAttribute('aria-pressed', String(actif));
+  if (actif) { video.currentTime = clipDebut; video.play(); }
+  dire(actif ? '🔁 Ton clip rejoue en boucle.' : 'Boucle du clip arrêtée.');
+};
+document.querySelector('#clip-tout').onclick = () => {
+  clipDebut = clipFin = null; boucleSegment = null; majClip();
+  dire('Toute la vidéo, comme avant.');
+};
+document.querySelector('#clip-export').onclick = () => {
+  if (clipDebut === null) { dire('Choisis d’abord le début de ton clip.'); return; }
+  video.currentTime = clipDebut;
+  document.querySelector('#video-export').click();
+};
+window.__prismeDureeClip = () => (clipDebut !== null && clipFin !== null)
+  ? Math.min(30, Math.max(1, Math.round(clipFin - clipDebut))) : 6;
 let exportEnCours = false;
 $('#video-export').onclick = (e) => {
   if (exportEnCours) return;
@@ -681,9 +728,9 @@ $('#video-export').onclick = (e) => {
   bouton.disabled = true;
   if (video.paused) video.play();
   rec.start();
-  let reste = 6;
+  let reste = window.__prismeDureeClip();
   bouton.textContent = '🔴 J\'exporte… ' + reste;
-  dire('J\'exporte 6 secondes de ta vidéo transformée. Ne touche à rien.');
+  dire('J\'exporte ' + reste + ' secondes de ta vidéo transformée. Ne touche à rien.');
   const minuteur = setInterval(() => {
     reste -= 1;
     if (reste <= 0) { clearInterval(minuteur); rec.stop(); }

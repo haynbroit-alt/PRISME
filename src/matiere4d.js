@@ -21,7 +21,7 @@ const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/
 const EXEMPLE = EXEMPLE_BASE + ((navigator.connection && navigator.connection.downlink < 2.5) ? '240p.vp9.webm' : '480p.vp9.webm');
 
 const LARGEUR = 192, HAUTEUR = 108, PAS = 2;          // échantillonnage
-const COUCHES_MAX = 24;                               // images passées gardées
+const COUCHES_MAX = 32; // 32 x 130 ms = 4,16 s, couvre tout le curseur                               // images passées gardées
 const INTERVALLE = 130;                               // ms entre deux couches
 
 const video = document.createElement('video');
@@ -128,9 +128,10 @@ function capturerCouche() {
   placerCouches();
 }
 
+let pauseDepuis = null;
 function placerCouches() {
-  // LE TEMPS EST UN AXE : le présent devant, le passé derrière, en couches.
-  const maintenant = performance.now();
+  // Horloge gelée en pause : la matière ne s'efface plus toute seule.
+  const maintenant = pauseDepuis || performance.now();
   couches.forEach((c, idx) => {
     const age = (maintenant - c.naissance) / 1000;
     const rang = couches.length - 1 - idx;
@@ -156,6 +157,13 @@ function boucleSon() {
 
 function demarrer(nom) {
   if (!assurerGroupe()) { dire("La scène 3D n'est pas prête."); return; }
+  if (pauseDepuis) { // reprise : décaler les naissances, rien ne s'efface
+    const decalage = performance.now() - pauseDepuis;
+    couches.forEach((c) => { c.naissance += decalage; });
+    pauseDepuis = null;
+  }
+  const b = document.querySelector('#matiere-lecture');
+  if (b) b.textContent = '⏸️ Pause';
   video.play().catch(() => dire('Touche ▶️ Lecture pour démarrer.'));
   if (minuteur) clearInterval(minuteur);
   minuteur = setInterval(() => { capturerCouche(); placerCouches(); }, INTERVALLE);
@@ -163,11 +171,23 @@ function demarrer(nom) {
 }
 function arreter() {
   video.pause();
+  if (!pauseDepuis) pauseDepuis = performance.now();
   if (minuteur) { clearInterval(minuteur); minuteur = null; }
+  const b = document.querySelector('#matiere-lecture');
+  if (b) b.textContent = '▶️ Lecture';
 }
+window.__prismeCacherMatiere = arreter;
+video.addEventListener('error', () => {
+  arreter();
+  dire('Je n’ai pas pu lire cette vidéo en matière du temps. Charge le fichier depuis ton téléphone, ou vérifie ton wifi.');
+});
+video.addEventListener('waiting', () => dire('La vidéo arrive… wifi lent, la matière garde ses couches.'));
 
 // Le bouton « Charger » unique (main.js) envoie ici les vidéos en matière du temps.
 window.__prismeChargerMatiere = (src, nom) => {
+  couches.forEach((c) => groupe && groupe.remove(c.points));
+  couches = []; imagePrecedente = null; pauseDepuis = null;
+  if (groupe) { const sc = scene(); if (sc) groupe.position.copy(sc.controls.target); }
   video.src = src; video.load();
   demarrer(nom);
 };
