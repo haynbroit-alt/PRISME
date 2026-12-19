@@ -1,0 +1,8 @@
+spaces
+gradio
+torch
+diffusers
+transformers
+accelerate
+imageio
+imageio-ffmpeg

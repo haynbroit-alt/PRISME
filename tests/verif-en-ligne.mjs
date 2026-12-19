@@ -12,7 +12,7 @@ ok(html.includes('class="aide-ouverte" data-module="capturer"'), 'premier ecran 
 ok(!html.includes('aide-ok'), 'aide sans bouton double');
 ok(!html.includes('cdn.jsdelivr'), 'aucun CDN dans la page');
 ok(html.includes('lang="fr"'), 'francais declare');
-for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient'])
+for (const marque of ['id="lumiere"','class="surtitre"','class="numero"','id="panel-poignee"','Tout devient','id="aide-fermer"','id="accueil-hero"','id="wan-lancer"','WAN 2.2','id="wan-jeton"'])
   ok(html.includes(marque), 'design en ligne : ' + marque);
 ok((html.match(/class="numero"/g) || []).length === 8, '8 modules numerotes en ligne');
 ok((html.match(/class="preuve"/g) || []).length === 3, '3 preuves premier ecran en ligne');
@@ -50,13 +50,13 @@ for (const marque of ['enablePan','prisme-memoire-v1','URLSearchParams','clip-et
   'Ton lieu 3D est déjà un fichier 3D','pas compris'])
   ok(js.includes(marque), 'correction servie : ' + marque);
 for (const regle of ['aide-ouverte','plein-cadre','mode-video','presentation','158px','176px',
-  'derive-lumiere','entree-module','balayage-or','panel-poignee','data-module','--spectre'])
+  'derive-lumiere','entree-module','balayage-or','panel-poignee','data-module','--spectre','accueil-hero','aide-fermer'])
   ok(css.includes(regle), 'regle ecran servie : ' + regle);
 
 // Hors ligne servi
 const { r: rSw, t: sw } = await get(BASE + 'sw.js');
 ok(rSw.status === 200, 'hors ligne servi');
-ok(sw.includes('prisme-v11-design'), 'cache v11 design en ligne');
+ok(sw.includes('prisme-v12-wan'), 'cache v12 wan en ligne');
 ok(sw.includes("startsWith('prisme-')") || sw.includes('startsWith("prisme-")'), 'seuls caches PRISME effaces');
 ok(sw.includes('no-store'), 'liste hors ligne fraiche');
 const { r: rPre, t: preTxt } = await get(BASE + 'precache.json');

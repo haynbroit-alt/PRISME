@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // Le moteur de lieu 3D et les lecteurs d'objets ne se chargent qu'au
 // premier besoin : démarrage léger même avec un wifi lent.
 import './video.js';
+import './wan.js';
 import './matiere4d.js';
 import { exportGaussianSplattingGlb, validerGlb } from './export/glbGaussianExporter.js';
 import { garderLocal } from './stockage-local.js';
@@ -43,7 +44,18 @@ $('#erreur-reessayer').onclick = () => {
 
 // ---------- Aide du premier écran ----------
 function ouvrirModule(nom){document.querySelector('#modes button[data-m="'+nom+'"]')?.click();}
-$('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; document.body.classList.add('aide-ouverte'); };
+function synchroniserNavigation() {
+  const actif = document.body.dataset.module || 'capturer';
+  const ouvert = !document.body.classList.contains('aide-ouverte');
+  document.querySelectorAll('#modes button').forEach((x) =>
+    x.setAttribute('aria-pressed', String(ouvert && x.dataset.m === actif)));
+}
+$('#aide-ouvrir').onclick = () => { $('#aide').hidden = false; document.body.classList.add('aide-ouverte'); synchroniserNavigation(); };
+$('#aide-fermer').onclick = () => {
+  $('#aide').hidden = true; document.body.classList.remove('aide-ouverte');
+  synchroniserNavigation(); toucherLeger();
+  dire('Accueil fermé : la scène est à toi, les 8 modules sont en bas.');
+};
 $('#aide-exemple').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('explorer'); charger(SAMPLE_URL, SAMPLE_NAME, false); };
 $('#aide-video').onclick = () => { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); ouvrirModule('video'); window.__prismeSpectacleVideo?.(); };
 // Le bouton « Charger » unique est branché plus bas : il accepte tout.
@@ -1495,7 +1507,7 @@ async function routerLien(u) {
 
 // ----- Un seul bouton, partout pareil, + glisser-déposer + coller -----
 const entreeTout = $('#tout-fichier');
-function ouvrirChargeur() { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); entreeTout.click(); }
+function ouvrirChargeur() { $('#aide').hidden = true; document.body.classList.remove('aide-ouverte'); synchroniserNavigation(); entreeTout.click(); }
 ['aide-charger', 'capturer-fichier', 'explorer-charger', 'video-charger',
  'matiere-charger', 'ambiance-charger'].forEach((id) => {
   const b = document.getElementById(id);

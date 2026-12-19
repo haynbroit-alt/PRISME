@@ -52,4 +52,13 @@ const sections = html.split('<section data-s=').slice(1);
 ok(sections.every((s) => (s.split('</section>')[0].match(/class="gros"/g) || []).length <= 1),
   'une action principale par module au maximum');
 
+// Premier écran corrigé après contrôle visuel indépendant
+ok(html.includes('id="aide-fermer"'), 'feuille accueil : bouton fermer visible');
+ok(main.includes("$('#aide-fermer').onclick"), 'bouton fermer branché');
+ok(html.includes('id="accueil-hero"'), 'premier écran : matière présente dans le tiers supérieur');
+ok(css.includes('body.aide-ouverte #accueil-hero'), 'héros visible seulement à l\'accueil');
+ok(!css.includes('body.aide-ouverte #gardien'), 'gardien Ma scène visible au premier écran');
+ok(html.includes('data-m="capturer" aria-pressed="false"'), 'Capturer pas surligné tant que son panneau est fermé');
+ok(main.includes('synchroniserNavigation'), 'navigation synchronisée à la fermeture de l\'accueil');
+
 console.log('\nEXAMEN DESIGN : ' + n + ' vérifications réussies, 0 échec.');

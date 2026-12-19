@@ -26,7 +26,9 @@
 </header>
 
 <!-- Accueil : feuille du bas, une action principale, deux choix secondaires. -->
+<div id="accueil-hero" aria-hidden="true"><span>Touche<br>la matière.</span></div>
 <div id="aide" role="dialog" aria-label="Comment ça marche">
+  <button id="aide-fermer" aria-label="Fermer l'accueil">✕</button>
   <div class="poignee" aria-hidden="true"></div>
   <p class="surtitre">Studio spatial 4D · sur ton téléphone</p>
   <h2>Tout devient<br>vivant.</h2>
@@ -171,6 +173,35 @@
     <div class="grille">
       <button id="video-charger">📂 Charger ma vidéo</button>
       <button id="video-exemple">🐰 Film d'exemple</button>
+    </div>
+    <div class="groupe" id="wan-groupe"><h3>🌊 Créer une vidéo avec WAN 2.2</h3>
+      <p class="petit">Le vrai modèle vidéo libre d'Alibaba (licence Apache-2.0, usage commercial permis). Il tourne sur des ordinateurs gratuits partagés, pas sur ton téléphone : file d'attente possible, clips courts. Rien n'est simulé : si ça échoue, PRISME te le dit et essaie le suivant.</p>
+      <label class="texte-label"><span class="sr">Décris ta vidéo</span>
+        <input id="wan-prompt" maxlength="500" placeholder="Décris ta vidéo… exemple : un chat qui marche dans Montpellier au soleil">
+      </label>
+      <div class="grille">
+        <button id="wan-image">🖼️ Image de départ (option)</button>
+        <button id="wan-format" aria-pressed="true">📱 Vertical</button>
+      </div>
+      <p class="petit" id="wan-image-etat">Sans image : WAN invente tout depuis tes mots. Avec image : il l'anime.</p>
+      <button id="wan-lancer" class="plein">🌊 Créer ma vidéo gratuitement</button>
+      <p class="petit" id="wan-etat">Prêt. La création prend souvent 1 à 5 minutes en file gratuite.</p>
+      <div class="grille">
+        <button id="wan-file">📋 Ma file d'attente</button>
+        <button id="wan-copier">📋 Copier ma demande</button>
+      </div>
+      <details><summary>Si la file gratuite bloque : ton moteur à toi, gratuit</summary>
+      <p>Deux voies préparées, zéro dépense, aucun compte créé sans ton oui : 1) ton propre espace gratuit Hugging Face ZeroGPU (5 minutes de calcul offertes par jour avec un compte gratuit) — le kit prêt est dans ton dépôt, dossier wan-space ; colle ensuite son adresse ici et PRISME l'utilisera en premier. 2) Google Colab gratuit avec ton compte Google : le cahier prêt est dans ton dépôt, dossier colab.</p>
+      <p>Preuve du 19 décembre : les espaces gratuits refusent les demandes sans compte (403). Ton compte Hugging Face gratuit suffit : huggingface.co, Réglages, Jetons d'accès, nouveau jeton en lecture seule, colle-le ici. Il reste sur ton téléphone et part seulement vers l'espace WAN choisi.</p>
+      <label class="texte-label"><span class="sr">Ton jeton Hugging Face gratuit</span>
+        <input id="wan-jeton" type="password" maxlength="200" placeholder="Colle ton jeton gratuit…">
+      </label>
+      <button id="wan-jeton-ok" class="plein">🔑 Garder mon jeton sur mon téléphone</button>
+      <label class="texte-label"><span class="sr">Adresse de ton espace WAN</span>
+        <input id="wan-espace" maxlength="200" placeholder="Colle l'adresse de ton espace WAN…">
+      </label>
+      <button id="wan-espace-ok" class="plein">💾 Garder mon espace</button>
+      </details>
     </div>
     <div class="groupe"><h3>Style</h3>
       <div class="grille grille-3">
@@ -335,7 +366,7 @@
 </div>
 
 <nav id="modes" aria-label="Que veux-tu faire ?">
-  <button data-m="capturer" aria-pressed="true"><span class="ico">📷</span>Capturer</button>
+  <button data-m="capturer" aria-pressed="false"><span class="ico">📷</span>Capturer</button>
   <button data-m="explorer" aria-pressed="false"><span class="ico">👀</span>Explorer</button>
   <button data-m="sculpter" aria-pressed="false"><span class="ico">🎨</span>Sculpter</button>
   <button data-m="animer" aria-pressed="false"><span class="ico">🌀</span>Animer</button>
@@ -347,6 +378,7 @@
 </div>
 
 <input id="tout-fichier" type="file" multiple hidden>
+<input id="wan-fichier" type="file" accept="image/*" hidden>
 <input id="camera-fichier" type="file" accept="image/*,video/*" capture="environment" hidden>
 <noscript><p class="noscript">PRISME a besoin de JavaScript pour afficher la 3D. Active-le dans ton navigateur, puis recharge la page.</p></noscript>
 <script>
