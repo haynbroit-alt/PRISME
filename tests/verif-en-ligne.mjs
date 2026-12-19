@@ -24,9 +24,9 @@ for (const m of ['capturer','explorer','sculpter','animer','video','temps','ambi
 const sections = [...html.matchAll(/<section data-s="(\w+)"( hidden)?>/g)];
 ok(sections.length === 8, '8 sections en ligne');
 ok(sections.filter(s => !s[2]).length === 1, 'une seule section prete, panneau ferme au depart en ligne');
-for (const txt of ['Charger — tout est accepté','Retrouver ma scène','Plein cadre','Couper la scène',
+for (const txt of ['Charger — tout est accepté','Recentrer ma scène','Plein écran','Couper la scène',
   'empreinte','voix sur la dernière empreinte','Matière-Temps','Enregistrer mon fichier 3D',
-  'Début du clip','Fin du clip','Spectacle vidéo','Lieu d\'exemple'])
+  'Début du clip','Fin du clip','Spectacle en un toucher','Papillon d\'exemple'])
   ok(html.includes(txt), 'texte en ligne : ' + txt);
 
 const jsNom = (html.match(/assets\/index-[A-Za-z0-9_-]+\.js/) || [])[0];
@@ -46,11 +46,11 @@ ok(new Set(ids).size === ids.length, ids.length + ' identifiants sans doublon en
 // Corrections chirurgicales presentes dans le code servi
 for (const marque of ['enablePan','prisme-memoire-v1','URLSearchParams','clip-etat',
   'createPanner','HRTF','localClippingEnabled','__prismeCoupeActive',
-  'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus','__prismeVideoReste','Tu es ici','reste là','ajouté à ta création','← Retour',
+  'Empreinte de lumière posée','Ta voix est accrochée','Boutons revenus','__prismeVideoReste','Tu es ici','reste là','ajouté à ta création','Retour :',
   'Ton lieu 3D est déjà un fichier 3D','pas compris'])
   ok(js.includes(marque), 'correction servie : ' + marque);
 for (const regle of ['panneau-ferme','plein-cadre','mode-video','presentation','84px','saisie','tiroir-outils','tiroir-grille',
-  'derive-lumiere','entree-module','balayage-or','panel-poignee','data-module','--spectre','aide-fermer','#saisie','.icone','text-overflow: clip'])
+  'derive-lumiere','entree-module','balayage-or','panel-poignee','data-module','--spectre','aide-fermer','#saisie','.icone','text-overflow:clip'])
   ok(css.includes(regle), 'regle ecran servie : ' + regle);
 
 // Hors ligne servi
