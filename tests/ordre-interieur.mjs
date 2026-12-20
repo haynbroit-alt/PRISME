@@ -1,5 +1,5 @@
 // Examen ordre intérieur PRISME : une seule création, jamais perdue.
-// Bug Lhassan 2026-12-19 : vidéo chargée, bouton pour rajouter quelque
+// Bug NOVARYS 2026-12-19 : vidéo chargée, bouton pour rajouter quelque
 // chose, la vidéo disparaît et une autre page s'ouvre. Interdit désormais.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert';

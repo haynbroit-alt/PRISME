@@ -1,4 +1,4 @@
-// Supprimer une création, évident pour un débutant (question de Lhassan :
+// Supprimer une création, évident pour un débutant (question de NOVARYS :
 // « si on rajoute les anneaux, comment les supprimer ? »).
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert';

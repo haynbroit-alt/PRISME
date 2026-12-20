@@ -35,7 +35,7 @@ ok(main.includes('options.ouverture && creationUtilisateur'),'v19 papillon ne co
 ok(main.includes("$('#scale').value = 100"),'v19 ouverture propre, échelle neutre');
 console.log('V19 : vérifications ajoutées, 0 échec');
 
-// v20 : vidéo claire, couches garées, interface stable (capture Lhassan)
+// v20 : vidéo claire, couches garées, interface stable (capture NOVARYS)
 const video = readFileSync('src/video.js','utf8');
 ok(main.includes('parqueVideo'),'v20 couches garées quand la vidéo arrive');
 ok(main.includes('splatEstExemple'),'v20 papillon exemple garé sous la vidéo');
