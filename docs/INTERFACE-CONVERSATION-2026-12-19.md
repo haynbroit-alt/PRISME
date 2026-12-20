@@ -1,6 +1,6 @@
 # PRISME — interface comme une conversation, rien au milieu (2026-12-19)
 
-Demande de Lhassan : « Je veux une interface comme la tienne je veux rien au milieu ».
+Demande de NOVARYS : « Je veux une interface comme la tienne je veux rien au milieu ».
 
 - Barre du haut légère, une seule ligne : PRISME, message court en une ligne,
   gardien ⌂ Ma scène et ⛶ Plein cadre intégrés en haut, bouton aide.

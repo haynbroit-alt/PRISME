@@ -1,6 +1,6 @@
 # PRISME — Tests vidéo poussés du 2026-12-19
 
-Lhassan : « Teste le avec des vidéos toi même, je trouve pas ça intéressant
+NOVARYS : « Teste le avec des vidéos toi même, je trouve pas ça intéressant
 pour le moment », « Fait des tests poussé », « Et te corriger au même
 temps », « chercher des outils open source… ou fabrique et crée les outils
 distillé… fait de l'impossible possible ».
@@ -106,7 +106,7 @@ navigateur du Seeker, que je ne peux pas toucher d'ici.
 
 ## Reste honnêtement non prouvé
 
-- Chaque toucher sur le Seeker de Lhassan, fluidité réelle, batterie
+- Chaque toucher sur le Seeker de NOVARYS, fluidité réelle, batterie
   réelle, MediaPipe sur son téléphone, export MP4 exact de son navigateur.
 - La profondeur vidéo fluide et la création de vrai splat depuis une
   vidéo dans le navigateur : promesses, pas annoncées comme réelles.

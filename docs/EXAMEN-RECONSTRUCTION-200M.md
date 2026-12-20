@@ -1,6 +1,6 @@
 # PRISME — reconstruction, examen complet, niveau 200 milliards
 
-## Bug signalé par Lhassan : « j'appuie dans le vide, l'image disparaît, elle revient plus »
+## Bug signalé par NOVARYS : « j'appuie dans le vide, l'image disparaît, elle revient plus »
 Causes trouvées dans le code, corrigées :
 1. Le déplacement à deux doigts envoyait le centre de la scène au loin, sans limite et sans retour. → Déplacement coupé, zoom limité (0,7 à 14), angles limités.
 2. Le temps cachait les créations quand on revenait en arrière (âge négatif = invisible pour toujours, photo comprise). → Une création ne disparaît jamais à cause du temps, âge en boucle.
@@ -24,4 +24,4 @@ Spark MIT, three.js MIT, SPZ MIT, glTF KHR_gaussian_splatting ratifié, MediaPip
 
 ## Tests mesurés
 `node tests/examen.mjs` : 35 vérifications, 0 échec (8 modules, 69+ boutons tous branchés, gardien, clipping scène et vidéo, types acceptés, export 4 200 points 287 144 octets validé, hors ligne, aucun CDN). Anti-jargon OK, audit licences OK, compilation OK, page servie 200.
-Non prouvé ici : le toucher réel sur le Seeker de Lhassan, la voix ancrée au casque, un vrai lieu 3D chargé — à valider par Lhassan sur son téléphone.
+Non prouvé ici : le toucher réel sur le Seeker de NOVARYS, la voix ancrée au casque, un vrai lieu 3D chargé — à valider par NOVARYS sur son téléphone.

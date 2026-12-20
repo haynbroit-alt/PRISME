@@ -1,6 +1,6 @@
 # PRISME — design bluffant, 2026-12-19
 
-Lhassan : « c'est pas mal mais tu m'as pas encore bluffé, il manque encore
+NOVARYS : « c'est pas mal mais tu m'as pas encore bluffé, il manque encore
 des choses, la structure tu peux me faire beaucoup plus, voir les
 meilleures applications qui existent en design graphique et plus encore ».
 
@@ -76,6 +76,6 @@ hors ligne, chargement wifi lent, aucun prix.
 
 ## Non prouvé
 
-Le toucher réel sur le Seeker de Lhassan, la fluidité des animations
+Le toucher réel sur le Seeker de NOVARYS, la fluidité des animations
 sur son écran, le retour tactile et le glisser de la poignée restent à
 valider par lui. Aucun navigateur local ici, pas de capture.

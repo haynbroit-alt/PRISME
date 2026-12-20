@@ -1,4 +1,4 @@
-# PRISME — centre vide (correction Lhassan, captures du 2026-12-19)
+# PRISME — centre vide (correction NOVARYS, captures du 2026-12-19)
 
 Sa phrase : « je veux une barre en haut sur le côté pour le menu et tout le
 reste, et en bas 3 ou 4 barres pour le reste, c'est tout, rien au milieu,
@@ -29,4 +29,4 @@ Le 90 % de l'écran entier est impossible avec une barre du haut et
 ## Preuves
 tests/centre-vide.mjs : 33 vérifications. Suite complète relancée
 3 fois, vérifications en ligne comptées en boucle après déploiement.
-Non prouvé : le doigt de Lhassan sur son Seeker.
+Non prouvé : le doigt de NOVARYS sur son Seeker.

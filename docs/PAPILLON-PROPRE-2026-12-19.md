@@ -1,6 +1,6 @@
 # PRISME — papillon propre + derniers bugs vus en direct (2026-12-19)
 
-Capture Seeker de Lhassan : papillon déformé écrasé, gros nuage bleu
+Capture Seeker de NOVARYS : papillon déformé écrasé, gros nuage bleu
 par-dessus, placeholder « Dis-moi, ou touch » coupé.
 
 ## Causes trouvées et corrigées
@@ -26,7 +26,7 @@ par-dessus, placeholder « Dis-moi, ou touch » coupé.
 Design sobre et centre vide gardés, aucune fonctionnalité supprimée,
 zéro dépense. Cache hors ligne v19.
 
-## v20 vidéo claire (deuxième capture de Lhassan)
+## v20 vidéo claire (deuxième capture de NOVARYS)
 Vidéo plein écran + papillon + anneau empilés, logo et aide disparus,
 consigne sur la vidéo, vidéo qui n'arrive pas en wifi lent. Corrigé :
 nouvelle vidéo = création claire, papillon d'exemple et couches d'avant

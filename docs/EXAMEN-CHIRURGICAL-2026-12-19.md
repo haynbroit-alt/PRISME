@@ -1,6 +1,6 @@
 # PRISME — examen chirurgical du 2026-12-19
 
-Lhassan : « tu m'as dit que c'est prêt alors que pas du tout »,
+NOVARYS : « tu m'as dit que c'est prêt alors que pas du tout »,
 « travail chirurgical de qualité ». Lecture ligne par ligne de
 `index.html`, `src/style.css`, `src/main.js`, `src/video.js`,
 `src/matiere4d.js`, `public/sw.js`, manifeste et build.
@@ -108,7 +108,7 @@ installation, aucun code ECC exécuté : méthodes relues et appliquées.
 
 ## Non prouvé, dit honnêtement
 
-- Le toucher réel sur le Seeker de Lhassan : aucun navigateur local ici,
+- Le toucher réel sur le Seeker de NOVARYS : aucun navigateur local ici,
   pas de capture d'écran possible. C'est son doigt qui validera.
 - Le clipping sur un vrai lieu Gaussian Splatting : le plan de coupe est
   appliqué aux matériaux, le rendu Spark peut l'ignorer ; à valider avec

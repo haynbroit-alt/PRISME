@@ -1,6 +1,6 @@
 # PRISME — 5 correctifs + nettoyage UI/UX + débutant (2026-12-19)
 
-Briefs de Lhassan réconciliés : 5 correctifs exacts, nettoyage complet
+Briefs de NOVARYS réconciliés : 5 correctifs exacts, nettoyage complet
 sobre lisible pro, test en direct avec vraie vidéo, test débutant
 (« moi par exemple je m'en sors pas »). Moteur 3D intact, aucune
 fonctionnalité supprimée, handlers existants rebranchés.
@@ -46,7 +46,7 @@ et bouton principal), spectre multicolore retiré de l'interface.
 ## Débutant
 Premier geste écrit dans la barre, Outils en toutes lettres, aide en
 haut avec le premier geste en français simple, Retour toujours visible
-dans chaque fiche, rien n'est jamais perdu. Si Lhassan ne s'en sort pas,
+dans chaque fiche, rien n'est jamais perdu. Si NOVARYS ne s'en sort pas,
 c'est un défaut de PRISME, pas sa faute.
 
 ## Vérification
@@ -56,7 +56,7 @@ réelle preuves-video/nature-dessin-prisme.webm : VP9 640×358, 4 s,
 30 images décodées OK, routage webm vérifié. Chrome headless bloqué
 par la politique de ce contexte (non contourné) : viewport 390×844
 réel, chargement vidéo/PNG au doigt et captures restent à prouver par
-le navigateur du parent ou le Seeker de Lhassan. Équivalent honnête ici :
+le navigateur du parent ou le Seeker de NOVARYS. Équivalent honnête ici :
 tests statiques comptés, géométrie 360/390 calculée, fichiers réels
 décodés, vérifications en ligne comptées après push.
 
@@ -67,4 +67,4 @@ tests/centre-vide.mjs, tests/chirurgical.mjs, tests/examen.mjs,
 tests/interface.mjs, tests/ordre-interieur.mjs, tests/verif-en-ligne.mjs,
 docs/CINQ-CORRECTIFS-2026-12-19.md, docs/OBSERVATIONS-TASK-OBSERVER-2026-12-19.md.
 Push direct sur main : le site Cloudflare est lié à main, une PR
-retarderait la correction pour Lhassan ; résumé exact dans le commit.
+retarderait la correction pour NOVARYS ; résumé exact dans le commit.

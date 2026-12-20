@@ -1,6 +1,6 @@
 # PRISME — ordre intérieur (2026-12-19)
 
-Retour de Lhassan, mots exacts : « maintenant il est magnifique, le
+Retour de NOVARYS, mots exacts : « maintenant il est magnifique, le
 problème c'est qu'il y a trop de désordre à l'intérieur, je suis perdu,
 par exemple quand je rajoute une vidéo et j'appuie sur un bouton pour
 rajouter quelque chose, la vidéo disparaît mais une autre page,
@@ -44,7 +44,7 @@ règle-moi tout ça merci ».
   vertes 3 fois de suite**, anti-jargon OK, compilation réussie.
 - En ligne : voir le rapport de déploiement (vérifications comptées en
   boucle sur https://prisme-98v.pages.dev/).
-- Non prouvé : le doigt réel de Lhassan sur son Seeker.
+- Non prouvé : le doigt réel de NOVARYS sur son Seeker.
 
 ## Task-observer (CC BY 4.0, rebelytics)
 

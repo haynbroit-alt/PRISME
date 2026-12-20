@@ -1,6 +1,6 @@
 # PRISME — examen complet, 2026-12-19 (v21)
 
-Demande de Lhassan : « C'est a toi de Test l'App dans tous les aspects ».
+Demande de NOVARYS : « C'est a toi de Test l'App dans tous les aspects ».
 Trois audits parallèles en lecture seule : interface/parcours débutant,
 fichiers/fonctionnalités, vidéo/couches/temps. Bugs prouvés par le code,
 corrigés par priorité, retestés.
@@ -36,7 +36,7 @@ corrigés par priorité, retestés.
   messages affichés selon leur longueur, « étoiles » et « écris » compris avec accents/pluriels.
 
 ## Non prouvé / restant honnête
-- Toucher réel sur le Seeker de Lhassan : seule vraie preuve, pas encore faite sur v21.
+- Toucher réel sur le Seeker de NOVARYS : seule vraie preuve, pas encore faite sur v21.
 - Retour navigateur Android (history) pas encore branché.
 - Export photo/film exclut encore la vidéo de fond DOM : utiliser l'export vidéo.
 - URLs blob anciennes pas encore révoquées avec compteur de références.

@@ -1,6 +1,6 @@
 # Architecture d'ingénierie PRISME — état au 2026-12-19
 
-Document source collé par Lhassan (tronqué à l'exportateur GLB).
+Document source collé par NOVARYS (tronqué à l'exportateur GLB).
 Versions vérifiées avant affirmation : KHR_gaussian_splatting
 « Complete, Ratified » (registre Khronos) ; wgpu 31.0.1 (docs.rs,
 2026-12-05). Autres versions du document (UniFFI 0.32.1, AGP 9.2.0,

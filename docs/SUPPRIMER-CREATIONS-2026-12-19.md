@@ -1,6 +1,6 @@
 # Supprimer une création, évident pour un débutant — 2026-12-19
 
-Question de Lhassan : « Exemple si on rajoute les anneaux comment les supprimer ».
+Question de NOVARYS : « Exemple si on rajoute les anneaux comment les supprimer ».
 Avant : « Annuler la dernière » était caché dans Outils > Sculpter > Poser dans la scène.
 
 ## Ce qui change
@@ -26,4 +26,4 @@ Avant : « Annuler la dernière » était caché dans Outils > Sculpter > Poser 
 - Toutes les suites locales vertes, compilation Vite réussie,
   anti-jargon et licences OK, cache hors ligne `prisme-v22-supprimer-anneaux`.
 - Vérifications en ligne comptées après déploiement (voir rapport).
-- Non prouvé : toucher réel sur le Seeker de Lhassan.
+- Non prouvé : toucher réel sur le Seeker de NOVARYS.
