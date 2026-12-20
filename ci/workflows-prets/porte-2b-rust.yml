@@ -1,5 +1,5 @@
 # Porte 2B — Rust + UniFFI + NDK aligné 16 Ko. À placer dans
-# .github/workflows/ par Lhassan (permission Workflows absente pour Muse).
+# .github/workflows/ par NOVARYS (permission Workflows absente pour Muse).
 name: Porte 2B Rust
 on: [push, pull_request]
 jobs:
