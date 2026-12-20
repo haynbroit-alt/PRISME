@@ -9,7 +9,7 @@ avec portes bloquantes anti-jargon, licences/SBOM, alignement 16 Ko.
 Blocages exacts au 2026-12-19 :
 1. Permission Workflows de l'application Muse absente : les fichiers
    `.github/workflows/` ne peuvent pas être poussés par l'API (403 connu).
-   Geste de Lhassan : autoriser la permission Workflows, ou coller les
+   Geste de NOVARYS : autoriser la permission Workflows, ou coller les
    fichiers via l'interface GitHub.
 2. Compilation native non prouvée : pas de SDK/NDK Android sur cette
    machine ; le premier build doit tourner en CI gratuite GitHub Actions.
