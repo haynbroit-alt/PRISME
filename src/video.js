@@ -20,7 +20,7 @@ const EXEMPLE_BASE = 'https://upload.wikimedia.org/wikipedia/commons/transcoded/
 // 720p = 2,26 Mbps (verifie le 2026-12-19). Wifi lent : ca joue quand meme.
 function exempleSelonWifi() {
   const debit = navigator.connection && navigator.connection.downlink;
-  // Wifi inconnu ou lent (capture Lhassan : vidéo qui n'arrive pas) :
+  // Wifi inconnu ou lent (capture NOVARYS : vidéo qui n'arrive pas) :
   // on commence léger, ça joue, plutôt que beau mais bloqué.
   if (!debit || debit < 4) return EXEMPLE_BASE + '240p.vp9.webm';
   if (debit > 9) return EXEMPLE_BASE + '720p.vp9.webm';
@@ -554,7 +554,7 @@ if (boutonSpectacle) boutonSpectacle.onclick = () => {
 };
 
 // ---------- Personne en dessin : MediaPipe, Apache-2.0, charge a la demande ----------
-// Rien au demarrage : le moteur (plusieurs Mo) ne descend que si Lhassan
+// Rien au demarrage : le moteur (plusieurs Mo) ne descend que si NOVARYS
 // touche l'effet. Ensuite le navigateur le garde en cache.
 let segmenter = null, segmenterEnCours = false, dernierMasque = 0;
 const toileMasque = document.createElement('canvas');

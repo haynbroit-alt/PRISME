@@ -642,7 +642,7 @@ body.presentation #menu-lateral, body.presentation #menu-voile { display: none; 
 body.creation-video #gardien { display: flex; }
 
 /* ---------- v16 : 5 correctifs, interface sobre, une seule barre ----------
-   Brief Lhassan : scène dégagée 80 % libre au repos, une seule barre
+   Brief NOVARYS : scène dégagée 80 % libre au repos, une seule barre
    compacte en bas (+ / Dis à PRISME / micro / envoi / Outils), tiroir
    Outils en grille 2x4, menu latéral et triple barre supprimés, chaque
    action à un seul endroit, icônes SVG fines monochromes stroke 1.75,
@@ -805,7 +805,7 @@ body.plein-cadre #consigne-repos, body.presentation #consigne-repos { display: n
 @media (max-height: 640px) { #panel { max-height: 52dvh; } }
 
 /* ---------- v19 : derniers bugs vus en direct + papillon propre ----------
-   Capture Seeker de Lhassan : placeholder coupé, Outils écrasé et
+   Capture Seeker de NOVARYS : placeholder coupé, Outils écrasé et
    surdimensionné, libellés du haut invisibles (spécificité CSS),
    indice de défilement superposé, bulle retour pâle et trop rapide. */
 /* Libellés du haut : #gardien button span{display:none} gagnait. */
@@ -863,7 +863,7 @@ body.plein-cadre #consigne-repos, body.presentation #consigne-repos { display: n
 }
 
 /* ---------- v20 : vidéo claire, interface qui ne disparaît pas ----------
-   Capture Lhassan : vidéo plein écran, logo et aide disparus, consigne
+   Capture NOVARYS : vidéo plein écran, logo et aide disparus, consigne
    par-dessus la vidéo. Une création claire, interface stable. */
 body.mode-video header h1, body.mode-video #aide-ouvrir { display: flex; }
 body.mode-video #gardien { display: flex; }
@@ -882,7 +882,7 @@ body.presentation #status.visible {
 [data-veffet] { overflow-wrap: anywhere; }
 
 /* ---------- v22 : supprimer une création, évident ----------
-   Question de Lhassan : « si on rajoute les anneaux, comment les
+   Question de NOVARYS : « si on rajoute les anneaux, comment les
    supprimer ? » Barre visible en bas dès qu'une création est posée,
    centre toujours libre, design sobre. */
 #barre-creations {

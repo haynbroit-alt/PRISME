@@ -56,7 +56,7 @@ $('#erreur-reessayer').onclick = () => {
 };
 
 // ---------- ORDRE INTÉRIEUR : une seule création, jamais perdue ----------
-// Bug Lhassan (2026-12-19) : vidéo chargée, bouton pour rajouter quelque
+// Bug NOVARYS (2026-12-19) : vidéo chargée, bouton pour rajouter quelque
 // chose, la vidéo disparaissait et une autre page s'ouvrait. Règles neuves :
 // 1) charger = AJOUTER à l'atelier, jamais changer de page ;
 // 2) changer d'outil ne cache rien, la création reste le fond ;
@@ -189,7 +189,7 @@ const soleilScene = new THREE.DirectionalLight(0xffffff, 2.2);
 soleilScene.position.set(3, 5, 4); scene.add(soleilScene);
 scene.background = new THREE.Color(0x050914);
 // La vidéo devient le fond, les créations 3D vivent dessus, transparentes.
-// UNE CRÉATION CLAIRE À LA FOIS (capture Lhassan : vidéo plein écran +
+// UNE CRÉATION CLAIRE À LA FOIS (capture NOVARYS : vidéo plein écran +
 // papillon + anneau doré empilés sans ordre). Quand une NOUVELLE vidéo
 // devient la création, le papillon d'exemple et les couches d'avant se
 // garent (cachées, jamais effacées) ; ce qu'il ajoute ensuite sur sa
@@ -223,7 +223,7 @@ camera.position.set(0, 0.4, 3.2);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-// GARDIEN ANTI-PERTE (bug signalé par Lhassan : « j'appuie dans le vide,
+// GARDIEN ANTI-PERTE (bug signalé par NOVARYS : « j'appuie dans le vide,
 // l'image disparaît, elle revient plus »). Causes trouvées : le déplacement
 // à deux doigts envoyait le centre de la scène au loin, le zoom n'avait
 // aucune limite, et aucun bouton ne ramenait à la scène. Corrigé ici :
@@ -418,7 +418,7 @@ async function charger(url, nom, estFichierUtilisateur, options = {}) {
     return;
   }
   if (numero !== chargementEnCours) { nouveau.dispose?.(); return; }
-  // Papillon d'ouverture arrivé en retard : si Lhassan a déjà chargé sa
+  // Papillon d'ouverture arrivé en retard : si NOVARYS a déjà chargé sa
   // photo ou sa vidéo, le papillon ne se pose pas par-dessus sa création.
   if (options.ouverture && creationUtilisateur) { nouveau.dispose?.(); return; }
   if (options.ouverture) {
@@ -649,7 +649,7 @@ $('#reset').onclick = () => {
 
 
 // ---------- Supprimer une création, évident pour un débutant ----------
-// Bug Lhassan (2026-12-19) : « si on rajoute les anneaux, comment les
+// Bug NOVARYS (2026-12-19) : « si on rajoute les anneaux, comment les
 // supprimer ? » Annuler était caché dans Outils > Sculpter. Règles neuves :
 // 1) dès qu'une création est posée, une barre visible en bas dit son nom
 //    avec Annuler et Supprimer ; 2) toucher une création dans la scène la
@@ -1424,7 +1424,7 @@ async function copierTexte(texte, message) {
 }
 $('#copier-lien').onclick = () => copierTexte(lienScene(), 'Lien copié. Colle-le à qui tu veux.');
 $('#copier-offre').onclick = () => copierTexte(
-  'Bonjour, je crée des vitrines 3D vivantes pour les lieux de Montpellier : je filme votre lieu avec un téléphone, il devient une scène 3D où vos clients tournent au doigt, avec une vidéo pour vos réseaux et un lien pour votre site. Sans caméra coûteuse, sans abonnement forcé. Je peux vous montrer une démonstration sur mon téléphone, en 2 minutes. — Lhassan, PRISME',
+  'Bonjour, je crée des vitrines 3D vivantes pour les lieux de Montpellier : je filme votre lieu avec un téléphone, il devient une scène 3D où vos clients tournent au doigt, avec une vidéo pour vos réseaux et un lien pour votre site. Sans caméra coûteuse, sans abonnement forcé. Je peux vous montrer une démonstration sur mon téléphone, en 2 minutes. — NOVARYS, PRISME',
   'Message client copié. Colle-le où tu veux, à un professionnel.');
 
 // ----- Galerie des photos gardées (session) -----
