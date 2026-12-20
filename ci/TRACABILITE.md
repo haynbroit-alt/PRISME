@@ -16,14 +16,14 @@
 | Aucun prix activé | interface | Vérifié |
 
 ## Intégration en 3 étapes
-1. Lhassan autorise la permission Workflows (geste ci-dessous) ou colle
+1. NOVARYS autorise la permission Workflows (geste ci-dessous) ou colle
    les 2 fichiers de ci/workflows-prets/ dans .github/workflows/.
 2. Lancer Porte 2B puis Porte 3 en CI gratuite, corriger les versions
    réelles au premier build.
 3. APK direct gratuit d'abord ; Google Play seulement sur décision du
    fondateur (25 USD, test fermé 12 testeurs 14 jours).
 
-## Blocage Workflows — geste exact pour Lhassan
+## Blocage Workflows — geste exact pour NOVARYS
 L'application Muse n'a pas la permission Workflows : pousser
 .github/workflows/ est refusé (403 connu). Geste : GitHub > Settings >
 Applications > Muse > configurer l'accès au dépôt PRISME > autoriser
